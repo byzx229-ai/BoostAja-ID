@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+    <script>
+    (function () {
+      var box;
+      function report(msg) {
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'debug-banner';
+          box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;padding:12px 14px;background:#7F1D1D;color:#fff;font:13px/1.4 monospace;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:45vh;overflow:auto';
+          (document.body || document.documentElement).appendChild(box);
+        }
+        box.textContent += msg + '\n';
+      }
+      window.addEventListener('error', function (e) {
+        var file = (e.filename || '').split('/').pop() || '(inline)';
+        report('ERROR: ' + e.message + '\n  di ' + file + ' baris ' + e.lineno + ':' + e.colno);
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        report('PROMISE ERROR: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+      });
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          if (!window.__boostajaReady) {
+            report('script.js tidak selesai berjalan. Lihat pesan error lain di atas, atau pastikan script.js tersimpan lengkap.');
+          }
+        }, 10000);
+      });
+    })();
+    </script>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1020">
+  <meta name="description" content="BoostAja.ID - Platform layanan media sosial dengan dashboard modern.">
+  <title>BoostAja.ID - Platform Layanan Media Sosial</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tema.css">
+</head>
+<body data-layout="public">
+
+  <!-- ============ SPRITE IKON ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    </defs>
+  </svg>
+
+  <noscript>
+    <div style="padding:16px;background:#2563EB;color:#fff;text-align:center;font-family:sans-serif">
+      BoostAja.ID membutuhkan JavaScript. Silakan aktifkan JavaScript di browser Anda.
+    </div>
+  </noscript>
+
+  <!-- ============ NOTIFIKASI TOAST & LOADING ============ -->
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+
+  <div id="loading-overlay" class="loading-overlay" hidden role="status" aria-live="polite">
+    <div class="spinner spinner--lg" aria-hidden="true"></div>
+    <p id="loading-text">Memuat...</p>
+  </div>
+
+  <!-- ============ MODAL KONFIRMASI ============ -->
+  <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal__backdrop" data-action="modal-cancel"></div>
+    <div class="modal__box">
+      <h3 id="modal-title" class="modal__title">Konfirmasi</h3>
+      <div id="modal-body" class="modal__body"></div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" id="modal-cancel" data-action="modal-cancel">Batal</button>
+        <button type="button" class="btn btn--primary" id="modal-confirm" data-action="modal-confirm">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PANEL NOTIFIKASI ============ -->
+  <div id="notif-panel" class="notif-panel" hidden role="dialog" aria-label="Notifikasi">
+    <div class="notif-panel__head">
+      <h3>Notifikasi</h3>
+      <div class="notif-panel__tools">
+        <button type="button" class="btn btn--ghost btn--sm" data-action="notif-read-all">Tandai dibaca</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-action="notif-clear">Hapus semua</button>
+      </div>
+    </div>
+    <div id="notif-list" class="notif-panel__list"></div>
+    <div id="notif-empty" class="empty-state empty-state--compact">
+      <svg class="icon icon--xl"><use href="#i-bell"/></svg>
+      <h4>Belum ada notifikasi</h4>
+      <p>Pemberitahuan akun dan pesanan Anda akan tampil di sini.</p>
+    </div>
+  </div>
+
+  <!-- ============ SHELL APLIKASI ============ -->
+  <div class="app-shell" id="app-shell">
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" data-action="close-sidebar" hidden></div>
+
+    <!-- Sidebar (layout dashboard) -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu dashboard">
+      <div class="sidebar__head">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
+          <span class="brand__mark"><svg class="icon"><use href="#i-zap"/></svg></span>
+          <span class="brand__text">Boost<span>Aja</span>.ID</span>
+        </a>
+        <button type="button" class="icon-btn sidebar__close" data-action="close-sidebar" aria-label="Tutup menu">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Navigasi dashboard">
+        <a href="#dashboard" class="nav-link" data-nav="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a>
+        <a href="#catalog" class="nav-link" data-nav="catalog"><svg class="icon"><use href="#i-grid"/></svg><span>Katalog Layanan</span></a>
+        <a href="#order" class="nav-link" data-nav="order"><svg class="icon"><use href="#i-cart"/></svg><span>Buat Pesanan</span></a>
+        <a href="#deposit" class="nav-link" data-nav="deposit"><svg class="icon"><use href="#i-wallet"/></svg><span>Deposit</span></a>
+        <a href="#orders" class="nav-link" data-nav="orders"><svg class="icon"><use href="#i-clock"/></svg><span>Riwayat Pesanan</span></a>
+        <a href="#transactions" class="nav-link" data-nav="transactions"><svg class="icon"><use href="#i-file"/></svg><span>Riwayat Transaksi</span></a>
+        <a href="#profile" class="nav-link" data-nav="profile"><svg class="icon"><use href="#i-user"/></svg><span>Profil</span></a>
+      </nav>
+
+      <div class="sidebar__foot">
+        <a class="btn btn--ghost btn--block" href="https://wa.me/6289674334587" target="_blank" rel="noopener noreferrer">
+          <svg class="icon"><use href="#i-chat"/></svg><span>Hubungi Admin</span>
+        </a>
+        <button type="button" class="btn btn--danger-ghost btn--block" data-action="logout">
+          <svg class="icon"><use href="#i-logout"/></svg><span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+
+      <!-- Header publik (beranda, login, registrasi, katalog tamu) -->
+      <header class="public-header" id="public-header">
+        <div class="container public-header__inner">
+          <a href="#home" class="brand" data-nav="home">
+            <span class="brand__mark"><svg class="icon"><use href="#i-zap"/></svg></span>
+            <span class="brand__text">Boost<span>Aja</span>.ID</span>
+          </a>
+          <nav class="public-nav" id="public-nav" aria-label="Navigasi utama">
+            <a href="#home" class="public-nav__link" data-nav="home">Beranda</a>
+            <a href="#catalog" class="public-nav__link" data-nav="catalog">Katalog</a>
+            <a href="#login" class="btn btn--ghost btn--sm" data-nav="login">Masuk</a>
+            <a href="#register" class="btn btn--primary btn--sm" data-nav="register">Daftar</a>
+          </nav>
+          <button type="button" class="icon-btn public-menu-btn" id="btn-public-menu" data-action="toggle-public-menu" aria-label="Buka menu" aria-expanded="false" aria-controls="public-nav">
+            <svg class="icon"><use href="#i-menu"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Header dashboard -->
+      <header class="topbar" id="topbar">
+        <button type="button" class="icon-btn topbar__menu" data-action="open-sidebar" aria-label="Buka menu">
+          <svg class="icon"><use href="#i-menu"/></svg>
+        </button>
+        <a href="#dashboard" class="brand brand--topbar" data-nav="dashboard">
+          <span class="brand__mark"><svg class="icon"><use href="#i-zap"/></svg></span>
+          <span class="brand__text">Boost<span>Aja</span>.ID</span>
+        </a>
+        <h1 class="topbar__title" id="page-title">Dashboard</h1>
+        <div class="topbar__actions">
+          <button type="button" class="icon-btn" data-action="toggle-notif" aria-label="Notifikasi" aria-haspopup="dialog">
+            <svg class="icon"><use href="#i-bell"/></svg>
+            <span class="badge-dot" id="notif-badge" hidden>0</span>
+          </button>
+          <a href="#profile" class="avatar" data-nav="profile" aria-label="Profil saya"><span id="avatar-initial">?</span></a>
+        </div>
+      </header>
+
+      <!-- ============ KONTEN UTAMA ============ -->
+      <main id="main" class="main" tabindex="-1">
+
+        <!-- ===== 1. BERANDA ===== -->
+        <section class="view" id="view-home" data-view="home" data-title="Beranda">
+          <div class="hero">
+            <div class="container hero__inner">
+              <span class="badge">Platform layanan media sosial</span>
+              <h1 class="hero__title">Boost Your <span class="text-blue">Social Media</span></h1>
+              <p class="hero__text">Pesan layanan sosial media dari satu dashboard yang rapi. Pilih layanan, kirim target, lalu pantau status pesanan Anda.</p>
+              <div class="hero__actions">
+                <a href="#register" class="btn btn--primary btn--lg" data-nav="register">Daftar Sekarang</a>
+                <a href="#catalog" class="btn btn--ghost btn--lg" data-nav="catalog">Lihat Katalog</a>
+              </div>
+              <ul class="hero__meta">
+                <li><svg class="icon"><use href="#i-clock"/></svg><span>Buka 06:00 - 23:30 WIB, setiap hari</span></li>
+                <li><svg class="icon"><use href="#i-wallet"/></svg><span>Dukungan e-wallet &amp; QRIS</span></li>
+                <li><svg class="icon"><use href="#i-chat"/></svg><span>Bantuan via WhatsApp</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <section class="section container" aria-labelledby="home-cat-title">
+            <div class="section__head">
+              <h2 id="home-cat-title">Kategori Layanan</h2>
+              <p>Pilih platform untuk melihat layanan yang tersedia.</p>
+            </div>
+            <div class="category-grid">
+              <button type="button" class="category-card" data-action="filter-category" data-category="instagram"><span class="category-card__icon">IG</span><strong>Instagram</strong></button>
+              <button type="button" class="category-card" data-action="filter-category" data-category="tiktok"><span class="category-card__icon">TT</span><strong>TikTok</strong></button>
+              <button type="button" class="category-card" data-action="filter-category" data-category="youtube"><span class="category-card__icon">YT</span><strong>YouTube</strong></button>
+              <button type="button" class="category-card" data-action="filter-category" data-category="facebook"><span class="category-card__icon">FB</span><strong>Facebook</strong></button>
+              <button type="button" class="category-card" data-action="filter-category" data-category="telegram"><span class="category-card__icon">TG</span><strong>Telegram</strong></button>
+              <button type="button" class="category-card" data-action="filter-category" data-category="x"><span class="category-card__icon">X</span><strong>X (Twitter)</strong></button>
+              <button type="button" class="category-card" data-action="filter-category" data-category="lainnya"><span class="category-card__icon">+</span><strong>Lainnya</strong></button>
+            </div>
+          </section>
+
+          <section class="section container" aria-labelledby="home-feat-title">
+            <div class="section__head">
+              <h2 id="home-feat-title">Kenapa BoostAja.ID</h2>
+              <p>Dibuat sederhana agar nyaman dipakai dari HP.</p>
+            </div>
+            <div class="feature-grid">
+              <article class="card feature">
+                <span class="feature__icon"><svg class="icon"><use href="#i-grid"/></svg></span>
+                <h3>Katalog Jelas</h3>
+                <p>Daftar layanan lengkap dengan harga, jumlah minimum, dan jumlah maksimum.</p>
+              </article>
+              <article class="card feature">
+                <span class="feature__icon"><svg class="icon"><use href="#i-cart"/></svg></span>
+                <h3>Pemesanan Mudah</h3>
+                <p>Isi formulir singkat, cek ringkasan, lalu kirim pesanan.</p>
+              </article>
+              <article class="card feature">
+                <span class="feature__icon"><svg class="icon"><use href="#i-file"/></svg></span>
+                <h3>Riwayat Tercatat</h3>
+                <p>Pantau pesanan dan transaksi akun Anda dalam satu tempat.</p>
+              </article>
+              <article class="card feature">
+                <span class="feature__icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+                <h3>Akun Aman</h3>
+                <p>Verifikasi akun dan pembayaran diproses oleh sistem server, bukan di halaman ini.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section container" aria-labelledby="home-step-title">
+            <div class="section__head">
+              <h2 id="home-step-title">Cara Memesan</h2>
+            </div>
+            <ol class="steps">
+              <li class="card step"><span class="step__no">1</span><div><h3>Daftar &amp; Masuk</h3><p>Buat akun lalu masuk ke dashboard.</p></div></li>
+              <li class="card step"><span class="step__no">2</span><div><h3>Isi Saldo</h3><p>Ajukan deposit dan selesaikan pembayaran.</p></div></li>
+              <li class="card step"><span class="step__no">3</span><div><h3>Pilih Layanan</h3><p>Pilih layanan, isi link target dan jumlah.</p></div></li>
+              <li class="card step"><span class="step__no">4</span><div><h3>Pantau Pesanan</h3><p>Lihat status di halaman riwayat pesanan.</p></div></li>
+            </ol>
+          </section>
+
+          <section class="section container" aria-labelledby="home-contact-title">
+            <div class="card contact-card">
+              <div>
+                <h2 id="home-contact-title">Butuh Bantuan?</h2>
+                <p>Tim kami siap membantu setiap hari pukul 06:00 - 23:30 WIB.</p>
+                <p class="contact-card__pay"><strong>Metode pembayaran:</strong> DANA, GO-PAY, OVO, SEABANK, SHOPEPAY, dan QRIS.</p>
+              </div>
+              <div class="contact-card__actions">
+                <a class="btn btn--primary" href="https://wa.me/6289674334587" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-chat"/></svg><span>WhatsApp</span></a>
+                <a class="btn btn--ghost" href="https://instagram.com/boostaja.id" target="_blank" rel="noopener noreferrer"><span>Instagram @boostaja.id</span></a>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ===== 2. LOGIN ===== -->
+        <section class="view" id="view-login" data-view="login" data-title="Masuk" hidden>
+          <div class="auth-wrap container">
+            <div class="card auth-card">
+              <h1>Masuk</h1>
+              <p class="auth-card__sub">Masuk ke akun BoostAja.ID Anda.</p>
+              <div class="alert alert--info" id="login-alert" role="alert" hidden></div>
+              <form id="form-login" novalidate>
+                <div class="field">
+                  <label for="login-username">Username</label>
+                  <input id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" placeholder="Masukkan username" required>
+                  <p class="field__error" data-error-for="login-username"></p>
+                </div>
+                <div class="field">
+                  <label for="login-password">Password</label>
+                  <div class="input-group">
+                    <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+                    <button type="button" class="input-group__btn" data-action="toggle-password" data-target="login-password" aria-label="Tampilkan password"><svg class="icon"><use href="#i-eye"/></svg></button>
+                  </div>
+                  <p class="field__error" data-error-for="login-password"></p>
+                </div>
+                <button type="submit" class="btn btn--primary btn--block btn--lg" id="btn-login-submit">
+                  <span class="btn__spinner spinner" hidden></span><span class="btn__label">Masuk</span>
+                </button>
+              </form>
+              <p class="auth-card__alt">Belum punya akun? <a href="#register" data-nav="register">Daftar sekarang</a></p>
+              <p class="auth-card__alt">Lupa password? <a href="https://wa.me/6289674334587" target="_blank" rel="noopener noreferrer">Hubungi admin via WhatsApp</a></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 3. REGISTRASI ===== -->
+        <section class="view" id="view-register" data-view="register" data-title="Daftar" hidden>
+          <div class="auth-wrap container">
+            <div class="card auth-card">
+              <h1>Buat Akun</h1>
+              <p class="auth-card__sub">Daftar untuk mulai memesan layanan.</p>
+              <div class="alert alert--info" id="register-alert" role="alert" hidden></div>
+              <form id="form-register" novalidate>
+                <div class="field">
+                  <label for="reg-name">Nama Lengkap</label>
+                  <input id="reg-name" name="name" type="text" autocomplete="name" placeholder="Nama lengkap" required>
+                  <p class="field__error" data-error-for="reg-name"></p>
+                </div>
+                <div class="field">
+                  <label for="reg-username">Username</label>
+                  <input id="reg-username" name="username" type="text" autocomplete="username" autocapitalize="none" placeholder="Huruf kecil, angka, tanpa spasi" required>
+                  <p class="field__hint">Minimal 4 karakter.</p>
+                            <p class="field__error" data-error-for="reg-username"></p>
+                </div>
+                <div class="field">
+                  <label for="reg-email">Email</label>
+                  <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required>
+                  <p class="field__error" data-error-for="reg-email"></p>
+                </div>
+                <div class="field">
+                  <label for="reg-whatsapp">Nomor WhatsApp</label>
+                  <input id="reg-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required>
+                  <p class="field__error" data-error-for="reg-whatsapp"></p>
+                </div>
+                <div class="field">
+                  <label for="reg-password">Password</label>
+                  <div class="input-group">
+                    <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required>
+                    <button type="button" class="input-group__btn" data-action="toggle-password" data-target="reg-password" aria-label="Tampilkan password"><svg class="icon"><use href="#i-eye"/></svg></button>
+                  </div>
+                  <p class="field__error" data-error-for="reg-password"></p>
+                </div>
+                <div class="field">
+                  <label for="reg-password2">Konfirmasi Password</label>
+                  <div class="input-group">
+                    <input id="reg-password2" name="password2" type="password" autocomplete="new-password" placeholder="Ulangi password" required>
+                    <button type="button" class="input-group__btn" data-action="toggle-password" data-target="reg-password2" aria-label="Tampilkan password"><svg class="icon"><use href="#i-eye"/></svg></button>
+                  </div>
+                  <p class="field__error" data-error-for="reg-password2"></p>
+                </div>
+                <div class="field field--check">
+                  <label class="check">
+                    <input id="reg-terms" name="terms" type="checkbox" required>
+                    <span>Saya menyetujui syarat dan ketentuan layanan BoostAja.ID.</span>
+                  </label>
+                  <p class="field__error" data-error-for="reg-terms"></p>
+                </div>
+                <button type="submit" class="btn btn--primary btn--block btn--lg" id="btn-register-submit">
+                  <span class="btn__spinner spinner" hidden></span><span class="btn__label">Daftar</span>
+                </button>
+              </form>
+              <p class="auth-card__alt">Sudah punya akun? <a href="#login" data-nav="login">Masuk</a></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 4. DASHBOARD PELANGGAN ===== -->
+        <section class="view" id="view-dashboard" data-view="dashboard" data-title="Dashboard" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Halo, <span id="user-name">Pelanggan</span></h2>
+                <p class="page__sub">Ringkasan akun dan aktivitas Anda.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="refresh-dashboard">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+              </button>
+            </div>
+
+            <div class="alert alert--info" id="connection-banner" role="status">
+              <svg class="icon"><use href="#i-info"/></svg>
+              <span id="connection-banner-text">Data akun belum terhubung ke server. Saldo dan statistik akan tampil setelah koneksi tersedia.</span>
+            </div>
+
+            <div class="grid-balance">
+              <article class="card balance-card">
+                <p class="balance-card__label">Saldo Anda</p>
+                <p class="balance-card__amount" id="balance-amount">Rp -</p>
+                <p class="balance-card__status" id="balance-status">Belum terhubung ke server</p>
+                <div class="balance-card__actions">
+                  <a href="#deposit" class="btn btn--white" data-nav="deposit">Deposit</a>
+                  <a href="#order" class="btn btn--ghost-light" data-nav="order">Buat Pesanan</a>
+                </div>
+              </article>
+
+              <div class="stats-grid">
+                <article class="card stat"><p class="stat__label">Total Pesanan</p><p class="stat__value" id="stat-total">-</p></article>
+                <article class="card stat"><p class="stat__label">Diproses</p><p class="stat__value" id="stat-processing">-</p></article>
+                <article class="card stat"><p class="stat__value stat__value--ok" id="stat-completed">-</p><p class="stat__label">Selesai</p></article>
+                <article class="card stat"><p class="stat__label">Dibatalkan</p><p class="stat__value" id="stat-canceled">-</p></article>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel__head">
+                <h3>Kategori Layanan</h3>
+                <a href="#catalog" class="link-more" data-nav="catalog">Lihat semua</a>
+              </div>
+              <div class="chip-row" id="dashboard-categories">
+                <button type="button" class="chip" data-action="filter-category" data-category="instagram">Instagram</button>
+                <button type="button" class="chip" data-action="filter-category" data-category="tiktok">TikTok</button>
+                <button type="button" class="chip" data-action="filter-category" data-category="youtube">YouTube</button>
+                <button type="button" class="chip" data-action="filter-category" data-category="facebook">Facebook</button>
+                <button type="button" class="chip" data-action="filter-category" data-category="telegram">Telegram</button>
+                <button type="button" class="chip" data-action="filter-category" data-category="x">X (Twitter)</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel__head">
+                <h3>Pesanan Terbaru</h3>
+                <a href="#orders" class="link-more" data-nav="orders">Lihat semua</a>
+              </div>
+              <div class="skeleton-group" data-loading-for="dashboard" hidden>
+                <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+              </div>
+              <div class="list" id="dashboard-recent-orders"></div>
+              <div class="empty-state" id="dashboard-empty">
+                <svg class="icon icon--xl"><use href="#i-inbox"/></svg>
+                <h4>Belum ada pesanan</h4>
+                <p>Pesanan yang Anda buat akan tampil di sini.</p>
+                <a href="#order" class="btn btn--primary btn--sm" data-nav="order">Buat Pesanan Pertama</a>
+              </div>
+            </section>
+          </div>
+        </section>
+        
+        <!-- ===== 5. DEPOSIT ===== -->
+        <section class="view" id="view-deposit" data-view="deposit" data-title="Deposit" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Deposit Saldo</h2>
+                <p class="page__sub">Ajukan isi saldo lalu selesaikan pembayaran sesuai instruksi.</p>
+              </div>
+            </div>
+
+            <div class="alert alert--warn" role="note">
+              <svg class="icon"><use href="#i-info"/></svg>
+              <span>Saldo hanya bertambah setelah pembayaran diverifikasi oleh sistem atau admin. Mengajukan deposit belum berarti pembayaran berhasil.</span>
+            </div>
+
+            <div class="grid-two">
+              <section class="card panel-card">
+                <h3>Formulir Deposit</h3>
+                <form id="form-deposit" novalidate>
+                  <div class="field">
+                    <label for="deposit-amount">Nominal (Rp)</label>
+                    <input id="deposit-amount" name="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="Masukkan nominal" required>
+                    <p class="field__error" data-error-for="deposit-amount"></p>
+                  </div>
+                  <div class="chip-row" aria-label="Nominal cepat">
+                    <button type="button" class="chip" data-action="quick-amount" data-amount="10000">10.000</button>
+                    <button type="button" class="chip" data-action="quick-amount" data-amount="25000">25.000</button>
+                    <button type="button" class="chip" data-action="quick-amount" data-amount="50000">50.000</button>
+                    <button type="button" class="chip" data-action="quick-amount" data-amount="100000">100.000</button>
+                  </div>
+
+                  <fieldset class="field method-field">
+                    <legend>Metode Pembayaran</legend>
+                    <div class="method-grid">
+                      <label class="method"><input type="radio" name="method" value="DANA"><span>DANA</span></label>
+                      <label class="method"><input type="radio" name="method" value="GO-PAY"><span>GO-PAY</span></label>
+                      <label class="method"><input type="radio" name="method" value="OVO"><span>OVO</span></label>
+                      <label class="method"><input type="radio" name="method" value="SEABANK"><span>SEABANK</span></label>
+                      <label class="method"><input type="radio" name="method" value="SHOPEPAY"><span>SHOPEPAY</span></label>
+                      <label class="method"><input type="radio" name="method" value="QRIS"><span>QRIS</span></label>
+                    </div>
+                    <p class="field__error" data-error-for="deposit-method"></p>
+                  </fieldset>
+
+                  <button type="submit" class="btn btn--primary btn--block btn--lg" id="btn-deposit-submit">
+                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Ajukan Deposit</span>
+                  </button>
+                  <a class="btn btn--ghost btn--block" href="https://wa.me/6289674334587" target="_blank" rel="noopener noreferrer">
+                    <svg class="icon"><use href="#i-chat"/></svg><span>Tanya Admin via WhatsApp</span>
+                  </a>
+                </form>
+
+                <div class="alert alert--info" id="deposit-instructions" role="status" hidden></div>
+              </section>
+
+              <section class="card panel-card">
+                <div class="panel__head">
+                  <h3>Deposit Terbaru</h3>
+                  <button type="button" class="icon-btn icon-btn--sm" data-action="refresh-deposits" aria-label="Muat ulang deposit"><svg class="icon"><use href="#i-refresh"/></svg></button>
+                </div>
+                <div class="skeleton-group" data-loading-for="deposits" hidden>
+                  <div class="skeleton"></div><div class="skeleton"></div>
+                </div>
+                <div class="list" id="deposit-list"></div>
+                <div class="empty-state empty-state--compact" id="deposit-empty">
+                  <svg class="icon icon--xl"><use href="#i-wallet"/></svg>
+                  <h4>Belum ada deposit</h4>
+                  <p>Riwayat pengajuan deposit akan tampil di sini.</p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 6. KATALOG LAYANAN ===== -->
+        <section class="view" id="view-catalog" data-view="catalog" data-title="Katalog Layanan" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Katalog Layanan</h2>
+                <p class="page__sub">Daftar layanan beserta harga dan batas jumlah.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="reload-catalog">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+              </button>
+            </div>
+
+            <div class="toolbar">
+              <div class="search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="catalog-search" type="search" placeholder="Cari layanan..." aria-label="Cari layanan" autocomplete="off">
+              </div>
+              <select id="catalog-sort" aria-label="Urutkan layanan">
+                <option value="default">Urutan default</option>
+                <option value="price-asc">Harga terendah</option>
+                <option value="price-desc">Harga tertinggi</option>
+                <option value="name-asc">Nama A - Z</option>
+              </select>
+            </div>
+
+            <div class="chip-row chip-row--scroll" id="catalog-categories" role="tablist" aria-label="Kategori">
+              <button type="button" class="chip is-active" data-action="filter-category" data-category="all">Semua</button>
+              <button type="button" class="chip" data-action="filter-category" data-category="instagram">Instagram</button>
+              <button type="button" class="chip" data-action="filter-category" data-category="tiktok">TikTok</button>
+              <button type="button" class="chip" data-action="filter-category" data-category="youtube">YouTube</button>
+              <button type="button" class="chip" data-action="filter-category" data-category="facebook">Facebook</button>
+              <button type="button" class="chip" data-action="filter-category" data-category="telegram">Telegram</button>
+              <button type="button" class="chip" data-action="filter-category" data-category="x">X (Twitter)</button>
+              <button type="button" class="chip" data-action="filter-category" data-category="lainnya">Lainnya</button>
+            </div>
+
+            <div class="skeleton-grid" id="catalog-loading" hidden>
+              <div class="skeleton skeleton--card"></div>
+              <div class="skeleton skeleton--card"></div>
+              <div class="skeleton skeleton--card"></div>
+              <div class="skeleton skeleton--card"></div>
+            </div>
+
+            <div class="service-grid" id="service-list"></div>
+
+            <div class="empty-state" id="catalog-empty">
+              <svg class="icon icon--xl"><use href="#i-grid"/></svg>
+              <h4 id="catalog-empty-title">Katalog belum tersedia</h4>
+              <p id="catalog-empty-text">Daftar layanan belum dimuat dari server. Coba muat ulang atau hubungi admin.</p>
+              <button type="button" class="btn btn--primary btn--sm" data-action="reload-catalog">Muat Ulang Katalog</button>
+            </div>
+          </div>
+        </section>
+        
+        <!-- ===== 7. FORM PEMESANAN ===== -->
+        <section class="view" id="view-order" data-view="order" data-title="Buat Pesanan" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Buat Pesanan</h2>
+                <p class="page__sub">Pilih layanan, isi target, dan periksa total sebelum mengirim.</p>
+              </div>
+            </div>
+
+            <div class="grid-two">
+              <section class="card panel-card">
+                <form id="form-order" novalidate>
+                  <div class="field">
+                    <label for="order-category">Kategori</label>
+                    <select id="order-category" name="category" required>
+                      <option value="">Pilih kategori</option>
+                    </select>
+                    <p class="field__error" data-error-for="order-category"></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="order-service">Layanan</label>
+                    <select id="order-service" name="service" required disabled>
+                      <option value="">Pilih kategori terlebih dahulu</option>
+                    </select>
+                    <p class="field__error" data-error-for="order-service"></p>
+                  </div>
+
+                  <div class="service-info" id="order-service-info" hidden>
+                    <p class="service-info__desc" id="order-service-desc"></p>
+                    <dl class="service-info__meta">
+                      <div><dt>Harga</dt><dd id="order-info-price">-</dd></div>
+                      <div><dt>Minimum</dt><dd id="order-info-min">-</dd></div>
+                      <div><dt>Maksimum</dt><dd id="order-info-max">-</dd></div>
+                    </dl>
+                  </div>
+
+                  <div class="field">
+                    <label for="order-target">Link / Username Target</label>
+                    <input id="order-target" name="target" type="text" autocapitalize="none" autocomplete="off" placeholder="https://..." required>
+                    <p class="field__hint">Pastikan akun atau konten target tidak diprivat.</p>
+                    <p class="field__error" data-error-for="order-target"></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="order-quantity">Jumlah</label>
+                    <input id="order-quantity" name="quantity" type="number" inputmode="numeric" min="1" step="1" placeholder="Masukkan jumlah" required>
+                    <p class="field__error" data-error-for="order-quantity"></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="order-note">Catatan (opsional)</label>
+                    <textarea id="order-note" name="note" rows="2" placeholder="Catatan tambahan untuk admin"></textarea>
+                  </div>
+
+                  <div class="order-total">
+                    <span>Total Perkiraan</span>
+                    <strong id="order-total">Rp -</strong>
+                  </div>
+                  <p class="field__hint" id="order-balance-hint">Saldo akan diperiksa oleh server saat pesanan dikirim.</p>
+
+                  <button type="submit" class="btn btn--primary btn--block btn--lg" id="btn-order-submit">
+                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Lanjutkan Pesanan</span>
+                  </button>
+                  <button type="button" class="btn btn--ghost btn--block" data-action="reset-order">Reset Formulir</button>
+                </form>
+              </section>
+
+              <aside class="card panel-card">
+                <h3>Panduan Singkat</h3>
+                <ul class="tips">
+                  <li>Pastikan link target benar dan bersifat publik.</li>
+                  <li>Jumlah harus berada di antara batas minimum dan maksimum layanan.</li>
+                  <li>Pesanan yang sudah dikirim tidak bisa diubah dari halaman ini.</li>
+                  <li>Ada kendala? Hubungi admin lewat WhatsApp.</li>
+                </ul>
+                <a class="btn btn--ghost btn--block" href="https://wa.me/6289674334587" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon"><use href="#i-chat"/></svg><span>Pesan via WhatsApp</span>
+                </a>
+                <button type="button" class="btn btn--ghost btn--block" data-action="reload-catalog">
+                  <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang Layanan</span>
+                </button>
+              </aside>
+            </div>
+          </div>
+        </section>
+        
+        <!-- ===== 8. RIWAYAT PESANAN ===== -->
+        <section class="view" id="view-orders" data-view="orders" data-title="Riwayat Pesanan" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Riwayat Pesanan</h2>
+                <p class="page__sub">Semua pesanan yang pernah Anda buat.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="refresh-orders">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+              </button>
+            </div>
+
+            <div class="toolbar">
+              <div class="search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="orders-search" type="search" placeholder="Cari ID atau target..." aria-label="Cari pesanan" autocomplete="off">
+              </div>
+              <select id="orders-status" aria-label="Filter status pesanan">
+                <option value="all">Semua status</option>
+                <option value="pending">Menunggu</option>
+                <option value="processing">Diproses</option>
+                <option value="completed">Selesai</option>
+                <option value="canceled">Dibatalkan</option>
+                <option value="failed">Gagal</option>
+              </select>
+            </div>
+
+            <div class="skeleton-group" data-loading-for="orders" hidden>
+              <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+            <div class="list" id="orders-list"></div>
+
+            <div class="empty-state" id="orders-empty">
+              <svg class="icon icon--xl"><use href="#i-clock"/></svg>
+              <h4>Belum ada pesanan</h4>
+              <p>Pesanan Anda akan tampil di sini setelah dibuat.</p>
+              <a href="#order" class="btn btn--primary btn--sm" data-nav="order">Buat Pesanan</a>
+            </div>
+
+            <div class="pagination" id="orders-pagination" hidden>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="orders-prev">Sebelumnya</button>
+              <span id="orders-page-info">Halaman 1</span>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="orders-next">Berikutnya</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 9. RIWAYAT TRANSAKSI ===== -->
+        <section class="view" id="view-transactions" data-view="transactions" data-title="Riwayat Transaksi" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Riwayat Transaksi</h2>
+                <p class="page__sub">Catatan deposit dan penggunaan saldo.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="refresh-transactions">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+              </button>
+            </div>
+
+            <div class="toolbar">
+              <select id="transactions-type" aria-label="Filter jenis transaksi">
+                <option value="all">Semua jenis</option>
+                <option value="deposit">Deposit</option>
+                <option value="order">Pemesanan</option>
+                <option value="refund">Pengembalian</option>
+              </select>
+            </div>
+
+            <div class="skeleton-group" data-loading-for="transactions" hidden>
+              <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+            <div class="list" id="transactions-list"></div>
+
+            <div class="empty-state" id="transactions-empty">
+              <svg class="icon icon--xl"><use href="#i-file"/></svg>
+              <h4>Belum ada transaksi</h4>
+              <p>Deposit dan penggunaan saldo akan tercatat di sini.</p>
+              <a href="#deposit" class="btn btn--primary btn--sm" data-nav="deposit">Ke Halaman Deposit</a>
+            </div>
+          </div>
+        </section>
+        
+        <!-- ===== 10. PROFIL PELANGGAN ===== -->
+        <section class="view" id="view-profile" data-view="profile" data-title="Profil" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Profil Saya</h2>
+                <p class="page__sub">Kelola data akun dan keamanan.</p>
+              </div>
+            </div>
+
+            <div class="grid-two">
+              <section class="card panel-card">
+                <div class="profile-head">
+                  <span class="avatar avatar--lg"><span id="profile-initial">?</span></span>
+                  <div>
+                    <h3 id="profile-display-name">Pelanggan</h3>
+                    <p class="muted" id="profile-display-username">@-</p>
+                  </div>
+                </div>
+
+                <form id="form-profile" novalidate>
+                  <div class="field">
+                    <label for="profile-name">Nama Lengkap</label>
+                    <input id="profile-name" name="name" type="text" autocomplete="name" required>
+                    <p class="field__error" data-error-for="profile-name"></p>
+                  </div>
+                  <div class="field">
+                    <label for="profile-username">Username</label>
+                    <input id="profile-username" name="username" type="text" readonly>
+                    <p class="field__hint">Username tidak dapat diubah.</p>
+                  </div>
+                  <div class="field">
+                    <label for="profile-email">Email</label>
+                    <input id="profile-email" name="email" type="email" autocomplete="email" required>
+                    <p class="field__error" data-error-for="profile-email"></p>
+                  </div>
+                  <div class="field">
+                    <label for="profile-whatsapp">Nomor WhatsApp</label>
+                    <input id="profile-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required>
+                    <p class="field__error" data-error-for="profile-whatsapp"></p>
+                  </div>
+                  <button type="submit" class="btn btn--primary btn--block" id="btn-profile-submit">
+                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Simpan Profil</span>
+                  </button>
+                </form>
+              </section>
+
+              <div class="stack">
+                <section class="card panel-card">
+                  <h3>Ubah Password</h3>
+                  <form id="form-password" novalidate>
+                    <div class="field">
+                      <label for="pw-current">Password Saat Ini</label>
+                      <div class="input-group">
+                        <input id="pw-current" name="current" type="password" autocomplete="current-password" required>
+                        <button type="button" class="input-group__btn" data-action="toggle-password" data-target="pw-current" aria-label="Tampilkan password"><svg class="icon"><use href="#i-eye"/></svg></button>
+                      </div>
+                      <p class="field__error" data-error-for="pw-current"></p>
+                    </div>
+                    <div class="field">
+                      <label for="pw-new">Password Baru</label>
+                      <div class="input-group">
+                        <input id="pw-new" name="new" type="password" autocomplete="new-password" required>
+                        <button type="button" class="input-group__btn" data-action="toggle-password" data-target="pw-new" aria-label="Tampilkan password"><svg class="icon"><use href="#i-eye"/></svg></button>
+                      </div>
+                      <p class="field__error" data-error-for="pw-new"></p>
+                    </div>
+                    <div class="field">
+                      <label for="pw-confirm">Konfirmasi Password Baru</label>
+                      <div class="input-group">
+                        <input id="pw-confirm" name="confirm" type="password" autocomplete="new-password" required>
+                        <button type="button" class="input-group__btn" data-action="toggle-password" data-target="pw-confirm" aria-label="Tampilkan password"><svg class="icon"><use href="#i-eye"/></svg></button>
+                      </div>
+                      <p class="field__error" data-error-for="pw-confirm"></p>
+                    </div>
+                    <button type="submit" class="btn btn--ghost btn--block" id="btn-password-submit">
+                      <span class="btn__spinner spinner" hidden></span><span class="btn__label">Ubah Password</span>
+                    </button>
+                  </form>
+                </section>
+
+                <section class="card panel-card">
+                  <h3>Sesi</h3>
+                  <p class="muted">Keluar dari akun pada perangkat ini.</p>
+                  <button type="button" class="btn btn--danger-ghost btn--block" data-action="logout">
+                    <svg class="icon"><use href="#i-logout"/></svg><span>Keluar</span>
+                  </button>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== HALAMAN TIDAK DITEMUKAN ===== -->
+        <section class="view" id="view-notfound" data-view="notfound" data-title="Tidak Ditemukan" hidden>
+          <div class="container">
+            <div class="empty-state">
+              <svg class="icon icon--xl"><use href="#i-info"/></svg>
+              <h4>Halaman tidak ditemukan</h4>
+              <p>Alamat yang Anda tuju tidak tersedia.</p>
+              <a href="#home" class="btn btn--primary btn--sm" data-nav="home">Kembali ke Beranda</a>
+            </div>
+          </div>
+        </section>
+
+      </main>
+      
+      <!-- Footer publik -->
+      <footer class="site-footer" id="site-footer">
+        <div class="container site-footer__inner">
+          <div>
+            <a href="#home" class="brand" data-nav="home">
+              <span class="brand__mark"><svg class="icon"><use href="#i-zap"/></svg></span>
+              <span class="brand__text">Boost<span>Aja</span>.ID</span>
+            </a>
+            <p class="muted">Boost your social media.</p>
+          </div>
+          <div class="site-footer__links">
+            <a href="#catalog" data-nav="catalog">Katalog</a>
+            <a href="#login" data-nav="login">Masuk</a>
+            <a href="#register" data-nav="register">Daftar</a>
+            <a href="https://wa.me/6289674334587" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href="https://instagram.com/boostaja.id" target="_blank" rel="noopener noreferrer">Instagram</a>
+          </div>
+        </div>
+        <p class="site-footer__copy">&copy; <span id="footer-year">2026</span> BoostAja.ID. Semua hak dilindungi.</p>
+      </footer>
+    </div>
+
+    <!-- Navigasi bawah (mobile, layout dashboard) -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi cepat">
+      <a href="#dashboard" class="bottom-nav__link" data-nav="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Beranda</span></a>
+      <a href="#catalog" class="bottom-nav__link" data-nav="catalog"><svg class="icon"><use href="#i-grid"/></svg><span>Katalog</span></a>
+      <a href="#order" class="bottom-nav__link bottom-nav__link--main" data-nav="order"><svg class="icon"><use href="#i-cart"/></svg><span>Pesan</span></a>
+      <a href="#deposit" class="bottom-nav__link" data-nav="deposit"><svg class="icon"><use href="#i-wallet"/></svg><span>Deposit</span></a>
+      <a href="#profile" class="bottom-nav__link" data-nav="profile"><svg class="icon"><use href="#i-user"/></svg><span>Profil</span></a>
+    </nav>
+  </div>
+
+  <!-- ============ TEMPLATE UNTUK JAVASCRIPT ============ -->
+
+  <template id="tpl-service-card">
+    <article class="card service-card">
+      <div class="service-card__top">
+        <span class="badge badge--soft" data-field="category"></span>
+        <span class="service-card__id" data-field="id"></span>
+      </div>
+      <h3 class="service-card__name" data-field="name"></h3>
+      <p class="service-card__desc" data-field="description"></p>
+      <dl class="service-card__meta">
+        <div><dt>Harga</dt><dd data-field="price"></dd></div>
+        <div><dt>Min</dt><dd data-field="min"></dd></div>
+        <div><dt>Maks</dt><dd data-field="max"></dd></div>
+      </dl>
+      <button type="button" class="btn btn--primary btn--block" data-action="order-service" data-service-id="">Pesan Layanan</button>
+    </article>
+  </template>
+
+  <template id="tpl-list-item">
+    <article class="list-item">
+      <div class="list-item__main">
+        <h4 class="list-item__title" data-field="title"></h4>
+        <p class="list-item__sub" data-field="subtitle"></p>
+        <p class="list-item__meta" data-field="meta"></p>
+      </div>
+      <div class="list-item__side">
+        <span class="status" data-field="status"></span>
+        <strong class="list-item__amount" data-field="amount"></strong>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-notification">
+    <article class="notif-item">
+      <span class="notif-item__dot" aria-hidden="true"></span>
+      <div class="notif-item__body">
+        <h4 data-field="title"></h4>
+        <p data-field="message"></p>
+        <time data-field="time"></time>
+      </div>
+    </article>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
+  <script src="supabase.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="tema.js" defer></script>
+</body>
+</html>

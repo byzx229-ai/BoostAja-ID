@@ -1,0 +1,311 @@
+/* =========================================================
+   BoostAja.ID - tema.js
+   Lapisan tampilan tambahan: chip saldo di topbar, kartu info,
+   kartu "Buat Pesanan", dan tombol Bantuan.
+   Tidak mengubah logika script.js dan tidak membuat data apa pun.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var WA_URL = 'https://wa.me/6289674334587';
+
+  var INFO = [
+    { icon: 'i-info', title: 'Informasi Layanan', body: 'Pilih layanan di katalog, isi link target dan jumlah, lalu pantau statusnya di Riwayat Pesanan. Pastikan akun atau konten target tidak diprivat.' },
+    { icon: 'i-shield', title: 'Baca Sebelum Memesan', body: 'Periksa batas minimum dan maksimum tiap layanan serta pastikan link target benar. Pesanan yang sudah dikirim tidak dapat diubah dari halaman ini.' },
+    { icon: 'i-clock', title: 'Jam Operasional', body: 'Setiap hari pukul 06:00 - 23:30 WIB. Untuk bantuan, hubungi admin lewat tombol Bantuan.' },
+    { icon: 'i-wallet', title: 'Pembayaran & Saldo', body: 'Metode: DANA, GO-PAY, OVO, SEABANK, SHOPEPAY, dan QRIS. Saldo bertambah setelah pembayaran diverifikasi oleh sistem.' }
+  ];
+
+  // [slug kategori, label, monogram]
+  var CATS = [
+    ['all', 'Semua', null],
+    ['instagram', 'Instagram', 'IG'],
+    ['tiktok', 'TikTok', 'TT'],
+    ['youtube', 'YouTube', 'YT'],
+    ['facebook', 'Facebook', 'FB'],
+    ['telegram', 'Telegram', 'TG'],
+    ['x', 'X (Twitter)', 'X'],
+    ['lainnya', 'Lainnya', '+']
+  ];
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+
+  function make(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html) n.innerHTML = html;
+    return n;
+  }
+
+  function icon(id) {
+    return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  }
+
+  /* ----- Topbar: chip saldo ----- */
+  function buildBalanceChip() {
+    var actions = $('.topbar__actions');
+    if (!actions || $('#topbar-balance')) return;
+    var chip = make('a', 'balance-chip', '<small>Sisa Saldo</small><strong id="topbar-balance">Rp -</strong>');
+    chip.href = '#deposit';
+    chip.dataset.nav = 'deposit';
+    chip.setAttribute('aria-label', 'Sisa saldo, ketuk untuk deposit');
+    actions.insertBefore(chip, actions.firstChild);
+  }
+
+  /* ----- Kartu info (buka-tutup) ----- */
+  function buildInfo() {
+    var wrap = make('section', 'info-list');
+    wrap.setAttribute('aria-label', 'Informasi penting');
+    INFO.forEach(function (it) {
+      var d = make('details', 'info-item');
+      var s = make('summary', 'info-item__head', icon(it.icon) + '<span></span>');
+      s.lastChild.textContent = it.title;
+      var b = make('div', 'info-item__body');
+      b.textContent = it.body;
+      d.appendChild(s);
+      d.appendChild(b);
+      wrap.appendChild(d);
+    });
+    return wrap;
+  }
+
+  /* ----- Kartu Buat Pesanan ----- */
+  function buildOrderCard() {
+    var card = make('section', 'order-card');
+    card.setAttribute('aria-labelledby', 'order-card-title');
+    card.appendChild(make('div', 'order-card__head', icon('i-cart') + '<h3 id="order-card-title">Buat Pesanan</h3>'));
+    card.appendChild(make('div', 'order-tabs',
+      '<span class="order-tab is-active"><i></i>Pesanan Tunggal</span>' +
+      '<span class="order-tab is-disabled"><i></i>Pesanan Massal <em>Segera</em></span>' +
+      '<span class="order-tab is-disabled"><i></i>Layanan Favorit <em>Segera</em></span>'));
+
+    var grid = make('div', 'cat-grid');
+    CATS.forEach(function (c) {
+      var b = make('button', 'cat-btn');
+      b.type = 'button';
+      b.dataset.action = 'filter-category';
+      b.dataset.category = c[0];
+      b.innerHTML = '<span class="cat-btn__icon">' + (c[2] || icon('i-grid')) + '</span><span></span>';
+      b.lastChild.textContent = c[1];
+      grid.appendChild(b);
+    });
+    card.appendChild(grid);
+
+    var cta = make('div', 'order-card__cta');
+    var link = make('a', 'btn btn--primary btn--block', 'Lanjut ke Form Pesanan');
+    link.href = '#order';
+    link.dataset.nav = 'order';
+    cta.appendChild(link);
+    card.appendChild(cta);
+    return card;
+  }
+
+  /* ----- Tombol Bantuan melayang ----- */
+  function whenAppLayout(fn) {
+    if (document.body.dataset.layout === 'app') { fn(); return; }
+    var obs = new MutationObserver(function () {
+      if (document.body.dataset.layout === 'app') { obs.disconnect(); fn(); }
+    });
+    obs.observe(document.body, { attributes: true, attributeFilter: ['data-layout'] });
+  }
+
+  function buildHelp() {
+    if ($('#help')) return;
+    var root = make('div', 'help');
+    root.id = 'help';
+
+    var bubble = make('div', 'help__bubble',
+      '<p>Ada kendala dengan pesanan atau deposit? <strong>Hubungi admin</strong> lewat WhatsApp.</p>');
+    bubble.hidden = true;
+    var chat = make('a', 'help__link', 'Chat WhatsApp');
+    chat.href = WA_URL;
+    chat.target = '_blank';
+    chat.rel = 'noopener noreferrer';
+    var close = make('button', 'help__close', icon('i-x'));
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Tutup pesan bantuan');
+    bubble.appendChild(chat);
+    bubble.appendChild(close);
+
+    var fab = make('a', 'help__fab', icon('i-chat') + '<span>Bantuan</span>');
+    fab.href = WA_URL;
+    fab.target = '_blank';
+    fab.rel = 'noopener noreferrer';
+
+    root.appendChild(bubble);
+    root.appendChild(fab);
+    document.body.appendChild(root);
+
+    function seen() { try { return sessionStorage.getItem('bj-help') === '1'; } catch (e) { return false; } }
+    function mark() { try { sessionStorage.setItem('bj-help', '1'); } catch (e) { /* abaikan */ } }
+    function hide() { bubble.hidden = true; mark(); }
+    close.addEventListener('click', hide);
+
+    if (!seen()) {
+      whenAppLayout(function () {
+        setTimeout(function () {
+          bubble.hidden = false;
+          setTimeout(hide, 12000);
+        }, 2500);
+      });
+    }
+  }
+
+  /* ----- Sinkronisasi saldo dan inisial avatar ----- */
+  function sync() {
+    var bal = $('#balance-amount');
+    var chip = $('#topbar-balance');
+    if (bal && chip && chip.textContent !== bal.textContent) chip.textContent = bal.textContent;
+
+    var nameEl = $('#user-name');
+    var name = nameEl ? nameEl.textContent.trim() : '';
+    if (!name || name === 'Pelanggan') return;
+    var initial = name.charAt(0).toUpperCase();
+    ['avatar-initial', 'profile-initial'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n && n.textContent !== initial) n.textContent = initial;
+    });
+  }
+
+  function watch() {
+    var obs = new MutationObserver(sync);
+    ['balance-amount', 'user-name', 'avatar-initial', 'profile-initial'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) obs.observe(n, { childList: true, characterData: true, subtree: true });
+    });
+    sync();
+  }
+
+  function init() {
+    buildBalanceChip();
+
+    var page = $('#view-dashboard .page');
+    var grid = page && $('.grid-balance', page);
+    if (grid && !$('.info-list', page)) {
+      var info = buildInfo();
+      var order = buildOrderCard();
+      grid.parentNode.insertBefore(info, grid.nextSibling);
+      grid.parentNode.insertBefore(order, info.nextSibling);
+    }
+
+    // Panel kategori lama disembunyikan (kodenya tetap ada), diganti kartu Buat Pesanan
+    var old = $('#dashboard-categories');
+    var oldPanel = old && old.closest('.panel');
+    if (oldPanel) oldPanel.hidden = true;
+
+    buildHelp();
+    watch();
+  }
+
+  try { init(); } catch (err) { console.error('[BoostAja] tema:', err); }
+})();
+
+
+/* ===== Menu profil (dropdown di avatar topbar) ===== */
+(function () {
+  'use strict';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+
+  function make(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html) n.innerHTML = html;
+    return n;
+  }
+
+  function icon(id) {
+    return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  }
+
+  // [alamat, nama rute, ikon, label]
+  var ITEMS = [
+    ['#profile', 'profile', 'i-user', 'Pengaturan Akun'],
+    ['#transactions', 'transactions', 'i-file', 'Mutasi Saldo'],
+    ['#orders', 'orders', 'i-clock', 'Riwayat Pesanan'],
+    ['#deposit', 'deposit', 'i-wallet', 'Deposit']
+  ];
+
+  function init() {
+    var avatar = $('.topbar__actions .avatar');
+    if (!avatar || $('#profile-menu')) return;
+
+    var menu = make('div', 'profile-menu');
+    menu.id = 'profile-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'menu');
+
+    menu.appendChild(make('div', 'profile-menu__head',
+      '<span class="avatar profile-menu__avatar"><span id="pm-initial">?</span></span>' +
+      '<div class="profile-menu__who"><strong id="pm-name">Pelanggan</strong><small id="pm-mail"></small></div>'));
+
+    ITEMS.forEach(function (it) {
+      var a = make('a', 'profile-menu__item', icon(it[2]) + '<span></span>');
+      a.href = it[0];
+      a.dataset.nav = it[1];
+      a.setAttribute('role', 'menuitem');
+      a.lastChild.textContent = it[3];
+      menu.appendChild(a);
+    });
+
+    menu.appendChild(make('div', 'profile-menu__sep'));
+
+    var out = make('button', 'profile-menu__item profile-menu__item--danger', icon('i-logout') + '<span>Keluar</span>');
+    out.type = 'button';
+    out.dataset.action = 'logout';
+    out.setAttribute('role', 'menuitem');
+    menu.appendChild(out);
+    document.body.appendChild(menu);
+
+    // Avatar menjadi tombol pembuka menu (bukan tautan langsung ke Profil)
+    avatar.removeAttribute('href');
+    avatar.removeAttribute('data-nav');
+    avatar.setAttribute('role', 'button');
+    avatar.setAttribute('tabindex', '0');
+    avatar.setAttribute('aria-haspopup', 'menu');
+    avatar.setAttribute('aria-expanded', 'false');
+    avatar.setAttribute('aria-label', 'Menu akun');
+
+    function fill() {
+      var nameEl = $('#user-name');
+      var name = nameEl ? nameEl.textContent.trim() : '';
+      var mailInput = $('#profile-email');
+      var mail = mailInput ? mailInput.value : '';
+      $('#pm-name').textContent = name || 'Pelanggan';
+      $('#pm-mail').textContent = mail;
+      $('#pm-initial').textContent = name && name !== 'Pelanggan' ? name.charAt(0).toUpperCase() : '?';
+    }
+
+    function open() {
+      fill();
+      menu.hidden = false;
+      avatar.setAttribute('aria-expanded', 'true');
+    }
+
+    function close() {
+      menu.hidden = true;
+      avatar.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggle() { if (menu.hidden) open(); else close(); }
+
+    avatar.addEventListener('click', function (e) { e.preventDefault(); toggle(); });
+    avatar.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (menu.hidden || e.target.closest('.topbar__actions .avatar')) return;
+      var inside = e.target.closest('#profile-menu');
+      if (!inside || e.target.closest('a, button')) close();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.hidden) close();
+    });
+
+    window.addEventListener('hashchange', close);
+  }
+
+  try { init(); } catch (err) { console.error('[BoostAja] menu profil:', err); }
+})();
