@@ -10,8 +10,8 @@
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5PxQZdlN_SRvvlpO0tSvKQ_vYfGwbvp';
   // Tujuan tautan verifikasi email. Ganti dengan alamat situs Anda dan
   // daftarkan di Supabase > Authentication > URL Configuration > Redirect URLs.
-  var EMAIL_REDIRECT_URL = 'https://boostaja-id.netlify.app/';
-
+  var EMAIL_REDIRECT_URL = 'https://byzx229-ai.github.io/BoostAja-ID/';
+  
   /* ----- Baca hasil klik tautan email sebelum klien dibuat ----- */
   var urlNotice = null;
   (function () {
