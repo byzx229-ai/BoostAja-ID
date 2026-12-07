@@ -1,42 +1,49 @@
 <!DOCTYPE html>
 <html lang="id">
-    <script>
-    (function () {
-      var box;
-      function report(msg) {
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'debug-banner';
-          box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;padding:12px 14px;background:#7F1D1D;color:#fff;font:13px/1.4 monospace;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:45vh;overflow:auto';
-          (document.body || document.documentElement).appendChild(box);
-        }
-        box.textContent += msg + '\n';
-      }
-      window.addEventListener('error', function (e) {
-        var file = (e.filename || '').split('/').pop() || '(inline)';
-        report('ERROR: ' + e.message + '\n  di ' + file + ' baris ' + e.lineno + ':' + e.colno);
-      });
-      window.addEventListener('unhandledrejection', function (e) {
-        report('PROMISE ERROR: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
-      });
-      window.addEventListener('load', function () {
-        setTimeout(function () {
-          if (!window.__boostajaReady) {
-            report('script.js tidak selesai berjalan. Lihat pesan error lain di atas, atau pastikan script.js tersimpan lengkap.');
-          }
-        }, 10000);
-      });
-    })();
-    </script>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0B1020">
+  <!-- Penangkap error (diagnostik). Hapus blok ini jika sudah tidak diperlukan. -->
+  <script>
+  (function () {
+    var box;
+    function report(msg) {
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'debug-banner';
+        box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;padding:12px 14px;background:#7F1D1D;color:#fff;font:13px/1.4 monospace;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:45vh;overflow:auto';
+        (document.body || document.documentElement).appendChild(box);
+      }
+      box.textContent += msg + '\n';
+    }
+    window.addEventListener('error', function (e) {
+      var file = (e.filename || '').split('/').pop() || '(inline)';
+      report('ERROR: ' + e.message + '\n  di ' + file + ' baris ' + e.lineno + ':' + e.colno);
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      report('PROMISE ERROR: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+    });
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (!window.__boostajaReady) {
+          report('script.js tidak selesai berjalan. Lihat pesan error lain di atas, atau pastikan script.js tersimpan lengkap.');
+        }
+      }, 10000);
+    });
+  })();
+  </script>
+
+  <meta name="theme-color" content="#080B12">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="BoostAja.ID - Platform layanan media sosial dengan dashboard modern.">
   <title>BoostAja.ID - Platform Layanan Media Sosial</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23246BFD'/%3E%3Cpath d='M17 5 8 18h7l-1 9 10-14h-7z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
 <body data-layout="public">
 
@@ -128,12 +135,19 @@
 
       <nav class="sidebar__nav" aria-label="Navigasi dashboard">
         <a href="#dashboard" class="nav-link" data-nav="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a>
-        <a href="#catalog" class="nav-link" data-nav="catalog"><svg class="icon"><use href="#i-grid"/></svg><span>Katalog Layanan</span></a>
-        <a href="#order" class="nav-link" data-nav="order"><svg class="icon"><use href="#i-cart"/></svg><span>Buat Pesanan</span></a>
+        <a href="#order" class="nav-link" data-nav="order"><svg class="icon"><use href="#i-cart"/></svg><span>Pesan Layanan</span></a>
+        <a href="#catalog" class="nav-link" data-nav="catalog"><svg class="icon"><use href="#i-grid"/></svg><span>Daftar Layanan</span></a>
         <a href="#deposit" class="nav-link" data-nav="deposit"><svg class="icon"><use href="#i-wallet"/></svg><span>Deposit</span></a>
         <a href="#orders" class="nav-link" data-nav="orders"><svg class="icon"><use href="#i-clock"/></svg><span>Riwayat Pesanan</span></a>
         <a href="#transactions" class="nav-link" data-nav="transactions"><svg class="icon"><use href="#i-file"/></svg><span>Riwayat Transaksi</span></a>
         <a href="#profile" class="nav-link" data-nav="profile"><svg class="icon"><use href="#i-user"/></svg><span>Profil</span></a>
+        <div class="sidebar__section" data-admin-only hidden>
+          <p class="sidebar__label">Admin</p>
+          <a href="#admin" class="nav-link" data-nav="admin"><svg class="icon"><use href="#i-shield"/></svg><span>Ringkasan</span></a>
+          <a href="#admin-services" class="nav-link" data-nav="admin-services"><svg class="icon"><use href="#i-grid"/></svg><span>Kelola Layanan</span></a>
+          <a href="#admin-orders" class="nav-link" data-nav="admin-orders"><svg class="icon"><use href="#i-clock"/></svg><span>Kelola Pesanan</span></a>
+          <a href="#admin-customers" class="nav-link" data-nav="admin-customers"><svg class="icon"><use href="#i-user"/></svg><span>Kelola Pelanggan</span></a>
+        </div>
       </nav>
 
       <div class="sidebar__foot">
@@ -380,9 +394,14 @@
                 <h2 class="page__title">Halo, <span id="user-name">Pelanggan</span></h2>
                 <p class="page__sub">Ringkasan akun dan aktivitas Anda.</p>
               </div>
-              <button type="button" class="btn btn--ghost btn--sm" data-action="refresh-dashboard">
-                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
-              </button>
+              <div class="page__actions">
+                <a href="#admin" class="btn btn--primary btn--sm" data-nav="admin" data-admin-only hidden>
+                  <svg class="icon"><use href="#i-shield"/></svg><span>Panel Admin</span>
+                </a>
+                <button type="button" class="btn btn--ghost btn--sm" data-action="refresh-dashboard">
+                  <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+                </button>
+              </div>
             </div>
 
             <div class="alert alert--info" id="connection-banner" role="status">
@@ -397,14 +416,14 @@
                 <p class="balance-card__status" id="balance-status">Belum terhubung ke server</p>
                 <div class="balance-card__actions">
                   <a href="#deposit" class="btn btn--white" data-nav="deposit">Deposit</a>
-                  <a href="#order" class="btn btn--ghost-light" data-nav="order">Buat Pesanan</a>
+                  <a href="#order" class="btn btn--ghost-light" data-nav="order">Pesan Layanan</a>
                 </div>
               </article>
 
               <div class="stats-grid">
                 <article class="card stat"><p class="stat__label">Total Pesanan</p><p class="stat__value" id="stat-total">-</p></article>
                 <article class="card stat"><p class="stat__label">Diproses</p><p class="stat__value" id="stat-processing">-</p></article>
-                <article class="card stat"><p class="stat__value stat__value--ok" id="stat-completed">-</p><p class="stat__label">Selesai</p></article>
+                <article class="card stat"><p class="stat__label">Selesai</p><p class="stat__value stat__value--ok" id="stat-completed">-</p></article>
                 <article class="card stat"><p class="stat__label">Dibatalkan</p><p class="stat__value" id="stat-canceled">-</p></article>
               </div>
             </div>
@@ -440,6 +459,18 @@
                 <a href="#order" class="btn btn--primary btn--sm" data-nav="order">Buat Pesanan Pertama</a>
               </div>
             </section>
+
+            <section class="panel" aria-labelledby="account-info-title">
+              <div class="panel__head">
+                <h3 id="account-info-title">Informasi Akun</h3>
+                <a href="#profile" class="link-more" data-nav="profile">Kelola profil</a>
+              </div>
+              <div class="list">
+                <article class="list-item"><div class="list-item__main"><h4 class="list-item__title" data-mirror="profile-display-name">-</h4><p class="list-item__meta">Nama</p></div></article>
+                <article class="list-item"><div class="list-item__main"><h4 class="list-item__title" data-mirror="profile-email">-</h4><p class="list-item__meta">Email</p></div></article>
+                <article class="list-item"><div class="list-item__main"><h4 class="list-item__title" data-mirror="profile-whatsapp">-</h4><p class="list-item__meta">WhatsApp</p></div></article>
+              </div>
+            </section>
           </div>
         </section>
         
@@ -459,6 +490,12 @@
             </div>
 
             <div class="grid-two">
+              <div class="stack">
+              <article class="card balance-card" aria-label="Saldo Anda">
+                <p class="balance-card__label">Saldo Anda</p>
+                <p class="balance-card__amount" data-mirror="balance-amount">Rp -</p>
+                <p class="balance-card__status" data-mirror="balance-status">Belum terhubung ke server</p>
+              </article>
               <section class="card panel-card">
                 <h3>Formulir Deposit</h3>
                 <form id="form-deposit" novalidate>
@@ -484,6 +521,7 @@
                       <label class="method"><input type="radio" name="method" value="SHOPEPAY"><span>SHOPEPAY</span></label>
                       <label class="method"><input type="radio" name="method" value="QRIS"><span>QRIS</span></label>
                     </div>
+                    <p class="field__hint">Instruksi pembayaran ditampilkan setelah pengajuan deposit diproses oleh sistem.</p>
                     <p class="field__error" data-error-for="deposit-method"></p>
                   </fieldset>
 
@@ -497,6 +535,7 @@
 
                 <div class="alert alert--info" id="deposit-instructions" role="status" hidden></div>
               </section>
+              </div>
 
               <section class="card panel-card">
                 <div class="panel__head">
@@ -522,7 +561,7 @@
           <div class="page container-app">
             <div class="page__head">
               <div>
-                <h2 class="page__title">Katalog Layanan</h2>
+                <h2 class="page__title">Daftar Layanan</h2>
                 <p class="page__sub">Daftar layanan beserta harga dan batas jumlah.</p>
               </div>
               <button type="button" class="btn btn--ghost btn--sm" data-action="reload-catalog">
@@ -577,7 +616,7 @@
           <div class="page container-app">
             <div class="page__head">
               <div>
-                <h2 class="page__title">Buat Pesanan</h2>
+                <h2 class="page__title">Pesan Layanan</h2>
                 <p class="page__sub">Pilih layanan, isi target, dan periksa total sebelum mengirim.</p>
               </div>
             </div>
@@ -721,6 +760,12 @@
               </button>
             </div>
 
+            <article class="card balance-card" style="margin-bottom:16px" aria-label="Saldo Anda">
+              <p class="balance-card__label">Saldo Anda</p>
+              <p class="balance-card__amount" data-mirror="balance-amount">Rp -</p>
+              <p class="balance-card__status" data-mirror="balance-status">Belum terhubung ke server</p>
+            </article>
+
             <div class="toolbar">
               <select id="transactions-type" aria-label="Filter jenis transaksi">
                 <option value="all">Semua jenis</option>
@@ -837,6 +882,245 @@
           </div>
         </section>
 
+        <!-- ===== ADMIN 1. RINGKASAN ===== -->
+        <section class="view" id="view-admin" data-view="admin" data-title="Panel Admin" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Panel Admin</h2>
+                <p class="page__sub">Ringkasan pelanggan, pesanan, dan transaksi.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-overview">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+              </button>
+            </div>
+
+            <div class="alert alert--info" role="note">
+              <svg class="icon"><use href="#i-shield"/></svg>
+              <span>Hak akses admin diperiksa oleh database (RLS). Menyembunyikan menu hanya mengatur tampilan.</span>
+            </div>
+
+            <div class="stats-grid admin-stats">
+              <article class="card stat"><p class="stat__label">Pelanggan</p><p class="stat__value" id="admin-stat-customers">-</p></article>
+              <article class="card stat"><p class="stat__label">Total Pesanan</p><p class="stat__value" id="admin-stat-orders">-</p></article>
+              <article class="card stat"><p class="stat__label">Menunggu / Diproses</p><p class="stat__value" id="admin-stat-active">-</p></article>
+              <article class="card stat"><p class="stat__label">Selesai</p><p class="stat__value stat__value--ok" id="admin-stat-completed">-</p></article>
+              <article class="card stat"><p class="stat__label">Deposit Menunggu</p><p class="stat__value" id="admin-stat-deposits">-</p></article>
+              <article class="card stat"><p class="stat__label">Total Transaksi</p><p class="stat__value" id="admin-stat-transactions">-</p></article>
+            </div>
+
+            <div class="skeleton-group" data-loading-for="admin-overview" hidden>
+              <div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+
+            <section class="panel">
+              <div class="panel__head">
+                <h3>Pesanan Terbaru</h3>
+                <a href="#admin-orders" class="link-more" data-nav="admin-orders">Kelola pesanan</a>
+              </div>
+              <div class="list" id="admin-recent-orders"></div>
+              <div class="empty-state empty-state--compact" id="admin-recent-orders-empty">
+                <svg class="icon icon--xl"><use href="#i-inbox"/></svg>
+                <h4>Belum ada pesanan</h4>
+                <p>Pesanan pelanggan akan tampil di sini.</p>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel__head">
+                <h3>Transaksi Terbaru</h3>
+              </div>
+              <div class="list" id="admin-recent-transactions"></div>
+              <div class="empty-state empty-state--compact" id="admin-recent-transactions-empty">
+                <svg class="icon icon--xl"><use href="#i-file"/></svg>
+                <h4>Belum ada transaksi</h4>
+                <p>Transaksi saldo pelanggan akan tampil di sini.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===== ADMIN 2. KELOLA LAYANAN ===== -->
+        <section class="view" id="view-admin-services" data-view="admin-services" data-title="Kelola Layanan" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Kelola Layanan</h2>
+                <p class="page__sub">Atur nama, deskripsi, harga, batas jumlah, dan status aktif layanan.</p>
+              </div>
+              <div class="page__actions">
+                <button type="button" class="btn btn--primary btn--sm" data-action="admin-new-service">
+                  <svg class="icon"><use href="#i-cart"/></svg><span>Tambah Layanan</span>
+                </button>
+                <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-services">
+                  <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+                </button>
+              </div>
+            </div>
+
+            <section class="card panel-card" id="admin-service-panel" hidden>
+              <h3 id="admin-service-title">Tambah Layanan</h3>
+              <form id="form-admin-service" novalidate>
+                <input type="hidden" id="admin-service-id">
+                <div class="field">
+                  <label for="admin-service-name">Nama Layanan</label>
+                  <input id="admin-service-name" type="text" autocomplete="off" placeholder="Contoh: Followers Indonesia" required>
+                  <p class="field__error" data-error-for="admin-service-name"></p>
+                </div>
+                <div class="field">
+                  <label for="admin-service-platform">Kategori</label>
+                  <select id="admin-service-platform" required>
+                    <option value="">Pilih kategori</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="telegram">Telegram</option>
+                    <option value="x">X (Twitter)</option>
+                    <option value="lainnya">Lainnya</option>
+                  </select>
+                  <p class="field__error" data-error-for="admin-service-platform"></p>
+                </div>
+                <div class="field">
+                  <label for="admin-service-description">Deskripsi</label>
+                  <textarea id="admin-service-description" rows="3" placeholder="Keterangan singkat layanan"></textarea>
+                </div>
+                <div class="admin-form-grid">
+                  <div class="field">
+                    <label for="admin-service-price">Harga per 1.000 (Rp)</label>
+                    <input id="admin-service-price" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required>
+                    <p class="field__error" data-error-for="admin-service-price"></p>
+                  </div>
+                  <div class="field">
+                    <label for="admin-service-min">Minimum</label>
+                    <input id="admin-service-min" type="number" inputmode="numeric" min="1" step="1" placeholder="100" required>
+                    <p class="field__error" data-error-for="admin-service-min"></p>
+                  </div>
+                  <div class="field">
+                    <label for="admin-service-max">Maksimum</label>
+                    <input id="admin-service-max" type="number" inputmode="numeric" min="1" step="1" placeholder="10000" required>
+                    <p class="field__error" data-error-for="admin-service-max"></p>
+                  </div>
+                </div>
+                <div class="field field--check">
+                  <label class="check">
+                    <input id="admin-service-active" type="checkbox" checked>
+                    <span>Aktif (tampil di katalog pelanggan)</span>
+                  </label>
+                </div>
+                <div class="admin-form-actions">
+                  <button type="submit" class="btn btn--primary" id="btn-admin-service-submit">
+                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Simpan Layanan</span>
+                  </button>
+                  <button type="button" class="btn btn--ghost" data-action="admin-cancel-service">Batal</button>
+                </div>
+              </form>
+            </section>
+
+            <div class="toolbar">
+              <div class="search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="admin-services-search" type="search" placeholder="Cari layanan..." aria-label="Cari layanan" autocomplete="off">
+              </div>
+              <select id="admin-services-filter" aria-label="Filter status layanan">
+                <option value="all">Semua status</option>
+                <option value="active">Aktif</option>
+                <option value="inactive">Nonaktif</option>
+              </select>
+            </div>
+            <p class="admin-count" id="admin-services-count"></p>
+
+            <div class="skeleton-group" data-loading-for="admin-services" hidden>
+              <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+            <div class="list" id="admin-services-list"></div>
+            <div class="empty-state" id="admin-services-empty">
+              <svg class="icon icon--xl"><use href="#i-grid"/></svg>
+              <h4>Belum ada layanan</h4>
+              <p>Tambahkan layanan pertama dengan tombol Tambah Layanan.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== ADMIN 3. KELOLA PESANAN ===== -->
+        <section class="view" id="view-admin-orders" data-view="admin-orders" data-title="Kelola Pesanan" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Kelola Pesanan</h2>
+                <p class="page__sub">Pantau semua pesanan dan ubah statusnya.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-orders">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+              </button>
+            </div>
+
+            <div class="alert alert--warn" role="note">
+              <svg class="icon"><use href="#i-info"/></svg>
+              <span>Mengubah status pesanan tidak mengubah saldo pelanggan. Pengembalian dana dilakukan terpisah lewat backend aman.</span>
+            </div>
+
+            <div class="toolbar">
+              <div class="search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="admin-orders-search" type="search" placeholder="Cari ID, target, layanan, atau pelanggan..." aria-label="Cari pesanan" autocomplete="off">
+              </div>
+              <select id="admin-orders-status" aria-label="Filter status pesanan">
+                <option value="all">Semua status</option>
+                <option value="pending">Menunggu</option>
+                <option value="processing">Diproses</option>
+                <option value="completed">Selesai</option>
+                <option value="canceled">Dibatalkan</option>
+                <option value="failed">Gagal</option>
+              </select>
+            </div>
+            <p class="admin-count" id="admin-orders-count"></p>
+
+            <div class="skeleton-group" data-loading-for="admin-orders" hidden>
+              <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+            <div class="list" id="admin-orders-list"></div>
+            <div class="empty-state" id="admin-orders-empty">
+              <svg class="icon icon--xl"><use href="#i-clock"/></svg>
+              <h4>Belum ada pesanan</h4>
+              <p>Pesanan pelanggan akan tampil di sini.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== ADMIN 4. KELOLA PELANGGAN ===== -->
+        <section class="view" id="view-admin-customers" data-view="admin-customers" data-title="Kelola Pelanggan" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Kelola Pelanggan</h2>
+                <p class="page__sub">Daftar akun yang terdaftar. Perubahan role dilakukan langsung di Supabase demi keamanan.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-customers">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+              </button>
+            </div>
+
+            <div class="toolbar">
+              <div class="search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="admin-customers-search" type="search" placeholder="Cari nama, WhatsApp, atau ID..." aria-label="Cari pelanggan" autocomplete="off">
+              </div>
+            </div>
+            <p class="admin-count" id="admin-customers-count"></p>
+
+            <div class="skeleton-group" data-loading-for="admin-customers" hidden>
+              <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+            <div class="list" id="admin-customers-list"></div>
+            <div class="empty-state" id="admin-customers-empty">
+              <svg class="icon icon--xl"><use href="#i-user"/></svg>
+              <h4>Belum ada pelanggan</h4>
+              <p>Pelanggan yang mendaftar akan tampil di sini.</p>
+            </div>
+          </div>
+        </section>
+
         <!-- ===== HALAMAN TIDAK DITEMUKAN ===== -->
         <section class="view" id="view-notfound" data-view="notfound" data-title="Tidak Ditemukan" hidden>
           <div class="container">
@@ -923,6 +1207,38 @@
         <h4 data-field="title"></h4>
         <p data-field="message"></p>
         <time data-field="time"></time>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-admin-service">
+    <article class="list-item admin-item">
+      <div class="list-item__main">
+        <h4 class="list-item__title" data-field="title"></h4>
+        <p class="list-item__sub" data-field="subtitle"></p>
+        <p class="list-item__meta" data-field="meta"></p>
+      </div>
+      <div class="list-item__side">
+        <span class="status" data-field="status"></span>
+        <div class="admin-item__actions">
+          <button type="button" class="btn btn--ghost btn--sm" data-action="admin-edit-service" data-id="">Edit</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-action="admin-toggle-service" data-id="" data-field="toggle"></button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-admin-order">
+    <article class="list-item admin-item">
+      <div class="list-item__main">
+        <h4 class="list-item__title" data-field="title"></h4>
+        <p class="list-item__sub" data-field="subtitle"></p>
+        <p class="list-item__meta" data-field="meta"></p>
+      </div>
+      <div class="list-item__side">
+        <span class="status" data-field="status"></span>
+        <strong class="list-item__amount" data-field="amount"></strong>
+        <select class="admin-status-select" data-order-id=""></select>
       </div>
     </article>
   </template>

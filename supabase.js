@@ -5,13 +5,18 @@
    ========================================================= */
 (function () {
   'use strict';
+  if (window.BoostAjaBackend) return; // jangan diinisialisasi dua kali
 
   var SUPABASE_URL = 'https://jsdzluohrqamadoyzszy.supabase.co';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5PxQZdlN_SRvvlpO0tSvKQ_vYfGwbvp';
-  // Tujuan tautan verifikasi email. Ganti dengan alamat situs Anda dan
-  // daftarkan di Supabase > Authentication > URL Configuration > Redirect URLs.
-  var EMAIL_REDIRECT_URL = 'https://byzx229-ai.github.io/BoostAja-ID/';
-  
+  // Tujuan tautan verifikasi email. Otomatis memakai alamat situs yang sedang dibuka
+  // (mis. https://namaanda.github.io/boostaja/). Alamat itu HARUS didaftarkan di
+  // Supabase > Authentication > URL Configuration > Redirect URLs.
+  // Opsional: isi SITE_URL untuk memakai alamat tetap.
+  var SITE_URL = '';
+  var EMAIL_REDIRECT_URL = SITE_URL ||
+    (/^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, '') : undefined);
+
   /* ----- Baca hasil klik tautan email sebelum klien dibuat ----- */
   var urlNotice = null;
   (function () {
@@ -98,15 +103,18 @@
     return PLATFORM_ALIAS[s] || s || 'lainnya';
   }
 
-  function toUser(authUser, profile) {
+  function toUser(authUser, profile, balance) {
     var p = profile || {};
-    return {
+    var u = {
       id: authUser.id,
       email: authUser.email || '',
       name: p.full_name || '',
       whatsapp: p.phone || '',
       role: p.role || 'customer'
     };
+    // Saldo hanya diisi jika berhasil dihitung server. Tidak ada nilai tebakan.
+    if (typeof balance === 'number' && isFinite(balance)) u.balance = balance;
+    return u;
   }
   function withTimeout(promise, ms) {
     return new Promise(function (resolve, reject) {
@@ -118,23 +126,75 @@
     });
   }
 
+  // Saldo dihitung di database lewat fungsi get_my_balance() (lihat admin-setup.sql).
+  // Jika fungsi belum dibuat atau gagal, hasilnya null dan tampilan menulis "Saldo belum tersedia".
+  async function loadBalance() {
+    try {
+      var r = await withTimeout(sb.rpc('get_my_balance'), 6000);
+      if (r.error) { console.error('[BoostAja] saldo:', r.error.message); return null; }
+      var n = Number(r.data);
+      return isFinite(n) ? n : null;
+    } catch (e) {
+      console.error('[BoostAja] saldo gagal dimuat:', e && e.message);
+      return null;
+    }
+  }
+
   async function loadUser(authUser) {
+    var balancePromise = loadBalance(); // berjalan paralel dengan profil, tidak pernah melempar error
     try {
       var r = await withTimeout(
         sb.from('profiles').select('full_name, phone, role').eq('id', authUser.id).maybeSingle(),
-        12000
+        8000
       );
       if (r.error) console.error('[BoostAja] profil:', r.error.message);
-      return toUser(authUser, r.data);
+      return toUser(authUser, r.data, await balancePromise);
     } catch (e) {
       console.error('[BoostAja] profil gagal dimuat:', e && e.message);
-      return toUser(authUser, null);
+      return toUser(authUser, null, await balancePromise);
     }
   }
   async function loadUserLegacy(authUser) {
     var r = await sb.from('profiles').select('full_name, phone, role').eq('id', authUser.id).maybeSingle();
     if (r.error) console.error('[BoostAja] profil:', r.error.message);
     return toUser(authUser, r.data);
+  }
+
+  /* ----- Admin: hak akses ditegakkan oleh RLS di database (lihat admin-setup.sql).
+     Pengecekan role di frontend hanya mengatur tampilan menu. ----- */
+  function fromAdminError(error) {
+    console.error('[BoostAja] admin:', error && (error.code + ' ' + error.message));
+    if (isNetwork(error)) return makeError('NETWORK', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+    if (error && error.code === '42501') return makeError('FORBIDDEN', 'Anda tidak memiliki izin admin untuk tindakan ini.');
+    if (error && (error.code === '23514' || error.code === '22P02' || error.code === '23502')) {
+      return makeError('INVALID', 'Data ditolak oleh aturan database. Periksa nilai yang diisi.');
+    }
+    return makeError('DB_ERROR', 'Data tidak dapat diproses saat ini. Coba lagi.');
+  }
+
+  function countOf(table, apply) {
+    var q = sb.from(table).select('id', { count: 'exact', head: true });
+    if (apply) q = apply(q);
+    return q.then(function (r) {
+      if (r.error) throw r.error;
+      return r.count || 0;
+    });
+  }
+
+  async function customerNames(ids) {
+    var map = {};
+    var list = Array.from(new Set((ids || []).filter(Boolean)));
+    if (!list.length) return map;
+    var r = await sb.from('profiles').select('id, full_name').in('id', list);
+    if (!r.error) (r.data || []).forEach(function (p) { map[p.id] = p.full_name || ''; });
+    return map;
+  }
+
+  function who(names, id) { return names[id] || ('ID ' + shortId(id)); }
+
+  function cap(v, fallback) {
+    var n = Number(v);
+    return Math.min(isFinite(n) && n > 0 ? n : fallback, fallback);
   }
 
   async function currentAuthUser() {
@@ -224,6 +284,7 @@
     async services() {
       var r = await sb.from('services')
         .select('id, name, platform, description, price_per_1000, min_quantity, max_quantity')
+        .eq('is_active', true) // pelanggan hanya melihat layanan aktif; ketersediaan diatur lewat kolom is_active
         .order('platform').order('name');
       if (r.error) throw fromDbError(r.error);
       return (r.data || []).map(function (s) {
@@ -273,6 +334,124 @@
       if (r.error) throw fromDbError(r.error);
       return (r.data || []).map(function (d) {
         return { id: shortId(d.id), amount: d.amount, method: d.payment_method, status: d.status, created_at: d.created_at };
+      });
+    },
+
+    /* ===== Admin ===== */
+    async adminStats() {
+      try {
+        var v = await Promise.all([
+          countOf('profiles'),
+          countOf('orders'),
+          countOf('orders', function (q) { return q.in('status', ['pending', 'processing']); }),
+          countOf('orders', function (q) { return q.eq('status', 'completed'); }),
+          countOf('deposits', function (q) { return q.eq('status', 'pending'); }),
+          countOf('wallet_transactions')
+        ]);
+        return { customers: v[0], orders: v[1], active: v[2], completed: v[3], deposits: v[4], transactions: v[5] };
+      } catch (e) { throw fromAdminError(e); }
+    },
+
+    async adminServices() {
+      var r = await sb.from('services')
+        .select('id, name, platform, description, price_per_1000, min_quantity, max_quantity, is_active, created_at')
+        .order('platform').order('name');
+      if (r.error) throw fromAdminError(r.error);
+      return (r.data || []).map(function (s) {
+        return {
+          id: String(s.id), name: s.name, category: slug(s.platform), description: s.description || '',
+          price: s.price_per_1000, min: s.min_quantity, max: s.max_quantity,
+          active: s.is_active === true, created_at: s.created_at
+        };
+      });
+    },
+
+    // Tambah (tanpa id) atau ubah (dengan id). Hanya kolom yang dikirim yang diubah.
+    async adminSaveService(p) {
+      p = p || {};
+      var row = {};
+      if (p.name !== undefined) row.name = String(p.name).trim();
+      if (p.category !== undefined) row.platform = String(p.category).trim().toLowerCase();
+      if (p.description !== undefined) row.description = String(p.description).trim();
+      if (p.price !== undefined) row.price_per_1000 = Number(p.price);
+      if (p.min !== undefined) row.min_quantity = Number(p.min);
+      if (p.max !== undefined) row.max_quantity = Number(p.max);
+      if (p.active !== undefined) row.is_active = Boolean(p.active);
+      if (row.price_per_1000 !== undefined && !(row.price_per_1000 > 0)) throw makeError('INVALID', 'Harga harus lebih dari 0.');
+      if (row.min_quantity !== undefined && !(row.min_quantity >= 1)) throw makeError('INVALID', 'Minimum harus minimal 1.');
+      if (row.max_quantity !== undefined && row.min_quantity !== undefined && row.max_quantity < row.min_quantity) {
+        throw makeError('INVALID', 'Maksimum tidak boleh lebih kecil dari minimum.');
+      }
+      var q = p.id ? sb.from('services').update(row).eq('id', p.id) : sb.from('services').insert(row);
+      var r = await q.select('id').maybeSingle();
+      if (r.error) throw fromAdminError(r.error);
+      // RLS yang menolak UPDATE tidak menghasilkan error, hanya nol baris
+      if (!r.data) throw makeError('FORBIDDEN', 'Perubahan tidak tersimpan. Pastikan akun Anda admin dan layanan masih ada.');
+      return { id: String(r.data.id) };
+    },
+
+    async adminOrders(p) {
+      var r = await sb.from('orders')
+        .select('id, user_id, target_url, quantity, total_price, status, created_at, services(name)')
+        .order('created_at', { ascending: false }).limit(cap(p && p.limit, 200));
+      if (r.error) throw fromAdminError(r.error);
+      var rows = r.data || [];
+      var names = await customerNames(rows.map(function (o) { return o.user_id; }));
+      return rows.map(function (o) {
+        return {
+          id: String(o.id), short: shortId(o.id),
+          service_name: o.services && o.services.name ? o.services.name : 'Layanan',
+          target: o.target_url, quantity: o.quantity,
+          status: o.status === 'cancelled' ? 'canceled' : o.status,
+          amount: o.total_price, created_at: o.created_at, customer: who(names, o.user_id)
+        };
+      });
+    },
+
+    // Mengubah status TIDAK memindahkan uang. Pengembalian dana ditangani backend aman.
+    async adminSetOrderStatus(p) {
+      p = p || {};
+      var wanted = String(p.status || '');
+      if (!p.id || !wanted) throw makeError('INVALID', 'Data pesanan tidak lengkap.');
+      // Ejaan "canceled" bisa berbeda di database; coba kedua bentuk bila ditolak aturan nilai
+      var candidates = wanted === 'canceled' ? ['cancelled', 'canceled'] : [wanted];
+      var lastError = null;
+      for (var i = 0; i < candidates.length; i++) {
+        var r = await sb.from('orders').update({ status: candidates[i] }).eq('id', p.id).select('id').maybeSingle();
+        if (!r.error) {
+          if (!r.data) throw makeError('FORBIDDEN', 'Status tidak tersimpan. Pastikan akun Anda admin dan pesanan masih ada.');
+          return true;
+        }
+        lastError = r.error;
+        if (r.error.code !== '23514' && r.error.code !== '22P02') break;
+      }
+      throw fromAdminError(lastError);
+    },
+
+    async adminCustomers() {
+      var r = await sb.from('profiles')
+        .select('id, full_name, phone, role, created_at')
+        .order('created_at', { ascending: false }).limit(500);
+      if (r.error) throw fromAdminError(r.error);
+      return (r.data || []).map(function (c) {
+        return { id: String(c.id), short: shortId(c.id), name: c.full_name || '', phone: c.phone || '', role: c.role || 'customer', created_at: c.created_at };
+      });
+    },
+
+    async adminTransactions(p) {
+      var r = await sb.from('wallet_transactions')
+        .select('id, user_id, transaction_type, amount, status, description, created_at')
+        .order('created_at', { ascending: false }).limit(cap(p && p.limit, 200));
+      if (r.error) throw fromAdminError(r.error);
+      var rows = r.data || [];
+      var names = await customerNames(rows.map(function (t) { return t.user_id; }));
+      var TYPE_MAP = { credit: 'deposit', debit: 'order', refund: 'refund' };
+      return rows.map(function (t) {
+        return {
+          id: shortId(t.id), type: TYPE_MAP[t.transaction_type] || t.transaction_type,
+          description: t.description || '', amount: t.amount, status: t.status,
+          created_at: t.created_at, customer: who(names, t.user_id)
+        };
       });
     },
 

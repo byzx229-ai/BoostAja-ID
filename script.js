@@ -39,6 +39,11 @@
     orders: { title: 'Riwayat Pesanan', access: 'auth' },
     transactions: { title: 'Riwayat Transaksi', access: 'auth' },
     profile: { title: 'Profil', access: 'auth' },
+    // Halaman admin: menu hanya tampil untuk role admin, hak akses sebenarnya ditegakkan RLS
+    admin: { title: 'Panel Admin', access: 'auth', admin: true },
+    'admin-services': { title: 'Kelola Layanan', access: 'auth', admin: true },
+    'admin-orders': { title: 'Kelola Pesanan', access: 'auth', admin: true },
+    'admin-customers': { title: 'Kelola Pelanggan', access: 'auth', admin: true },
     notfound: { title: 'Tidak Ditemukan', access: 'any' }
   };
 
@@ -80,6 +85,7 @@
     deposits: slice(),
     notifications: []
   };
+  const isAdmin = () => Boolean(State.session && State.session.user && State.session.user.role === 'admin');
 
   /* ===== 4. API (adapter backend, belum terhubung) ===== */
   class ApiError extends Error {
@@ -135,12 +141,19 @@
     changePassword: (p) => Api.request('/me/password', { method: 'POST', body: p }) 
   };
 
+  // Fungsi admin: hanya berhasil bila akun adalah admin dan RLS mengizinkan
+  const ADMIN_API = ['adminStats', 'adminServices', 'adminSaveService', 'adminOrders',
+    'adminSetOrderStatus', 'adminCustomers', 'adminTransactions'];
+  ADMIN_API.forEach((name) => {
+    Api[name] = () => Promise.reject(new ApiError('NOT_CONNECTED', 'Server belum terhubung.'));
+  });
+
   // Hubungkan ke Supabase jika supabase.js termuat dan siap
   const Backend = window.BoostAjaBackend;
   if (Backend && Backend.ready) {
     Api.isConfigured = () => true;
     ['me', 'login', 'register', 'logout', 'resendVerification', 'services', 'orders',
-      'createOrder', 'transactions', 'deposits', 'createDeposit', 'updateProfile', 'changePassword']
+      'createOrder', 'transactions', 'deposits', 'createDeposit', 'updateProfile', 'changePassword'].concat(ADMIN_API)
             .forEach((name) => {
         Api[name] = (payload) => new Promise((resolve, reject) => {
           const timer = setTimeout(
@@ -514,6 +527,10 @@
       } else if (route.access === 'auth' && !State.session && !CONFIG.previewMode) {
         Toast.warning('Silakan masuk', 'Masuk terlebih dahulu untuk membuka halaman ini.');
         Router.replace('login');
+        return;
+      } else if (route.admin && !isAdmin()) {
+        Toast.warning('Akses ditolak', 'Halaman ini hanya untuk admin.');
+        Router.replace('dashboard');
         return;
       }
       Router.render(name);
@@ -1049,6 +1066,7 @@
       State.transactions = slice({ type: 'all' });
       State.deposits = slice();
       State.notifications = [];
+      Admin.reset();
       Notifications.render();
       Profile.render();
       Dashboard.renderSession();
@@ -1365,6 +1383,7 @@
       setText('balance-amount', Fmt.rupiah(bal));
       setText('balance-status', Number.isFinite(bal) ? 'Saldo dari server' : State.session ? 'Saldo belum tersedia' : 'Belum terhubung ke server');
       show(byId('connection-banner'), !State.session);
+      $$('[data-admin-only]').forEach((el) => { el.hidden = !isAdmin(); });
     },
     renderStats() {
       const s = State.orders;
@@ -1378,6 +1397,409 @@
     }
   };
 
+  /* ===== 20b. PANEL ADMIN ===== */
+  // Pengecekan role di sini hanya mengatur tampilan. Hak akses yang sebenarnya
+  // ditegakkan oleh RLS di Supabase (lihat admin-setup.sql).
+  const ADMIN_STATUS = ['pending', 'processing', 'completed', 'canceled', 'failed'];
+
+  Object.assign(norm, {
+    adminService: (r) => {
+      r = r || {};
+      return {
+        id: String(r.id == null ? '' : r.id),
+        name: String(r.name || 'Layanan'),
+        category: String(r.category || 'lainnya').toLowerCase(),
+        description: String(r.description || ''),
+        price: num(r.price),
+        min: num(r.min),
+        max: num(r.max),
+        active: Boolean(r.active)
+      };
+    },
+    adminOrder: (r) => {
+      r = r || {};
+      return {
+        id: String(r.id == null ? '' : r.id),
+        short: String(r.short || ''),
+        name: String(r.service_name || 'Pesanan'),
+        target: String(r.target || ''),
+        quantity: num(r.quantity),
+        status: String(r.status || 'pending').toLowerCase(),
+        amount: num(r.amount),
+        date: r.created_at || '',
+        customer: String(r.customer || '')
+      };
+    },
+    adminCustomer: (r) => {
+      r = r || {};
+      return {
+        id: String(r.id == null ? '' : r.id),
+        short: String(r.short || ''),
+        name: String(r.name || ''),
+        phone: String(r.phone || ''),
+        role: String(r.role || 'customer').toLowerCase(),
+        date: r.created_at || ''
+      };
+    },
+    adminTransaction: (r) => Object.assign(norm.transaction(r), { customer: String((r && r.customer) || '') })
+  });
+
+  const adminOrderRow = (o) => ({
+    title: (o.short ? '#' + o.short + ' - ' : '') + o.name,
+    subtitle: o.target,
+    meta: [o.customer, Number.isFinite(o.quantity) ? 'Jumlah ' + Fmt.number(o.quantity) : '', Fmt.date(o.date)].filter(Boolean).join(' • '),
+    status: o.status,
+    statusText: STATUS_LABELS[o.status] || o.status,
+    amount: Number.isFinite(o.amount) ? Fmt.rupiah(o.amount) : ''
+  });
+
+  const adminTxRow = (t) => {
+    const r = Transactions.row(t);
+    r.meta = [t.customer, r.meta].filter(Boolean).join(' • ');
+    return r;
+  };
+
+  function adminEmpty(s, emptyEl, count, filtered, noMatch, none) {
+    const empty = count === 0 && !s.loading;
+    show(emptyEl, empty);
+    if (!empty || !emptyEl) return;
+    if (s.error) Empty.set(emptyEl, 'Data belum tersedia', s.error);
+    else if (filtered && s.items.length) Empty.set(emptyEl, noMatch.title, noMatch.text);
+    else Empty.set(emptyEl, none.title, none.text);
+  }
+
+  const adminFresh = () => ({
+    overview: { loading: false },
+    services: slice({ query: '', filter: 'all' }),
+    orders: slice({ query: '', status: 'all' }),
+    customers: slice({ query: '' })
+  });
+
+  const Admin = {
+    st: adminFresh(),
+
+    reset() {
+      Admin.st = adminFresh();
+      Admin.closeForm();
+    },
+
+    /* --- Ringkasan --- */
+    async enterOverview() {
+      if (!isAdmin()) return;
+      const o = Admin.st.overview;
+      if (o.loading) return;
+      o.loading = true;
+      Skeleton('admin-overview', true);
+      const keys = ['customers', 'orders', 'active', 'completed', 'deposits', 'transactions'];
+      try {
+        const res = await Promise.all([
+          Api.adminStats(),
+          Api.adminOrders({ limit: 5 }),
+          Api.adminTransactions({ limit: 5 })
+        ]);
+        const stats = res[0] || {};
+        keys.forEach((k) => setText('admin-stat-' + k, Fmt.number(num(stats[k]))));
+        const oRows = toList(res[1]).map(norm.adminOrder).map(adminOrderRow);
+        const tRows = toList(res[2]).map(norm.adminTransaction).map(adminTxRow);
+        fillList(byId('admin-recent-orders'), oRows);
+        show(byId('admin-recent-orders-empty'), oRows.length === 0);
+        fillList(byId('admin-recent-transactions'), tRows);
+        show(byId('admin-recent-transactions-empty'), tRows.length === 0);
+      } catch (err) {
+        keys.forEach((k) => setText('admin-stat-' + k, '-'));
+        if (err && err.code === 'NOT_CONNECTED') Toast.warning('Server belum terhubung', 'Data admin belum dapat dimuat.');
+        else Toast.error('Gagal memuat ringkasan', describe(err));
+      } finally {
+        o.loading = false;
+        Skeleton('admin-overview', false);
+      }
+    },
+
+    /* --- Layanan --- */
+    enterServices() {
+      if (!isAdmin()) return;
+      if (!Admin.st.services.attempted) Admin.loadServices();
+      else Admin.renderServices();
+    },
+    loadServices(manual) {
+      fetchInto(Admin.st.services, Api.adminServices, norm.adminService, {
+        loading: (on) => {
+          Skeleton('admin-services', on);
+          if (on) show(byId('admin-services-empty'), false);
+        },
+        render: () => Admin.renderServices()
+      }, manual);
+    },
+    renderServices() {
+      const s = Admin.st.services;
+      const list = byId('admin-services-list');
+      const tpl = byId('tpl-admin-service');
+      if (!list || !tpl) return;
+      const q = s.query.trim().toLowerCase();
+      const rows = s.items.filter((i) =>
+        (s.filter === 'all' || (s.filter === 'active' ? i.active : !i.active)) &&
+        (!q || (i.name + ' ' + catLabel(i.category) + ' ' + i.id).toLowerCase().indexOf(q) !== -1)
+      );
+      clear(list);
+      const frag = document.createDocumentFragment();
+      rows.forEach((i) => {
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        setField(node, 'title', i.name);
+        setField(node, 'subtitle', catLabel(i.category) + (Number.isFinite(i.price) ? ' • ' + Fmt.rupiah(i.price) + ' / 1.000' : ''));
+        setField(node, 'meta', 'Min ' + Fmt.number(i.min) + ' • Maks ' + Fmt.number(i.max));
+        const st = $('[data-field="status"]', node);
+        if (st) {
+          st.textContent = i.active ? 'Aktif' : 'Nonaktif';
+          st.className = 'status status--' + (i.active ? 'completed' : 'expired');
+        }
+        $$('[data-id]', node).forEach((b) => { b.dataset.id = i.id; });
+        setField(node, 'toggle', i.active ? 'Nonaktifkan' : 'Aktifkan');
+        frag.appendChild(node);
+      });
+      list.appendChild(frag);
+      setText('admin-services-count', rows.length + ' dari ' + s.items.length + ' layanan');
+      adminEmpty(s, byId('admin-services-empty'), rows.length, Boolean(q) || s.filter !== 'all',
+        { title: 'Layanan tidak ditemukan', text: 'Coba ubah kata kunci atau filter status.' },
+        { title: 'Belum ada layanan', text: 'Tambahkan layanan pertama dengan tombol Tambah Layanan.' });
+    },
+    openForm(item) {
+      const panel = byId('admin-service-panel');
+      const form = byId('form-admin-service');
+      if (!panel || !form) return;
+      form.reset();
+      Validate.clearForm(form);
+      byId('admin-service-id').value = item ? item.id : '';
+      setText('admin-service-title', item ? 'Ubah Layanan' : 'Tambah Layanan');
+      const sel = byId('admin-service-platform');
+      if (item) {
+        if (!Array.from(sel.options).some((o) => o.value === item.category)) sel.add(new Option(catLabel(item.category), item.category));
+        sel.value = item.category;
+        byId('admin-service-name').value = item.name;
+        byId('admin-service-description').value = item.description;
+        byId('admin-service-price').value = Number.isFinite(item.price) ? item.price : '';
+        byId('admin-service-min').value = Number.isFinite(item.min) ? item.min : '';
+        byId('admin-service-max').value = Number.isFinite(item.max) ? item.max : '';
+        byId('admin-service-active').checked = item.active;
+      } else {
+        byId('admin-service-active').checked = true;
+      }
+      show(panel, true);
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      byId('admin-service-name').focus({ preventScroll: true });
+    },
+    closeForm() {
+      const form = byId('form-admin-service');
+      if (form) { form.reset(); Validate.clearForm(form); }
+      const idEl = byId('admin-service-id');
+      if (idEl) idEl.value = '';
+      show(byId('admin-service-panel'), false);
+    },
+    editService(id) {
+      const item = Admin.st.services.items.find((i) => i.id === id);
+      if (item) Admin.openForm(item);
+    },
+    async saveService(form) {
+      const v = (id) => val(id).trim();
+      const name = v('admin-service-name');
+      const cat = val('admin-service-platform');
+      const price = Number(v('admin-service-price'));
+      const min = Number(v('admin-service-min'));
+      const max = Number(v('admin-service-max'));
+      const ok = Validate.run([
+        ['admin-service-name', first(Check.required(name, 'Nama layanan'), Check.minLen(name, 3, 'Nama layanan'))],
+        ['admin-service-platform', cat ? '' : 'Pilih kategori.'],
+        ['admin-service-price', !v('admin-service-price') ? 'Harga wajib diisi.' : (!Number.isFinite(price) || price <= 0) ? 'Harga harus lebih dari 0.' : ''],
+        ['admin-service-min', !v('admin-service-min') ? 'Minimum wajib diisi.' : (!Number.isInteger(min) || min < 1) ? 'Minimum harus angka bulat minimal 1.' : ''],
+        ['admin-service-max', !v('admin-service-max') ? 'Maksimum wajib diisi.' : (!Number.isInteger(max) || max < 1) ? 'Maksimum harus angka bulat minimal 1.' : (max < min ? 'Maksimum tidak boleh lebih kecil dari minimum.' : '')]
+      ]);
+      if (!ok) return;
+      const id = val('admin-service-id');
+      const yes = await Modal.confirm({
+        title: id ? 'Simpan perubahan layanan?' : 'Tambah layanan baru?',
+        message: 'Perubahan harga berlaku untuk pesanan berikutnya.',
+        rows: [['Nama', name], ['Harga / 1.000', Fmt.rupiah(price)], ['Min - Maks', Fmt.number(min) + ' - ' + Fmt.number(max)]],
+        confirmText: 'Simpan'
+      });
+      if (!yes) return;
+      const btn = byId('btn-admin-service-submit');
+      setBusy(btn, true, 'Menyimpan...');
+      try {
+        await Api.adminSaveService({
+          id: id || undefined, name: name, category: cat, description: v('admin-service-description'),
+          price: price, min: min, max: max, active: byId('admin-service-active').checked
+        });
+        Toast.success(id ? 'Layanan diperbarui' : 'Layanan ditambahkan', name);
+        State.catalog.attempted = false;
+        Admin.closeForm();
+        Admin.st.services.attempted = false;
+        Admin.loadServices();
+      } catch (err) {
+        submitError(err, 'Penyimpanan layanan');
+      } finally {
+        setBusy(btn, false);
+      }
+    },
+    async toggleService(id) {
+      const item = Admin.st.services.items.find((i) => i.id === id);
+      if (!item) return;
+      const next = !item.active;
+      const yes = await Modal.confirm({
+        title: next ? 'Aktifkan layanan?' : 'Nonaktifkan layanan?',
+        message: next ? 'Layanan akan tampil di katalog pelanggan.' : 'Layanan akan disembunyikan dari katalog pelanggan.',
+        rows: [['Layanan', item.name]],
+        confirmText: next ? 'Aktifkan' : 'Nonaktifkan'
+      });
+      if (!yes) return;
+      Loading.show('Menyimpan...');
+      try {
+        await Api.adminSaveService({ id: id, active: next });
+        item.active = next;
+        State.catalog.attempted = false;
+        Toast.success(next ? 'Layanan diaktifkan' : 'Layanan dinonaktifkan', item.name);
+        Admin.renderServices();
+      } catch (err) {
+        submitError(err, 'Perubahan status layanan');
+      } finally {
+        Loading.hide();
+      }
+    },
+
+    /* --- Pesanan --- */
+    enterOrders() {
+      if (!isAdmin()) return;
+      if (!Admin.st.orders.attempted) Admin.loadOrders();
+      else Admin.renderOrders();
+    },
+    loadOrders(manual) {
+      fetchInto(Admin.st.orders, () => Api.adminOrders({ limit: 200 }), norm.adminOrder, {
+        loading: (on) => {
+          Skeleton('admin-orders', on);
+          if (on) show(byId('admin-orders-empty'), false);
+        },
+        render: () => Admin.renderOrders()
+      }, manual);
+    },
+    renderOrders() {
+      const s = Admin.st.orders;
+      const list = byId('admin-orders-list');
+      const tpl = byId('tpl-admin-order');
+      if (!list || !tpl) return;
+      const q = s.query.trim().toLowerCase();
+      const rows = s.items.filter((o) =>
+        (s.status === 'all' || o.status === s.status) &&
+        (!q || (o.short + ' ' + o.id + ' ' + o.target + ' ' + o.name + ' ' + o.customer).toLowerCase().indexOf(q) !== -1)
+      );
+      const shown = rows.slice(0, 100);
+      clear(list);
+      const frag = document.createDocumentFragment();
+      shown.forEach((o) => {
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        const r = adminOrderRow(o);
+        setField(node, 'title', r.title);
+        setField(node, 'subtitle', r.subtitle);
+        setField(node, 'meta', r.meta);
+        setField(node, 'amount', r.amount);
+        const st = $('[data-field="status"]', node);
+        if (st) { st.textContent = r.statusText; st.className = 'status status--' + o.status; }
+        const sel = $('select', node);
+        if (sel) {
+          const opts = ADMIN_STATUS.indexOf(o.status) === -1 ? ADMIN_STATUS.concat([o.status]) : ADMIN_STATUS;
+          opts.forEach((value) => sel.add(new Option(STATUS_LABELS[value] || value, value)));
+          sel.value = o.status;
+          sel.dataset.orderId = o.id;
+          sel.dataset.current = o.status;
+          sel.setAttribute('aria-label', 'Ubah status pesanan ' + o.short);
+        }
+        frag.appendChild(node);
+      });
+      list.appendChild(frag);
+      setText('admin-orders-count', shown.length + ' dari ' + rows.length + ' pesanan' + (rows.length > shown.length ? ' (persempit dengan pencarian)' : ''));
+      adminEmpty(s, byId('admin-orders-empty'), rows.length, Boolean(q) || s.status !== 'all',
+        { title: 'Pesanan tidak ditemukan', text: 'Coba ubah kata kunci atau filter status.' },
+        { title: 'Belum ada pesanan', text: 'Pesanan pelanggan akan tampil di sini.' });
+    },
+    async changeOrderStatus(sel) {
+      const id = sel.dataset.orderId;
+      const from = sel.dataset.current;
+      const to = sel.value;
+      if (!id || to === from) return;
+      const item = Admin.st.orders.items.find((o) => o.id === id);
+      const yes = await Modal.confirm({
+        title: 'Ubah status pesanan?',
+        message: 'Mengubah status tidak mengubah saldo pelanggan. Pengembalian dana dilakukan terpisah.',
+        rows: [['Pesanan', '#' + (item ? item.short : id.slice(0, 8))], ['Status', (STATUS_LABELS[from] || from) + ' → ' + (STATUS_LABELS[to] || to)]],
+        confirmText: 'Ubah'
+      });
+      if (!yes) { sel.value = from; return; }
+      sel.disabled = true;
+      try {
+        await Api.adminSetOrderStatus({ id: id, status: to });
+        if (item) item.status = to;
+        State.orders.attempted = false;
+        Toast.success('Status diperbarui', STATUS_LABELS[to] || to);
+        Admin.renderOrders();
+      } catch (err) {
+        sel.value = from;
+        submitError(err, 'Perubahan status pesanan');
+      } finally {
+        sel.disabled = false;
+      }
+    },
+
+    /* --- Pelanggan --- */
+    enterCustomers() {
+      if (!isAdmin()) return;
+      if (!Admin.st.customers.attempted) Admin.loadCustomers();
+      else Admin.renderCustomers();
+    },
+    loadCustomers(manual) {
+      fetchInto(Admin.st.customers, Api.adminCustomers, norm.adminCustomer, {
+        loading: (on) => {
+          Skeleton('admin-customers', on);
+          if (on) show(byId('admin-customers-empty'), false);
+        },
+        render: () => Admin.renderCustomers()
+      }, manual);
+    },
+    renderCustomers() {
+      const s = Admin.st.customers;
+      const q = s.query.trim().toLowerCase();
+      const items = s.items.filter((c) => !q || (c.name + ' ' + c.phone + ' ' + c.id + ' ' + c.role).toLowerCase().indexOf(q) !== -1);
+      const rows = items.map((c) => ({
+        title: c.name || '(tanpa nama)',
+        subtitle: c.phone,
+        meta: ['ID ' + c.short, Fmt.date(c.date) ? 'Bergabung ' + Fmt.date(c.date) : ''].filter(Boolean).join(' • '),
+        status: c.role === 'admin' ? 'processing' : 'expired',
+        statusText: c.role === 'admin' ? 'Admin' : 'Pelanggan',
+        amount: ''
+      }));
+      fillList(byId('admin-customers-list'), rows);
+      setText('admin-customers-count', rows.length + ' dari ' + s.items.length + ' pelanggan');
+      adminEmpty(s, byId('admin-customers-empty'), rows.length, Boolean(q),
+        { title: 'Pelanggan tidak ditemukan', text: 'Coba ubah kata kunci pencarian.' },
+        { title: 'Belum ada pelanggan', text: 'Pelanggan yang mendaftar akan tampil di sini.' });
+    }
+  };
+
+  // Pencarian, filter, dan ubah status pesanan (didaftarkan sekali saja)
+  (function () {
+    const search = {
+      'admin-services-search': debounce((v) => { Admin.st.services.query = v; Admin.renderServices(); }, 200),
+      'admin-orders-search': debounce((v) => { Admin.st.orders.query = v; Admin.renderOrders(); }, 200),
+      'admin-customers-search': debounce((v) => { Admin.st.customers.query = v; Admin.renderCustomers(); }, 200)
+    };
+    document.addEventListener('input', (e) => {
+      const fn = search[e.target.id];
+      if (fn) fn(e.target.value);
+    });
+    document.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.id === 'admin-services-filter') { Admin.st.services.filter = t.value; Admin.renderServices(); }
+      else if (t.id === 'admin-orders-status') { Admin.st.orders.status = t.value; Admin.renderOrders(); }
+      else if (t.matches && t.matches('select[data-order-id]')) Admin.changeOrderStatus(t);
+    });
+  })();
+
   /* ===== 21. HOOK HALAMAN ===== */
   const Hooks = {
     dashboard: () => Dashboard.enter(),
@@ -1386,7 +1808,11 @@
     deposit: () => Deposit.enter(),
     orders: () => Orders.enter(),
     transactions: () => Transactions.enter(),
-    profile: () => Profile.render()
+    profile: () => Profile.render(),
+    admin: () => Admin.enterOverview(),
+    'admin-services': () => Admin.enterServices(),
+    'admin-orders': () => Admin.enterOrders(),
+    'admin-customers': () => Admin.enterCustomers()
   };
   
   /* ===== 22. EVENT ===== */
@@ -1420,7 +1846,15 @@
     'refresh-orders': () => Orders.load(true),
     'orders-prev': () => Orders.page(-1),
     'orders-next': () => Orders.page(1),
-    'refresh-transactions': () => Transactions.load(true)
+    'refresh-transactions': () => Transactions.load(true),
+    'admin-refresh-overview': () => Admin.enterOverview(),
+    'admin-refresh-services': () => Admin.loadServices(true),
+    'admin-refresh-orders': () => Admin.loadOrders(true),
+    'admin-refresh-customers': () => Admin.loadCustomers(true),
+    'admin-new-service': () => Admin.openForm(null),
+    'admin-cancel-service': () => Admin.closeForm(),
+    'admin-edit-service': (el) => Admin.editService(el.dataset.id),
+    'admin-toggle-service': (el) => Admin.toggleService(el.dataset.id)
   };
 
   const Submits = {
@@ -1429,7 +1863,8 @@
     'form-deposit': (f) => Deposit.submit(f),
     'form-order': (f) => Order.submit(f),
     'form-profile': () => Profile.save(),
-    'form-password': (f) => Profile.changePassword(f)
+    'form-password': (f) => Profile.changePassword(f),
+    'form-admin-service': (f) => Admin.saveService(f)
   };
 
   const onCatalogSearch = debounce((v) => { State.catalog.query = v; Catalog.render(); }, 200);
@@ -1525,7 +1960,6 @@
     }
     Router.start();
 
-        Router.start();
     const notice = Backend && Backend.takeNotice ? Backend.takeNotice() : null;
     if (notice) Toast[notice.type](notice.title, notice.message);
     

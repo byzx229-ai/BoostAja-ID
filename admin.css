@@ -1,0 +1,81 @@
+/* =========================================================
+   BoostAja.ID - admin.css (tambahan untuk Panel Admin)
+   Dimuat setelah style.css dan tema.css. Hanya menambah kelas baru,
+   tidak mengubah aturan di file lain. Memakai token warna style.css.
+   ========================================================= */
+
+/* Menu admin di sidebar */
+.sidebar__section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar__label {
+  padding: 0 14px 6px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Kelompok tombol di kepala halaman */
+.page__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Kartu ringkasan admin: 2 kolom di HP, 3 kolom mulai tablet */
+.admin-stats { grid-template-columns: repeat(2, 1fr); margin-bottom: 4px; }
+
+/* Warna garis kartu mengikuti urutan kartu admin (bukan urutan dashboard pelanggan di tema.css) */
+.admin-stats .stat:nth-child(3)::before { background: var(--blue-bright); }
+.admin-stats .stat:nth-child(4)::before { background: var(--success); }
+.admin-stats .stat:nth-child(5)::before { background: var(--orange); }
+.admin-stats .stat:nth-child(6)::before { background: var(--blue); }
+
+.admin-stats .stat__label { font-size: 0.76rem; }
+.admin-stats .stat__value { font-size: 1.5rem; }
+
+.admin-count { margin: 0 0 10px; color: var(--muted); font-size: 0.82rem; }
+
+/* Baris daftar admin: isi di atas, aksi di bawah agar tidak sempit di HP */
+.admin-item { flex-direction: column; align-items: stretch; gap: 10px; }
+
+.admin-item .list-item__side {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+}
+
+.admin-item__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.admin-status-select {
+  width: auto;
+  min-width: 150px;
+  min-height: 42px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-size: 0.88rem;
+}
+
+/* Formulir layanan */
+#admin-service-panel { margin-bottom: 16px; }
+.admin-form-grid { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
+.admin-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-form-actions .btn { flex: 1; min-width: 140px; }
+
+@media (min-width: 640px) {
+  .admin-stats { grid-template-columns: repeat(3, 1fr); }
+  .admin-form-grid { grid-template-columns: repeat(3, 1fr); }
+  .admin-form-actions .btn { flex: 0 0 auto; }
+}
+
+@media (min-width: 960px) {
+  .admin-item { flex-direction: row; align-items: center; }
+  .admin-item .list-item__side { width: auto; flex-wrap: nowrap; justify-content: flex-end; gap: 14px; }
+}

@@ -3,9 +3,13 @@
    Lapisan tampilan tambahan: chip saldo di topbar, kartu info,
    kartu "Buat Pesanan", dan tombol Bantuan.
    Tidak mengubah logika script.js dan tidak membuat data apa pun.
+   Tambahan V3: salinan saldo/info akun ([data-mirror]) dan nama menu
+   baru. Dilindungi agar tidak berjalan dua kali.
    ========================================================= */
 (function () {
   'use strict';
+  if (window.__boostajaTemaLoaded) return;
+  window.__boostajaTemaLoaded = true;
 
   var WA_URL = 'https://wa.me/6289674334587';
 
@@ -15,6 +19,9 @@
     { icon: 'i-clock', title: 'Jam Operasional', body: 'Setiap hari pukul 06:00 - 23:30 WIB. Untuk bantuan, hubungi admin lewat tombol Bantuan.' },
     { icon: 'i-wallet', title: 'Pembayaran & Saldo', body: 'Metode: DANA, GO-PAY, OVO, SEABANK, SHOPEPAY, dan QRIS. Saldo bertambah setelah pembayaran diverifikasi oleh sistem.' }
   ];
+
+  // Nama halaman di topbar mengikuti nama menu sidebar (router tetap memakai nama lama)
+  var TITLE_MAP = { 'Katalog Layanan': 'Daftar Layanan', 'Buat Pesanan': 'Pesan Layanan' };
 
   // [slug kategori, label, monogram]
   var CATS = [
@@ -73,7 +80,7 @@
   function buildOrderCard() {
     var card = make('section', 'order-card');
     card.setAttribute('aria-labelledby', 'order-card-title');
-    card.appendChild(make('div', 'order-card__head', icon('i-cart') + '<h3 id="order-card-title">Buat Pesanan</h3>'));
+    card.appendChild(make('div', 'order-card__head', icon('i-cart') + '<h3 id="order-card-title">Pesan Layanan</h3>'));
     card.appendChild(make('div', 'order-tabs',
       '<span class="order-tab is-active"><i></i>Pesanan Tunggal</span>' +
       '<span class="order-tab is-disabled"><i></i>Pesanan Massal <em>Segera</em></span>' +
@@ -152,7 +159,31 @@
   }
 
   /* ----- Sinkronisasi saldo dan inisial avatar ----- */
+  function mapTitle() {
+    var el = $('#page-title');
+    if (!el) return;
+    var now = el.textContent.trim();
+    var to = TITLE_MAP[now];
+    if (!to) return;
+    el.textContent = to;
+    document.title = to + ' - BoostAja.ID';
+  }
+
+  // Salin nilai elemen lain (teks atau isi kolom input) ke penanda data-mirror="id-sumber"
+  function mirror() {
+    var nodes = document.querySelectorAll('[data-mirror]');
+    for (var i = 0; i < nodes.length; i++) {
+      var src = document.getElementById(nodes[i].getAttribute('data-mirror'));
+      if (!src) continue;
+      var v = (src.tagName === 'INPUT' ? src.value : src.textContent) || '';
+      v = v.trim() || '-';
+      if (nodes[i].textContent !== v) nodes[i].textContent = v;
+    }
+  }
+
   function sync() {
+    mapTitle();
+    mirror();
     var bal = $('#balance-amount');
     var chip = $('#topbar-balance');
     if (bal && chip && chip.textContent !== bal.textContent) chip.textContent = bal.textContent;
@@ -169,7 +200,7 @@
 
   function watch() {
     var obs = new MutationObserver(sync);
-    ['balance-amount', 'user-name', 'avatar-initial', 'profile-initial'].forEach(function (id) {
+    ['balance-amount', 'balance-status', 'user-name', 'avatar-initial', 'profile-initial', 'profile-display-name', 'page-title'].forEach(function (id) {
       var n = document.getElementById(id);
       if (n) obs.observe(n, { childList: true, characterData: true, subtree: true });
     });
@@ -204,6 +235,8 @@
 /* ===== Menu profil (dropdown di avatar topbar) ===== */
 (function () {
   'use strict';
+  if (window.__boostajaMenuLoaded) return;
+  window.__boostajaMenuLoaded = true;
 
   function $(sel, root) { return (root || document).querySelector(sel); }
 
