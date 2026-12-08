@@ -146,6 +146,7 @@
           <a href="#admin" class="nav-link" data-nav="admin"><svg class="icon"><use href="#i-shield"/></svg><span>Ringkasan</span></a>
           <a href="#admin-services" class="nav-link" data-nav="admin-services"><svg class="icon"><use href="#i-grid"/></svg><span>Kelola Layanan</span></a>
           <a href="#admin-orders" class="nav-link" data-nav="admin-orders"><svg class="icon"><use href="#i-clock"/></svg><span>Kelola Pesanan</span></a>
+          <a href="#admin-deposits" class="nav-link" data-nav="admin-deposits"><svg class="icon"><use href="#i-wallet"/></svg><span>Kelola Deposit</span></a>
           <a href="#admin-customers" class="nav-link" data-nav="admin-customers"><svg class="icon"><use href="#i-user"/></svg><span>Kelola Pelanggan</span></a>
         </div>
       </nav>
@@ -474,19 +475,23 @@
           </div>
         </section>
         
-        <!-- ===== 5. DEPOSIT ===== -->
+        <!-- ===== 5. DEPOSIT (Dynamic QRIS) ===== -->
         <section class="view" id="view-deposit" data-view="deposit" data-title="Deposit" hidden>
           <div class="page container-app">
             <div class="page__head">
               <div>
                 <h2 class="page__title">Deposit Saldo</h2>
-                <p class="page__sub">Ajukan isi saldo lalu selesaikan pembayaran sesuai instruksi.</p>
+                <p class="page__sub">Isi saldo otomatis dengan Dynamic QRIS dari aplikasi bank atau e-wallet apa pun.</p>
               </div>
             </div>
 
-            <div class="alert alert--warn" role="note">
+            <div class="alert alert--info" role="note">
               <svg class="icon"><use href="#i-info"/></svg>
-              <span>Saldo hanya bertambah setelah pembayaran diverifikasi oleh sistem atau admin. Mengajukan deposit belum berarti pembayaran berhasil.</span>
+              <span>Saldo bertambah otomatis setelah pembayaran QRIS terverifikasi oleh sistem. Mengunggah bukti bayar atau menekan tombol di halaman ini tidak menambah saldo.</span>
+            </div>
+            <div class="alert alert--warn" id="deposit-unavailable" role="status" hidden>
+              <svg class="icon"><use href="#i-info"/></svg>
+              <span>Deposit otomatis belum diaktifkan. Hubungi admin lewat WhatsApp untuk isi saldo.</span>
             </div>
 
             <div class="grid-two">
@@ -496,12 +501,13 @@
                 <p class="balance-card__amount" data-mirror="balance-amount">Rp -</p>
                 <p class="balance-card__status" data-mirror="balance-status">Belum terhubung ke server</p>
               </article>
-              <section class="card panel-card">
-                <h3>Formulir Deposit</h3>
+
+              <section class="card panel-card" id="deposit-form-card">
+                <h3>Buat Deposit</h3>
                 <form id="form-deposit" novalidate>
                   <div class="field">
-                    <label for="deposit-amount">Nominal (Rp)</label>
-                    <input id="deposit-amount" name="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="Masukkan nominal" required>
+                    <label for="deposit-amount">Nominal deposit (Rp)</label>
+                    <input id="deposit-amount" name="amount" type="number" inputmode="numeric" min="1000" step="1" placeholder="Minimal 1.000" autocomplete="off" required>
                     <p class="field__error" data-error-for="deposit-amount"></p>
                   </div>
                   <div class="chip-row" aria-label="Nominal cepat">
@@ -511,35 +517,51 @@
                     <button type="button" class="chip" data-action="quick-amount" data-amount="100000">100.000</button>
                   </div>
 
-                  <fieldset class="field method-field">
-                    <legend>Metode Pembayaran</legend>
-                    <div class="method-grid">
-                      <label class="method"><input type="radio" name="method" value="DANA"><span>DANA</span></label>
-                      <label class="method"><input type="radio" name="method" value="GO-PAY"><span>GO-PAY</span></label>
-                      <label class="method"><input type="radio" name="method" value="OVO"><span>OVO</span></label>
-                      <label class="method"><input type="radio" name="method" value="SEABANK"><span>SEABANK</span></label>
-                      <label class="method"><input type="radio" name="method" value="SHOPEPAY"><span>SHOPEPAY</span></label>
-                      <label class="method"><input type="radio" name="method" value="QRIS"><span>QRIS</span></label>
-                    </div>
-                    <p class="field__hint">Instruksi pembayaran ditampilkan setelah pengajuan deposit diproses oleh sistem.</p>
-                    <p class="field__error" data-error-for="deposit-method"></p>
-                  </fieldset>
+                  <dl class="deposit-summary" id="deposit-summary" aria-live="polite">
+                    <div><dt>Nominal deposit</dt><dd id="dep-sum-amount">Rp -</dd></div>
+                    <div><dt id="dep-sum-fee-label">Biaya layanan</dt><dd id="dep-sum-fee">Rp -</dd></div>
+                    <div class="deposit-summary__total"><dt>Total bayar (nominal QR)</dt><dd id="dep-sum-total">Rp -</dd></div>
+                    <div class="deposit-summary__credit"><dt>Saldo masuk</dt><dd id="dep-sum-credit">Rp -</dd></div>
+                  </dl>
+                  <p class="field__hint" id="deposit-hint">Minimal deposit Rp1.000. Biaya layanan ditambahkan ke total bayar, saldo masuk 100% sesuai nominal deposit.</p>
 
                   <button type="submit" class="btn btn--primary btn--block btn--lg" id="btn-deposit-submit">
-                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Ajukan Deposit</span>
+                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Buat Deposit</span>
                   </button>
                   <a class="btn btn--ghost btn--block" href="https://wa.me/6289674334587" target="_blank" rel="noopener noreferrer">
                     <svg class="icon"><use href="#i-chat"/></svg><span>Tanya Admin via WhatsApp</span>
                   </a>
                 </form>
+              </section>
 
-                <div class="alert alert--info" id="deposit-instructions" role="status" hidden></div>
+              <section class="card panel-card deposit-qr" id="deposit-qr-card" aria-live="polite" hidden>
+                <div class="panel__head">
+                  <h3>Pembayaran QRIS</h3>
+                  <span class="status status--pending" id="dep-qr-status">Menunggu pembayaran</span>
+                </div>
+                <div class="deposit-qr__frame" id="dep-qr-frame" role="img" aria-label="Kode QRIS pembayaran"></div>
+                <p class="deposit-qr__label">Bayar tepat</p>
+                <p class="deposit-qr__amount" id="dep-qr-amount">Rp -</p>
+                <p class="deposit-qr__timer"><span id="dep-qr-timer-label">Sisa waktu</span> <strong id="dep-qr-timer">--:--</strong></p>
+                <dl class="deposit-summary">
+                  <div><dt>ID transaksi</dt><dd id="dep-qr-id">-</dd></div>
+                  <div><dt>Nominal deposit</dt><dd id="dep-qr-base">-</dd></div>
+                  <div><dt>Biaya layanan</dt><dd id="dep-qr-fee">-</dd></div>
+                  <div class="deposit-summary__credit"><dt>Saldo masuk</dt><dd id="dep-qr-credit">-</dd></div>
+                </dl>
+                <p class="field__hint" id="dep-qr-note">Buka aplikasi bank atau e-wallet, pilih Scan QRIS, lalu bayar sesuai nominal di atas. Halaman ini diperbarui otomatis.</p>
+                <div class="deposit-qr__actions">
+                  <button type="button" class="btn btn--primary" id="btn-deposit-check" data-action="deposit-check">
+                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Periksa Status</span>
+                  </button>
+                  <button type="button" class="btn btn--ghost" data-action="deposit-close">Tutup</button>
+                </div>
               </section>
               </div>
 
               <section class="card panel-card">
                 <div class="panel__head">
-                  <h3>Deposit Terbaru</h3>
+                  <h3>Riwayat Deposit</h3>
                   <button type="button" class="icon-btn icon-btn--sm" data-action="refresh-deposits" aria-label="Muat ulang deposit"><svg class="icon"><use href="#i-refresh"/></svg></button>
                 </div>
                 <div class="skeleton-group" data-loading-for="deposits" hidden>
@@ -549,7 +571,7 @@
                 <div class="empty-state empty-state--compact" id="deposit-empty">
                   <svg class="icon icon--xl"><use href="#i-wallet"/></svg>
                   <h4>Belum ada deposit</h4>
-                  <p>Riwayat pengajuan deposit akan tampil di sini.</p>
+                  <p>Riwayat deposit akan tampil di sini.</p>
                 </div>
               </section>
             </div>
@@ -1088,6 +1110,107 @@
           </div>
         </section>
 
+        <!-- ===== ADMIN 3b. KELOLA DEPOSIT ===== -->
+        <section class="view" id="view-admin-deposits" data-view="admin-deposits" data-title="Kelola Deposit" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Kelola Deposit</h2>
+                <p class="page__sub">Pantau deposit QRIS, biaya layanan, dan pengaturan deposit.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-deposits">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+              </button>
+            </div>
+
+            <div class="alert alert--info" role="note">
+              <svg class="icon"><use href="#i-shield"/></svg>
+              <span>Status pembayaran hanya berubah lewat webhook provider yang terverifikasi. Panel ini hanya memantau, admin tidak dapat mengubah status menjadi Berhasil.</span>
+            </div>
+            <div class="alert alert--warn" id="admin-dep-review" role="status" hidden>
+              <svg class="icon"><use href="#i-info"/></svg>
+              <span id="admin-dep-review-text"></span>
+            </div>
+
+            <div class="stats-grid admin-stats admin-stats--deposit">
+              <article class="card stat"><p class="stat__label">Deposit Hari Ini</p><p class="stat__value" id="admin-dep-today">-</p></article>
+              <article class="card stat"><p class="stat__label">Deposit Bulan Ini</p><p class="stat__value" id="admin-dep-month">-</p></article>
+              <article class="card stat"><p class="stat__label">Berhasil</p><p class="stat__value" id="admin-dep-paid">-</p></article>
+              <article class="card stat"><p class="stat__label">Menunggu</p><p class="stat__value" id="admin-dep-pending">-</p></article>
+              <article class="card stat"><p class="stat__label">Kedaluwarsa</p><p class="stat__value" id="admin-dep-expired">-</p></article>
+              <article class="card stat"><p class="stat__label">Saldo Dikreditkan</p><p class="stat__value" id="admin-dep-credited">-</p></article>
+              <article class="card stat"><p class="stat__label">Biaya Layanan (Total)</p><p class="stat__value" id="admin-dep-fee">-</p></article>
+              <article class="card stat"><p class="stat__label">Biaya Bulan Ini</p><p class="stat__value" id="admin-dep-fee-month">-</p></article>
+            </div>
+
+            <section class="card panel-card" id="admin-dep-settings-panel">
+              <h3>Pengaturan Deposit</h3>
+              <p class="field__hint">Berlaku untuk deposit baru. Setiap perubahan dicatat di log tindakan admin.</p>
+              <form id="form-admin-deposit-settings" novalidate>
+                <div class="admin-form-grid">
+                  <div class="field">
+                    <label for="admin-dep-min">Minimal deposit (Rp)</label>
+                    <input id="admin-dep-min" type="number" inputmode="numeric" min="1000" step="1" required>
+                    <p class="field__error" data-error-for="admin-dep-min"></p>
+                  </div>
+                  <div class="field">
+                    <label for="admin-dep-fee-pct">Biaya layanan (%)</label>
+                    <input id="admin-dep-fee-pct" type="number" inputmode="decimal" min="0" max="5" step="0.01" required>
+                    <p class="field__error" data-error-for="admin-dep-fee-pct"></p>
+                  </div>
+                  <div class="field">
+                    <label for="admin-dep-ttl">Masa berlaku QR (menit)</label>
+                    <input id="admin-dep-ttl" type="number" inputmode="numeric" min="5" max="120" step="1" required>
+                    <p class="field__error" data-error-for="admin-dep-ttl"></p>
+                  </div>
+                </div>
+                <div class="admin-form-actions">
+                  <button type="submit" class="btn btn--primary" id="btn-admin-dep-settings">
+                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Simpan Pengaturan</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <div class="toolbar">
+              <div class="search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="admin-deposits-search" type="search" placeholder="Cari ID, referensi, atau pelanggan..." aria-label="Cari deposit" autocomplete="off">
+              </div>
+              <select id="admin-deposits-status" aria-label="Filter status deposit">
+                <option value="all">Semua status</option>
+                <option value="pending">Menunggu</option>
+                <option value="paid">Berhasil</option>
+                <option value="expired">Kedaluwarsa</option>
+                <option value="failed">Gagal</option>
+              </select>
+            </div>
+            <div class="admin-dates">
+              <label for="admin-deposits-from">Dari tanggal</label>
+              <input id="admin-deposits-from" type="date" aria-label="Dari tanggal">
+              <label for="admin-deposits-to">Sampai tanggal</label>
+              <input id="admin-deposits-to" type="date" aria-label="Sampai tanggal">
+            </div>
+            <p class="admin-count" id="admin-deposits-count"></p>
+
+            <div class="skeleton-group" data-loading-for="admin-deposits" hidden>
+              <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+            <div class="list" id="admin-deposits-list"></div>
+            <div class="empty-state" id="admin-deposits-empty">
+              <svg class="icon icon--xl"><use href="#i-wallet"/></svg>
+              <h4>Belum ada deposit</h4>
+              <p>Deposit pelanggan akan tampil di sini.</p>
+            </div>
+
+            <section class="card panel-card admin-audit">
+              <h3>Log Tindakan Admin</h3>
+              <div class="list" id="admin-audit-list"></div>
+              <p class="field__hint" id="admin-audit-empty">Belum ada tindakan admin yang tercatat.</p>
+            </section>
+          </div>
+        </section>
+
         <!-- ===== ADMIN 4. KELOLA PELANGGAN ===== -->
         <section class="view" id="view-admin-customers" data-view="admin-customers" data-title="Kelola Pelanggan" hidden>
           <div class="page container-app">
@@ -1244,6 +1367,7 @@
   </template>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
   <script src="supabase.js" defer></script>
   <script src="script.js" defer></script>
   <script src="tema.js" defer></script>

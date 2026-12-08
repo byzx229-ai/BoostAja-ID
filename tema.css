@@ -246,3 +246,51 @@ body[data-layout="public"] .profile-menu { display: none; }
   .help__fab:hover { transform: translateY(-2px); }
   .profile-menu__item:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 }
+
+
+/* =========================================================
+   Deposit Dynamic QRIS
+   ========================================================= */
+.deposit-summary {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  color: var(--text-soft);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+.deposit-summary > div { display: flex; justify-content: space-between; gap: 12px; }
+.deposit-summary dt { color: var(--muted); }
+.deposit-summary dd { margin: 0; color: var(--text); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.deposit-summary__total { padding-top: 8px; border-top: 1px dashed var(--border-strong); }
+.deposit-summary__total dd { color: var(--blue-bright); font-size: 1.05rem; }
+.deposit-summary__credit dd { color: var(--success); }
+
+.deposit-qr__frame {
+  display: grid;
+  place-items: center;
+  width: min(100%, 280px);
+  aspect-ratio: 1;
+  margin: 4px auto 14px;
+  padding: 12px;
+  background: #fff; /* QR wajib berlatar terang agar terbaca pemindai */
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--blue-line), var(--glow);
+  position: relative;
+}
+.deposit-qr__frame svg, .deposit-qr__frame img { display: block; width: 100%; height: 100%; }
+.deposit-qr__frame.is-dim svg, .deposit-qr__frame.is-dim img { opacity: 0.08; }
+.deposit-qr__frame-msg {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 16px;
+  color: #0D1220; font-weight: 700; text-align: center;
+}
+.deposit-qr__label { margin: 0; color: var(--muted); font-size: 0.8rem; text-align: center; }
+.deposit-qr__amount { margin: 2px 0 6px; font-size: 1.7rem; font-weight: 800; text-align: center; letter-spacing: -0.01em; }
+.deposit-qr__timer { margin: 0 0 14px; color: var(--text-soft); text-align: center; }
+.deposit-qr__timer strong { color: var(--orange); font-variant-numeric: tabular-nums; }
+.deposit-qr.is-paid .deposit-qr__timer strong, .deposit-qr.is-expired .deposit-qr__timer strong { color: var(--muted); }
+.deposit-qr__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.deposit-qr__actions .btn { flex: 1; min-width: 140px; }

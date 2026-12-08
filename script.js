@@ -43,6 +43,7 @@
     admin: { title: 'Panel Admin', access: 'auth', admin: true },
     'admin-services': { title: 'Kelola Layanan', access: 'auth', admin: true },
     'admin-orders': { title: 'Kelola Pesanan', access: 'auth', admin: true },
+    'admin-deposits': { title: 'Kelola Deposit', access: 'auth', admin: true },
     'admin-customers': { title: 'Kelola Pelanggan', access: 'auth', admin: true },
     notfound: { title: 'Tidak Ditemukan', access: 'any' }
   };
@@ -143,7 +144,13 @@
 
   // Fungsi admin: hanya berhasil bila akun adalah admin dan RLS mengizinkan
   const ADMIN_API = ['adminStats', 'adminServices', 'adminSaveService', 'adminOrders',
-    'adminSetOrderStatus', 'adminCustomers', 'adminTransactions'];
+    'adminSetOrderStatus', 'adminCustomers', 'adminTransactions',
+    'adminDepositStats', 'adminDeposits', 'adminDepositSettings', 'adminSaveDepositSettings', 'adminAuditLog'];
+  // Fungsi deposit QRIS (dibuat dan diverifikasi oleh Edge Function, bukan oleh browser)
+  const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits'];
+  DEPOSIT_API.forEach((name) => {
+    Api[name] = () => Promise.reject(new ApiError('NOT_CONNECTED', 'Server belum terhubung.'));
+  });
   ADMIN_API.forEach((name) => {
     Api[name] = () => Promise.reject(new ApiError('NOT_CONNECTED', 'Server belum terhubung.'));
   });
@@ -153,7 +160,7 @@
   if (Backend && Backend.ready) {
     Api.isConfigured = () => true;
     ['me', 'login', 'register', 'logout', 'resendVerification', 'services', 'orders',
-      'createOrder', 'transactions', 'deposits', 'createDeposit', 'updateProfile', 'changePassword'].concat(ADMIN_API)
+      'createOrder', 'transactions', 'deposits', 'createDeposit', 'updateProfile', 'changePassword'].concat(ADMIN_API, DEPOSIT_API)
             .forEach((name) => {
         Api[name] = (payload) => new Promise((resolve, reject) => {
           const timer = setTimeout(
@@ -206,11 +213,19 @@
     },
     deposit: (r) => {
       r = r || {};
+      const id = String(r.id == null ? '' : r.id);
+      const exp = Date.parse(r.expires_at || '');
       return {
-        id: String(r.id == null ? '' : r.id),
+        id: id,
+        short: String(r.short || id.slice(0, 8)).toUpperCase(),
         amount: num(r.amount),
-        method: String(r.method || ''),
+        fee: num(r.fee_amount),
+        payable: num(r.payable_amount),
+        method: String(r.method || r.payment_method || 'QRIS'),
         status: String(r.status || 'pending').toLowerCase(),
+        qr: r.qr_string ? String(r.qr_string) : '',
+        qrUrl: r.qr_url ? String(r.qr_url) : '',
+        expires: Number.isFinite(exp) ? exp : NaN,
         date: r.created_at || r.createdAt || ''
       };
     }
@@ -918,75 +933,372 @@
     }
   };
   
-  /* ===== 17. DEPOSIT ===== */
+  /* ===== 17. DEPOSIT (Dynamic QRIS) =====
+     Browser hanya MENAMPILKAN. Pembuatan QRIS dan penambahan saldo dikerjakan Edge Function
+     dan database. Status "Berhasil" hanya muncul jika database sudah mencatat deposit berstatus paid. */
+  const DEPOSIT_DEFAULTS = { min_amount: 1000, fee_percent: 0.7, ttl_minutes: 15 };
+  const DEPOSIT_STATUS_TEXT = { pending: 'Menunggu pembayaran', paid: 'Berhasil', expired: 'Kedaluwarsa', failed: 'Gagal' };
+
   const Deposit = {
-    enter() {
-      if (!State.deposits.attempted) Deposit.load();
-      else Deposit.render();
+    settings: Object.assign({}, DEPOSIT_DEFAULTS),
+    active: null,      // deposit yang QR-nya sedang tampil
+    offset: 0,         // selisih jam server dikurangi jam perangkat (ms), untuk countdown yang akurat
+    tickTimer: null,
+    pollTimer: null,
+    pollCount: 0,
+    checking: false,
+    creating: false,
+
+    // Hitung biaya dengan bilangan bulat agar sama persis dengan pembulatan di database
+    feeFor(amount) {
+      const pct100 = Math.round(Deposit.settings.fee_percent * 100);
+      return Math.floor((amount * pct100 + 5000) / 10000);
     },
-    load(manual) {
-      fetchInto(State.deposits, Api.deposits, norm.deposit,
+    pctText() { return String(Deposit.settings.fee_percent).replace('.', ',') + '%'; },
+    now() { return Date.now() + Deposit.offset; },
+    effStatus(d) {
+      if (d.status === 'pending' && Number.isFinite(d.expires) && Deposit.now() > d.expires) return 'expired';
+      return d.status;
+    },
+
+    enter() {
+      Deposit.applySettings();
+      Deposit.preview();
+      Api.depositSettings().then((cfg) => {
+        if (cfg && Number.isFinite(cfg.min_amount) && Number.isFinite(cfg.fee_percent)) {
+          Deposit.settings = Object.assign({}, DEPOSIT_DEFAULTS, cfg);
+          Deposit.applySettings();
+          Deposit.preview();
+        }
+      }).catch(() => { /* pakai nilai bawaan, server tetap memvalidasi */ });
+      if (Deposit.active) Deposit.show(Deposit.active, false);
+      Promise.resolve().then(() => Api.expireMyDeposits()).catch(() => {}).then(() => Deposit.load());
+    },
+    async load(manual) {
+      await fetchInto(State.deposits, Api.deposits, norm.deposit,
         loadHooks('deposits', 'deposit-empty', () => Deposit.render()), manual);
+      Deposit.resume();
+    },
+    // Jika masih ada deposit menunggu pembayaran, tampilkan QR-nya lagi (mis. setelah halaman dimuat ulang)
+    resume() {
+      if (Deposit.active || !State.deposits.attempted || State.deposits.error) return;
+      const open = State.deposits.items.find((d) => d.status === 'pending' && (d.qr || d.qrUrl) && Deposit.effStatus(d) === 'pending');
+      if (open) Deposit.show(open, false);
     },
     render() {
       const s = State.deposits;
-      const rows = s.items.map((d) => ({
-        title: 'Deposit ' + d.method,
-        subtitle: d.id ? '#' + d.id : '',
-        meta: Fmt.date(d.date),
-        status: d.status,
-        statusText: STATUS_LABELS[d.status] || d.status,
-        amount: Number.isFinite(d.amount) ? Fmt.rupiah(d.amount) : ''
-      }));
+      const rows = s.items.map((d) => {
+        const st = Deposit.effStatus(d);
+        return {
+          title: 'Deposit ' + d.method,
+          subtitle: d.short ? '#' + d.short : '',
+          meta: [Fmt.date(d.date), Number.isFinite(d.payable) && d.fee > 0 ? 'Bayar ' + Fmt.rupiah(d.payable) : ''].filter(Boolean).join(' • '),
+          status: st,
+          statusText: STATUS_LABELS[st] || st,
+          amount: Number.isFinite(d.amount) ? Fmt.rupiah(d.amount) : ''
+        };
+      });
       paint(s, byId('deposit-list'), byId('deposit-empty'), rows, false, {});
+    },
+
+    /* ----- Formulir ----- */
+    applySettings() {
+      const input = byId('deposit-amount');
+      const min = Deposit.settings.min_amount;
+      if (input) { input.min = String(min); input.placeholder = 'Minimal ' + nf.format(min); }
+      setText('dep-sum-fee-label', 'Biaya layanan ' + Deposit.pctText());
+      setText('deposit-hint', 'Minimal deposit ' + Fmt.rupiah(min) + '. Biaya layanan ' + Deposit.pctText() +
+        ' ditambahkan ke total bayar, saldo masuk 100% sesuai nominal deposit.');
+    },
+    preview() {
+      const raw = val('deposit-amount').trim();
+      const amount = Number(raw);
+      const ok = raw !== '' && Number.isInteger(amount) && amount > 0;
+      const fee = ok ? Deposit.feeFor(amount) : NaN;
+      setText('dep-sum-amount', ok ? Fmt.rupiah(amount) : 'Rp -');
+      setText('dep-sum-fee', ok ? Fmt.rupiah(fee) : 'Rp -');
+      setText('dep-sum-total', ok ? Fmt.rupiah(amount + fee) : 'Rp -');
+      setText('dep-sum-credit', ok ? Fmt.rupiah(amount) : 'Rp -');
     },
     quick(btn) {
       const input = byId('deposit-amount');
       if (!input) return;
       input.value = btn.dataset.amount;
       Validate.clear('deposit-amount');
+      Deposit.preview();
       input.focus();
     },
     async submit(form) {
+      if (Deposit.creating) return;
       const raw = val('deposit-amount').trim();
       const amount = Number(raw);
-      const checked = $('input[name="method"]:checked', form);
-      const method = checked ? checked.value : '';
+      const min = Deposit.settings.min_amount;
       const ok = Validate.run([
-        ['deposit-amount', !raw ? 'Nominal wajib diisi.' : (!Number.isInteger(amount) || amount <= 0) ? 'Nominal harus angka bulat lebih dari 0.' : ''],
-        ['deposit-method', method ? '' : 'Pilih metode pembayaran.']
+        ['deposit-amount', !raw ? 'Nominal wajib diisi.'
+          : !Number.isInteger(amount) ? 'Nominal harus angka bulat.'
+          : amount < min ? 'Minimal deposit ' + Fmt.rupiah(min) + '.' : '']
       ]);
       if (!ok) return;
 
+      const fee = Deposit.feeFor(amount);
       const yes = await Modal.confirm({
-        title: 'Ajukan deposit?',
-        message: 'Deposit baru dianggap berhasil setelah pembayaran diverifikasi oleh sistem.',
-        rows: [['Nominal', Fmt.rupiah(amount)], ['Metode', method]],
-        confirmText: 'Ajukan'
+        title: 'Buat QRIS deposit?',
+        message: 'Biaya layanan ditambahkan ke total bayar. Saldo yang masuk tetap 100% sesuai nominal deposit.',
+        rows: [
+          ['Nominal deposit', Fmt.rupiah(amount)],
+          ['Biaya layanan ' + Deposit.pctText(), Fmt.rupiah(fee)],
+          ['Total bayar', Fmt.rupiah(amount + fee)],
+          ['Saldo masuk', Fmt.rupiah(amount)]
+        ],
+        confirmText: 'Buat QRIS'
       });
       if (!yes) return;
 
       const btn = byId('btn-deposit-submit');
-      const instr = byId('deposit-instructions');
-      show(instr, false);
-      setBusy(btn, true, 'Memproses...');
+      Deposit.creating = true;
+      show(byId('deposit-unavailable'), false);
+      setBusy(btn, true, 'Membuat QRIS...');
       try {
-        const res = await Api.createDeposit({ amount: amount, method: method });
-        const text = res && (res.instructions || res.message);
-        if (text && instr) { instr.textContent = String(text); show(instr, true); }
-        Toast.info('Deposit diajukan', 'Selesaikan pembayaran sesuai instruksi. Saldo bertambah setelah diverifikasi.');
-        Notifications.add('info', 'Deposit diajukan', Fmt.rupiah(amount) + ' via ' + method);
+        const res = await Api.createDeposit({ amount: amount });
+        if (!res || !res.deposit) throw new ApiError('DEPOSIT_ERROR', 'Respons server tidak lengkap. Coba lagi.');
+        Deposit.syncClock(res.server_time);
+        Deposit.show(norm.deposit(res.deposit), true);
+        Toast.info('QRIS dibuat', 'Selesaikan pembayaran sebelum waktu habis.');
+        Notifications.add('info', 'Deposit dibuat', Fmt.rupiah(amount) + ' (bayar ' + Fmt.rupiah(amount + fee) + ')');
         form.reset();
+        Deposit.preview();
         State.deposits.attempted = false;
         Deposit.load();
       } catch (err) {
-        submitError(err, 'Deposit');
+        if (err && err.code === 'PROVIDER_NOT_CONFIGURED') {
+          show(byId('deposit-unavailable'), true);
+          Toast.warning('Deposit belum aktif', err.message);
+        } else if (err && err.code === 'AMOUNT_TOO_LOW' && err.min_amount) {
+          Deposit.settings.min_amount = err.min_amount;
+          Deposit.applySettings();
+          Validate.setError('deposit-amount', err.message);
+        } else {
+          submitError(err, 'Deposit');
+        }
       } finally {
+        Deposit.creating = false;
         setBusy(btn, false);
       }
+    },
+
+    /* ----- Panel QR ----- */
+    syncClock(serverTime) {
+      const t = Date.parse(serverTime || '');
+      if (Number.isFinite(t)) Deposit.offset = t - Date.now();
+    },
+    show(d, scroll) {
+      Deposit.stopTimers();
+      Deposit.active = d;
+      const card = byId('deposit-qr-card');
+      show(card, true);
+      setText('dep-qr-amount', Fmt.rupiah(d.payable));
+      setText('dep-qr-id', '#' + d.short);
+      setText('dep-qr-base', Fmt.rupiah(d.amount));
+      setText('dep-qr-fee', Fmt.rupiah(d.fee));
+      setText('dep-qr-credit', Fmt.rupiah(d.amount));
+      Deposit.drawQr(d);
+      Deposit.paintStatus();
+      Deposit.startTimers();
+      if (scroll && card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    qrSvg(q) {
+      const n = q.getModuleCount();
+      const m = 2; // zona hening (modul)
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + (n + 2 * m) + ' ' + (n + 2 * m));
+      svg.setAttribute('shape-rendering', 'crispEdges');
+      svg.setAttribute('aria-hidden', 'true');
+      const bg = document.createElementNS(NS, 'rect');
+      bg.setAttribute('width', String(n + 2 * m));
+      bg.setAttribute('height', String(n + 2 * m));
+      bg.setAttribute('fill', '#fff');
+      svg.appendChild(bg);
+      let path = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (q.isDark(r, c)) path += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
+        }
+      }
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', path);
+      p.setAttribute('fill', '#000');
+      svg.appendChild(p);
+      return svg;
+    },
+    drawQr(d) {
+      const frame = byId('dep-qr-frame');
+      if (!frame) return;
+      clear(frame);
+      // QR dibuat dari data QRIS yang dikirim provider. Tidak ada QR statis atau buatan sendiri.
+      if (d.qr && typeof window.qrcode === 'function') {
+        try {
+          const q = window.qrcode(0, 'M');
+          q.addData(d.qr);
+          q.make();
+          frame.appendChild(Deposit.qrSvg(q));
+          return;
+        } catch (_) { /* coba gambar dari provider */ }
+      }
+      if (d.qrUrl && /^https:\/\//i.test(d.qrUrl)) {
+        const img = new Image();
+        img.src = d.qrUrl;
+        img.alt = 'Kode QRIS pembayaran';
+        frame.appendChild(img);
+        return;
+      }
+      const msg = document.createElement('div');
+      msg.className = 'deposit-qr__frame-msg';
+      msg.textContent = 'QR tidak dapat ditampilkan. Muat ulang halaman atau hubungi admin.';
+      frame.appendChild(msg);
+    },
+    paintStatus() {
+      const d = Deposit.active;
+      if (!d) return;
+      const st = Deposit.effStatus(d);
+      const badge = byId('dep-qr-status');
+      if (badge) {
+        badge.className = 'status status--' + st;
+        badge.textContent = DEPOSIT_STATUS_TEXT[st] || st;
+      }
+      const card = byId('deposit-qr-card');
+      if (card) {
+        card.classList.toggle('is-paid', st === 'paid');
+        card.classList.toggle('is-expired', st === 'expired' || st === 'failed');
+      }
+      const frame = byId('dep-qr-frame');
+      if (frame) {
+        const old = $('.deposit-qr__frame-msg', frame);
+        if (old && st !== 'pending') old.remove();
+        frame.classList.toggle('is-dim', st !== 'pending');
+        if (st !== 'pending' && !$('.deposit-qr__frame-msg', frame)) {
+          const msg = document.createElement('div');
+          msg.className = 'deposit-qr__frame-msg';
+          msg.textContent = st === 'paid' ? 'Pembayaran diterima' : st === 'expired' ? 'QR kedaluwarsa' : 'Deposit gagal';
+          frame.appendChild(msg);
+        }
+      }
+      setText('dep-qr-note', st === 'paid'
+        ? 'Pembayaran terverifikasi. ' + Fmt.rupiah(d.amount) + ' sudah masuk ke saldo Anda.'
+        : st === 'expired' ? 'Waktu pembayaran habis dan saldo tidak bertambah. Buat deposit baru bila masih ingin mengisi saldo.'
+        : st === 'failed' ? 'Deposit gagal diproses. Saldo tidak bertambah. Coba buat deposit baru.'
+        : 'Buka aplikasi bank atau e-wallet, pilih Scan QRIS, lalu bayar tepat sesuai nominal di atas. Halaman ini diperbarui otomatis.');
+      setText('dep-qr-timer-label', st === 'pending' ? 'Sisa waktu' : 'Status');
+      show(byId('btn-deposit-check'), st === 'pending');
+      Deposit.updateTimer();
+    },
+    updateTimer() {
+      const d = Deposit.active;
+      if (!d) return;
+      const st = Deposit.effStatus(d);
+      const el = byId('dep-qr-timer');
+      if (!el) return;
+      if (st !== 'pending') { el.textContent = DEPOSIT_STATUS_TEXT[st] || st; return; }
+      const rem = Number.isFinite(d.expires) ? Math.max(0, d.expires - Deposit.now()) : NaN;
+      if (!Number.isFinite(rem)) { el.textContent = '--:--'; return; }
+      const sec = Math.ceil(rem / 1000);
+      el.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    },
+    startTimers() {
+      Deposit.pollCount = 0;
+      Deposit.tickTimer = setInterval(() => {
+        const d = Deposit.active;
+        if (!d) return;
+        const was = d.status === 'pending' && !d.expiredHandled && Deposit.effStatus(d) === 'expired';
+        Deposit.updateTimer();
+        if (was) {
+          // Waktu habis: satu kali pemeriksaan terakhir ke server sebelum dinyatakan kedaluwarsa
+          d.expiredHandled = true;
+          Deposit.paintStatus();
+          Deposit.check(false);
+          Deposit.stopTimers();
+        }
+      }, 1000);
+      Deposit.pollTimer = setInterval(() => {
+        const d = Deposit.active;
+        if (!d || State.view !== 'deposit' || document.hidden || Deposit.effStatus(d) !== 'pending') return;
+        Deposit.pollCount += 1;
+        // Tiap 4 detik membaca baris deposit milik sendiri (diubah webhook); tiap ~32 detik minta server memeriksa ke provider
+        if (Deposit.pollCount % 8 === 0) Deposit.check(false);
+        else Deposit.refreshRow();
+      }, 4000);
+    },
+    stopTimers() {
+      if (Deposit.tickTimer) clearInterval(Deposit.tickTimer);
+      if (Deposit.pollTimer) clearInterval(Deposit.pollTimer);
+      Deposit.tickTimer = null;
+      Deposit.pollTimer = null;
+    },
+    applyUpdate(raw, serverTime) {
+      const d = Deposit.active;
+      if (!d || !raw || String(raw.id) !== d.id) return;
+      Deposit.syncClock(serverTime);
+      const next = norm.deposit(raw);
+      const wasPaid = d.status === 'paid';
+      d.status = next.status;
+      if (Number.isFinite(next.expires)) d.expires = next.expires;
+      Deposit.paintStatus();
+      if (next.status === 'paid' && !wasPaid) Deposit.onPaid(d);
+      else if (next.status !== 'pending') Deposit.stopTimers();
+    },
+    async refreshRow() {
+      const d = Deposit.active;
+      if (!d) return;
+      try {
+        const row = await Api.depositRow({ id: d.id });
+        if (row) Deposit.applyUpdate(row);
+      } catch (_) { /* coba lagi pada putaran berikutnya */ }
+    },
+    // Periksa ke server. Server yang bertanya ke provider; hasil dari browser tidak pernah dipercaya.
+    async check(manual) {
+      const d = Deposit.active;
+      if (!d || Deposit.checking) return;
+      Deposit.checking = true;
+      const btn = byId('btn-deposit-check');
+      if (manual) setBusy(btn, true, 'Memeriksa...');
+      try {
+        const res = await Api.checkDeposit({ id: d.id });
+        if (res && res.deposit) Deposit.applyUpdate(res.deposit, res.server_time);
+        if (manual && Deposit.active && Deposit.effStatus(Deposit.active) === 'pending') {
+          Toast.info('Belum ada pembayaran', 'Pembayaran belum terdeteksi. Coba lagi setelah membayar.');
+        }
+      } catch (err) {
+        if (manual) submitError(err, 'Pemeriksaan status');
+      } finally {
+        Deposit.checking = false;
+        if (manual) setBusy(btn, false);
+      }
+    },
+    onPaid(d) {
+      Deposit.stopTimers();
+      Toast.success('Deposit berhasil', Fmt.rupiah(d.amount) + ' sudah masuk ke saldo Anda.');
+      Notifications.add('success', 'Deposit berhasil', Fmt.rupiah(d.amount) + ' masuk ke saldo');
+      // Ambil saldo terbaru dari server (dihitung dari catatan saldo di database)
+      Api.me().then((res) => { if (res && res.user) Session.set(res.user); }).catch(() => {});
+      State.deposits.attempted = false;
+      State.transactions = slice({ type: State.transactions.type });
+      Deposit.load();
+    },
+    close() {
+      Deposit.stopTimers();
+      Deposit.active = null;
+      show(byId('deposit-qr-card'), false);
+    },
+    reset() {
+      Deposit.close();
+      Deposit.settings = Object.assign({}, DEPOSIT_DEFAULTS);
+      Deposit.offset = 0;
+      Deposit.checking = false;
+      Deposit.creating = false;
+      show(byId('deposit-unavailable'), false);
     }
   };
-  
+
   /* ===== 18. PROFIL ===== */
   const Profile = {
     user: () => (State.session && State.session.user) || {},
@@ -1066,6 +1378,7 @@
       State.transactions = slice({ type: 'all' });
       State.deposits = slice();
       State.notifications = [];
+      Deposit.reset();
       Admin.reset();
       Notifications.render();
       Profile.render();
@@ -1441,7 +1754,26 @@
         date: r.created_at || ''
       };
     },
-    adminTransaction: (r) => Object.assign(norm.transaction(r), { customer: String((r && r.customer) || '') })
+    adminTransaction: (r) => Object.assign(norm.transaction(r), { customer: String((r && r.customer) || '') }),
+    adminDeposit: (r) => {
+      r = r || {};
+      return {
+        id: String(r.id == null ? '' : r.id),
+        short: String(r.short || ''),
+        customer: String(r.customer || ''),
+        amount: num(r.amount),
+        fee: num(r.fee_amount),
+        payable: num(r.payable_amount),
+        status: String(r.status || 'pending').toLowerCase(),
+        provider: String(r.provider || ''),
+        reference: String(r.reference || ''),
+        date: r.created_at || ''
+      };
+    },
+    adminAudit: (r) => {
+      r = r || {};
+      return { id: String(r.id || ''), admin: String(r.admin || ''), action: String(r.action || ''), details: r.details || {}, date: r.created_at || '' };
+    }
   });
 
   const adminOrderRow = (o) => ({
@@ -1472,7 +1804,10 @@
     overview: { loading: false },
     services: slice({ query: '', filter: 'all' }),
     orders: slice({ query: '', status: 'all' }),
-    customers: slice({ query: '' })
+    customers: slice({ query: '' }),
+    deposits: slice({ query: '', status: 'all', from: '', to: '' }),
+    audit: slice(),
+    depositStats: { loading: false }
   });
 
   const Admin = {
@@ -1781,12 +2116,160 @@
     }
   };
 
+  /* --- Deposit (hanya memantau + pengaturan; status pembayaran tidak bisa diubah dari sini) --- */
+  Object.assign(Admin, {
+    enterDeposits() {
+      if (!isAdmin()) return;
+      Admin.loadDepositStats();
+      Admin.loadDepositSettings();
+      Admin.loadAudit();
+      if (!Admin.st.deposits.attempted) Admin.loadDeposits();
+      else Admin.renderDeposits();
+    },
+    refreshDeposits() {
+      Admin.loadDepositStats();
+      Admin.loadAudit();
+      Admin.loadDeposits(true);
+    },
+    async loadDepositStats() {
+      const o = Admin.st.depositStats;
+      if (o.loading) return;
+      o.loading = true;
+      const ids = ['today', 'month', 'paid', 'pending', 'expired', 'credited', 'fee', 'fee-month'];
+      try {
+        const st = await Api.adminDepositStats();
+        const money = (v) => Fmt.rupiah(num(v));
+        setText('admin-dep-today', money(st.today_total));
+        setText('admin-dep-month', money(st.month_total));
+        setText('admin-dep-paid', Fmt.number(num(st.paid_count)));
+        setText('admin-dep-pending', Fmt.number(num(st.pending_count)));
+        setText('admin-dep-expired', Fmt.number(num(st.expired_count)));
+        setText('admin-dep-credited', money(st.credited_total));
+        setText('admin-dep-fee', money(st.fee_total));
+        setText('admin-dep-fee-month', money(st.month_fee));
+        const review = num(st.review_count);
+        show(byId('admin-dep-review'), review > 0);
+        if (review > 0) {
+          setText('admin-dep-review-text', review + ' pembayaran perlu diperiksa manual (nominal tidak cocok atau dibayar setelah kedaluwarsa). Saldo pelanggan tidak ditambah otomatis untuk kasus ini.');
+        }
+      } catch (err) {
+        ids.forEach((k) => setText('admin-dep-' + k, '-'));
+        if (err && err.code === 'NOT_CONNECTED') Toast.warning('Server belum terhubung', 'Data deposit belum dapat dimuat.');
+        else Toast.error('Gagal memuat statistik deposit', describe(err));
+      } finally {
+        o.loading = false;
+      }
+    },
+    async loadDepositSettings() {
+      try {
+        const cfg = await Api.adminDepositSettings();
+        const set = (id, v) => { const el = byId(id); if (el) el.value = String(v); };
+        set('admin-dep-min', cfg.min_amount);
+        set('admin-dep-fee-pct', cfg.fee_percent);
+        set('admin-dep-ttl', cfg.ttl_minutes);
+        Deposit.settings = Object.assign({}, DEPOSIT_DEFAULTS, cfg);
+      } catch (err) {
+        if (!err || err.code !== 'NOT_CONNECTED') Toast.warning('Pengaturan deposit', describe(err));
+      }
+    },
+    async saveDepositSettings(form) {
+      const min = Number(val('admin-dep-min'));
+      const fee = Number(val('admin-dep-fee-pct'));
+      const ttl = Number(val('admin-dep-ttl'));
+      const ok = Validate.run([
+        ['admin-dep-min', !val('admin-dep-min').trim() ? 'Wajib diisi.' : (!Number.isInteger(min) || min < 1000) ? 'Bilangan bulat, minimal Rp1.000.' : ''],
+        ['admin-dep-fee-pct', !val('admin-dep-fee-pct').trim() ? 'Wajib diisi.' : (!(fee >= 0 && fee <= 5) || Math.round(fee * 100) / 100 !== fee) ? 'Antara 0 dan 5, maksimal 2 angka desimal.' : ''],
+        ['admin-dep-ttl', !val('admin-dep-ttl').trim() ? 'Wajib diisi.' : (!Number.isInteger(ttl) || ttl < 5 || ttl > 120) ? 'Bilangan bulat 5 sampai 120.' : '']
+      ]);
+      if (!ok) return;
+      const old = Deposit.settings;
+      const yes = await Modal.confirm({
+        title: 'Simpan pengaturan deposit?',
+        message: 'Berlaku untuk deposit baru. Deposit yang sudah dibuat tidak berubah. Tindakan ini dicatat di log admin.',
+        rows: [
+          ['Minimal deposit', Fmt.rupiah(old.min_amount) + ' → ' + Fmt.rupiah(min)],
+          ['Biaya layanan', String(old.fee_percent).replace('.', ',') + '% → ' + String(fee).replace('.', ',') + '%'],
+          ['Masa berlaku QR', old.ttl_minutes + ' → ' + ttl + ' menit']
+        ],
+        confirmText: 'Simpan'
+      });
+      if (!yes) return;
+      const btn = byId('btn-admin-dep-settings');
+      setBusy(btn, true, 'Menyimpan...');
+      try {
+        const cfg = await Api.adminSaveDepositSettings({ min_amount: min, fee_percent: fee, ttl_minutes: ttl });
+        Deposit.settings = Object.assign({}, DEPOSIT_DEFAULTS, {
+          min_amount: Number(cfg.min_amount), fee_percent: Number(cfg.fee_percent), ttl_minutes: Number(cfg.ttl_minutes)
+        });
+        Toast.success('Pengaturan disimpan', 'Berlaku untuk deposit baru.');
+        Admin.loadAudit();
+      } catch (err) {
+        submitError(err, 'Pengaturan deposit');
+      } finally {
+        setBusy(btn, false);
+      }
+    },
+    loadDeposits(manual) {
+      fetchInto(Admin.st.deposits, () => Api.adminDeposits({ limit: 300 }), norm.adminDeposit, {
+        loading: (on) => {
+          Skeleton('admin-deposits', on);
+          if (on) show(byId('admin-deposits-empty'), false);
+        },
+        render: () => Admin.renderDeposits()
+      }, manual);
+    },
+    renderDeposits() {
+      const s = Admin.st.deposits;
+      const q = s.query.trim().toLowerCase();
+      const from = s.from ? new Date(s.from + 'T00:00:00').getTime() : NaN;
+      const to = s.to ? new Date(s.to + 'T23:59:59.999').getTime() : NaN;
+      const rows = s.items.filter((d) => {
+        const t = Date.parse(d.date);
+        return (s.status === 'all' || d.status === s.status) &&
+          (!Number.isFinite(from) || t >= from) &&
+          (!Number.isFinite(to) || t <= to) &&
+          (!q || (d.short + ' ' + d.id + ' ' + d.reference + ' ' + d.customer).toLowerCase().indexOf(q) !== -1);
+      });
+      const shown = rows.slice(0, 100);
+      fillList(byId('admin-deposits-list'), shown.map((d) => ({
+        title: (d.short ? '#' + d.short + ' - ' : '') + d.customer,
+        subtitle: [d.reference, d.provider].filter(Boolean).join(' • '),
+        meta: [Fmt.date(d.date), 'Bayar ' + Fmt.rupiah(d.payable), 'Biaya ' + Fmt.rupiah(d.fee)].join(' • '),
+        status: d.status,
+        statusText: DEPOSIT_STATUS_TEXT[d.status] || d.status,
+        amount: Fmt.rupiah(d.amount)
+      })));
+      setText('admin-deposits-count', shown.length + ' dari ' + rows.length + ' deposit' + (rows.length > shown.length ? ' (persempit dengan filter)' : ''));
+      adminEmpty(s, byId('admin-deposits-empty'), rows.length, Boolean(q) || s.status !== 'all' || Boolean(s.from) || Boolean(s.to),
+        { title: 'Deposit tidak ditemukan', text: 'Coba ubah kata kunci, status, atau rentang tanggal.' },
+        { title: 'Belum ada deposit', text: 'Deposit pelanggan akan tampil di sini.' });
+    },
+    async loadAudit() {
+      const s = Admin.st.audit;
+      try {
+        const rows = toList(await Api.adminAuditLog());
+        s.items = rows.map(norm.adminAudit);
+        s.attempted = true;
+      } catch (_) { s.items = []; }
+      const LABEL = { update_deposit_settings: 'Ubah pengaturan deposit' };
+      fillList(byId('admin-audit-list'), s.items.map((a) => {
+        const n = (a.details && a.details.new) || {};
+        const detail = Object.keys(n).length
+          ? 'Minimal ' + Fmt.rupiah(num(n.min_amount)) + ', biaya ' + String(n.fee_percent).replace('.', ',') + '%, masa berlaku ' + n.ttl_minutes + ' menit'
+          : '';
+        return { title: LABEL[a.action] || a.action, subtitle: detail, meta: [a.admin, Fmt.date(a.date)].filter(Boolean).join(' • '), status: 'completed', statusText: 'Tercatat', amount: '' };
+      }));
+      show(byId('admin-audit-empty'), s.items.length === 0);
+    }
+  });
+
   // Pencarian, filter, dan ubah status pesanan (didaftarkan sekali saja)
   (function () {
     const search = {
       'admin-services-search': debounce((v) => { Admin.st.services.query = v; Admin.renderServices(); }, 200),
       'admin-orders-search': debounce((v) => { Admin.st.orders.query = v; Admin.renderOrders(); }, 200),
-      'admin-customers-search': debounce((v) => { Admin.st.customers.query = v; Admin.renderCustomers(); }, 200)
+      'admin-customers-search': debounce((v) => { Admin.st.customers.query = v; Admin.renderCustomers(); }, 200),
+      'admin-deposits-search': debounce((v) => { Admin.st.deposits.query = v; Admin.renderDeposits(); }, 200)
     };
     document.addEventListener('input', (e) => {
       const fn = search[e.target.id];
@@ -1796,6 +2279,9 @@
       const t = e.target;
       if (t.id === 'admin-services-filter') { Admin.st.services.filter = t.value; Admin.renderServices(); }
       else if (t.id === 'admin-orders-status') { Admin.st.orders.status = t.value; Admin.renderOrders(); }
+      else if (t.id === 'admin-deposits-status') { Admin.st.deposits.status = t.value; Admin.renderDeposits(); }
+      else if (t.id === 'admin-deposits-from') { Admin.st.deposits.from = t.value; Admin.renderDeposits(); }
+      else if (t.id === 'admin-deposits-to') { Admin.st.deposits.to = t.value; Admin.renderDeposits(); }
       else if (t.matches && t.matches('select[data-order-id]')) Admin.changeOrderStatus(t);
     });
   })();
@@ -1812,6 +2298,7 @@
     admin: () => Admin.enterOverview(),
     'admin-services': () => Admin.enterServices(),
     'admin-orders': () => Admin.enterOrders(),
+    'admin-deposits': () => Admin.enterDeposits(),
     'admin-customers': () => Admin.enterCustomers()
   };
   
@@ -1840,6 +2327,9 @@
     'refresh-dashboard': () => Dashboard.refresh(),
     'quick-amount': (el) => Deposit.quick(el),
     'refresh-deposits': () => Deposit.load(true),
+    'admin-refresh-deposits': () => Admin.refreshDeposits(),
+    'deposit-check': () => Deposit.check(true),
+    'deposit-close': () => Deposit.close(),
     'reload-catalog': () => Catalog.load(true),
     'order-service': (el) => Order.pick(el.dataset.serviceId),
     'reset-order': () => Order.reset(),
@@ -1864,7 +2354,8 @@
     'form-order': (f) => Order.submit(f),
     'form-profile': () => Profile.save(),
     'form-password': (f) => Profile.changePassword(f),
-    'form-admin-service': (f) => Admin.saveService(f)
+    'form-admin-service': (f) => Admin.saveService(f),
+    'form-admin-deposit-settings': (f) => Admin.saveDepositSettings(f)
   };
 
   const onCatalogSearch = debounce((v) => { State.catalog.query = v; Catalog.render(); }, 200);
@@ -1901,12 +2392,12 @@
     if (t.id === 'catalog-search') onCatalogSearch(t.value);
     else if (t.id === 'orders-search') onOrdersSearch(t.value);
     else if (t.id === 'order-quantity') Order.updateTotal();
+    else if (t.id === 'deposit-amount') Deposit.preview();
   }
 
   function onChange(e) {
     const t = e.target;
     if (t.id) Validate.clear(t.id);
-    if (t.name === 'method') Validate.clear('deposit-method');
     switch (t.id) {
       case 'catalog-sort': State.catalog.sort = t.value; Catalog.render(); break;
       case 'orders-status': State.orders.status = t.value; State.orders.page = 1; Orders.render(); break;

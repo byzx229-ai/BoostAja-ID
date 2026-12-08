@@ -203,6 +203,31 @@
     return u.data.user;
   }
 
+  // Memanggil Edge Function "deposit". Token login ikut terkirim otomatis oleh supabase-js.
+  async function callDeposit(body) {
+    var r;
+    try {
+      r = await sb.functions.invoke('deposit', { body: body });
+    } catch (e) {
+      throw makeError('NETWORK', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+    }
+    if (r.error) {
+      var info = null;
+      try { if (r.error.context && typeof r.error.context.json === 'function') info = await r.error.context.json(); } catch (e) { info = null; }
+      var err = info && info.error;
+      if (err && err.code) {
+        var out = makeError(err.code, err.message || 'Deposit tidak dapat diproses.');
+        if (err.min_amount) out.min_amount = Number(err.min_amount);
+        throw out;
+      }
+      if (isNetwork(r.error) || r.error.name === 'FunctionsFetchError') {
+        throw makeError('NETWORK', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+      }
+      throw makeError('DEPOSIT_ERROR', 'Deposit tidak dapat diproses saat ini. Coba lagi.');
+    }
+    return r.data;
+  }
+
   /* ----- Antarmuka yang dipakai script.js ----- */
   var Backend = {
     ready: true,
@@ -329,12 +354,44 @@
 
     async deposits() {
       var r = await sb.from('deposits')
-        .select('id, amount, payment_method, status, created_at')
+        .select('id, amount, fee_amount, payable_amount, payment_method, status, qr_string, qr_url, expires_at, created_at, paid_at')
         .order('created_at', { ascending: false }).limit(50);
       if (r.error) throw fromDbError(r.error);
       return (r.data || []).map(function (d) {
-        return { id: shortId(d.id), amount: d.amount, method: d.payment_method, status: d.status, created_at: d.created_at };
+        return {
+          id: String(d.id), short: shortId(d.id), amount: d.amount, fee_amount: d.fee_amount,
+          payable_amount: d.payable_amount, method: d.payment_method, status: d.status,
+          qr_string: d.qr_string, qr_url: d.qr_url, expires_at: d.expires_at,
+          created_at: d.created_at, paid_at: d.paid_at
+        };
       });
+    },
+
+    async depositRow(p) {
+      var r = await sb.from('deposits')
+        .select('id, amount, fee_amount, payable_amount, payment_method, status, qr_string, qr_url, expires_at, created_at, paid_at')
+        .eq('id', String(p && p.id || '')).maybeSingle();
+      if (r.error) throw fromDbError(r.error);
+      return r.data || null;
+    },
+
+    // Pengaturan deposit (minimal, biaya, masa berlaku). Hanya untuk tampilan; server memvalidasi ulang.
+    async depositSettings() {
+      var r = await sb.from('deposit_settings').select('min_amount, fee_percent, ttl_minutes').eq('id', true).maybeSingle();
+      if (r.error || !r.data) return null;
+      return { min_amount: Number(r.data.min_amount), fee_percent: Number(r.data.fee_percent), ttl_minutes: Number(r.data.ttl_minutes) };
+    },
+
+    // Deposit dibuat dan diverifikasi HANYA oleh Edge Function "deposit". Browser tidak pernah mengubah saldo.
+    async createDeposit(p) {
+      return callDeposit({ action: 'create', amount: Number(p && p.amount) });
+    },
+    async checkDeposit(p) {
+      return callDeposit({ action: 'status', deposit_id: String(p && p.id || '') });
+    },
+    async expireMyDeposits() {
+      try { await sb.rpc('expire_my_deposits'); } catch (e) { /* abaikan */ }
+      return true;
     },
 
     /* ===== Admin ===== */
@@ -455,13 +512,70 @@
       });
     },
 
-    // Pesanan dan deposit menyangkut uang: HARUS lewat backend aman (Edge Function),
-    // bukan ditulis langsung dari browser.
+    /* ----- Admin: deposit (hanya membaca + pengaturan; status pembayaran TIDAK bisa diubah dari sini) ----- */
+    async adminDepositStats() {
+      var r = await sb.rpc('admin_deposit_stats');
+      if (r.error) throw fromAdminError(r.error);
+      var o = r.data || {};
+      var out = {};
+      Object.keys(o).forEach(function (k) { out[k] = Number(o[k]) || 0; });
+      return out;
+    },
+
+    async adminDeposits(p) {
+      var r = await sb.from('deposits')
+        .select('id, user_id, amount, fee_amount, payable_amount, status, provider, payment_reference, created_at, paid_at, expires_at')
+        .order('created_at', { ascending: false }).limit(cap(p && p.limit, 300));
+      if (r.error) throw fromAdminError(r.error);
+      var rows = r.data || [];
+      var names = await customerNames(rows.map(function (d) { return d.user_id; }));
+      return rows.map(function (d) {
+        return {
+          id: String(d.id), short: shortId(d.id), customer: who(names, d.user_id),
+          amount: d.amount, fee_amount: d.fee_amount, payable_amount: d.payable_amount,
+          status: d.status, provider: d.provider || '', reference: d.payment_reference || '',
+          created_at: d.created_at, paid_at: d.paid_at, expires_at: d.expires_at
+        };
+      });
+    },
+
+    async adminDepositSettings() {
+      var s = await Backend.depositSettings();
+      if (!s) throw makeError('DB_ERROR', 'Pengaturan deposit tidak dapat dimuat. Jalankan deposit-setup.sql terlebih dahulu.');
+      return s;
+    },
+
+    async adminSaveDepositSettings(p) {
+      p = p || {};
+      var r = await sb.rpc('admin_update_deposit_settings', {
+        p_min: Number(p.min_amount), p_fee: Number(p.fee_percent), p_ttl: Number(p.ttl_minutes)
+      });
+      if (r.error) {
+        var m = String(r.error.message || '');
+        if (/MIN_INVALID/.test(m)) throw makeError('INVALID', 'Minimal deposit harus bilangan bulat dan tidak kurang dari Rp1.000.');
+        if (/FEE_INVALID/.test(m)) throw makeError('INVALID', 'Biaya layanan harus antara 0% dan 5%.');
+        if (/TTL_INVALID/.test(m)) throw makeError('INVALID', 'Masa berlaku QR harus antara 5 dan 120 menit.');
+        throw fromAdminError(r.error);
+      }
+      return r.data;
+    },
+
+    async adminAuditLog() {
+      var r = await sb.from('admin_audit_log')
+        .select('id, admin_id, action, details, created_at')
+        .order('created_at', { ascending: false }).limit(20);
+      if (r.error) throw fromAdminError(r.error);
+      var rows = r.data || [];
+      var names = await customerNames(rows.map(function (a) { return a.admin_id; }));
+      return rows.map(function (a) {
+        return { id: String(a.id), admin: who(names, a.admin_id), action: a.action, details: a.details || {}, created_at: a.created_at };
+      });
+    },
+
+    // Pesanan menyangkut uang: HARUS lewat backend aman (Edge Function), bukan ditulis langsung dari browser.
+    // (Deposit sudah memakai Edge Function "deposit", lihat createDeposit di atas.)
     async createOrder() {
       throw makeError('NOT_CONNECTED', 'Pemesanan harus diproses oleh backend aman.');
-    },
-    async createDeposit() {
-      throw makeError('NOT_CONNECTED', 'Deposit harus diproses oleh backend aman.');
     },
 
     takeNotice: function () {
