@@ -103,14 +103,19 @@
     return PLATFORM_ALIAS[s] || s || 'lainnya';
   }
 
-  function toUser(authUser, profile, balance) {
+  function toUser(authUser, profile, balance, access) {
     var p = profile || {};
+    var a = access || {};
     var u = {
       id: authUser.id,
       email: authUser.email || '',
       name: p.full_name || '',
+      username: p.username || a.username || '',
       whatsapp: p.phone || '',
-      role: p.role || 'customer'
+      role: a.role || p.role || 'customer',
+      // Daftar izin hanya untuk mengatur tampilan; hak akses sebenarnya dicek database.
+      perms: Array.isArray(a.permissions) ? a.permissions : [],
+      staffActive: a.staff_active !== false
     };
     // Saldo hanya diisi jika berhasil dihitung server. Tidak ada nilai tebakan.
     if (typeof balance === 'number' && isFinite(balance)) u.balance = balance;
@@ -140,18 +145,35 @@
     }
   }
 
+  async function loadAccess() {
+    try {
+      var r = await withTimeout(sb.rpc('my_access'), 6000);
+      if (r.error) { console.error('[BoostAja] akses:', r.error.message); return null; }
+      return r.data || null;
+    } catch (e) {
+      console.error('[BoostAja] akses gagal dimuat:', e && e.message);
+      return null;
+    }
+  }
+
   async function loadUser(authUser) {
     var balancePromise = loadBalance(); // berjalan paralel dengan profil, tidak pernah melempar error
+    var accessPromise = loadAccess();
     try {
       var r = await withTimeout(
-        sb.from('profiles').select('full_name, phone, role').eq('id', authUser.id).maybeSingle(),
+        sb.from('profiles').select('full_name, phone, role, username').eq('id', authUser.id).maybeSingle(),
         8000
       );
       if (r.error) console.error('[BoostAja] profil:', r.error.message);
-      return toUser(authUser, r.data, await balancePromise);
+      var access = await accessPromise;
+      if (access && (access.role === 'owner' || access.role === 'staff') && access.status === 'active') {
+        // Catat login staf (database membatasi 1 catatan per 10 menit)
+        sb.rpc('staff_touch_login').then(function () {}, function () {});
+      }
+      return toUser(authUser, r.data, await balancePromise, access);
     } catch (e) {
       console.error('[BoostAja] profil gagal dimuat:', e && e.message);
-      return toUser(authUser, null, await balancePromise);
+      return toUser(authUser, null, await balancePromise, await accessPromise);
     }
   }
   async function loadUserLegacy(authUser) {
@@ -165,11 +187,43 @@
   function fromAdminError(error) {
     console.error('[BoostAja] admin:', error && (error.code + ' ' + error.message));
     if (isNetwork(error)) return makeError('NETWORK', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
-    if (error && error.code === '42501') return makeError('FORBIDDEN', 'Anda tidak memiliki izin admin untuk tindakan ini.');
+    if (error && RPC_MESSAGES[String(error.message || '').trim()]) {
+      var key = String(error.message).trim();
+      return makeError(key, RPC_MESSAGES[key]);
+    }
+    if (error && error.code === '42501') return makeError('FORBIDDEN', 'Anda tidak memiliki izin untuk tindakan ini.');
     if (error && (error.code === '23514' || error.code === '22P02' || error.code === '23502')) {
       return makeError('INVALID', 'Data ditolak oleh aturan database. Periksa nilai yang diisi.');
     }
     return makeError('DB_ERROR', 'Data tidak dapat diproses saat ini. Coba lagi.');
+  }
+
+  var RPC_MESSAGES = {
+    SELF_NOT_ALLOWED: 'Tindakan ini tidak boleh dilakukan pada akun Anda sendiri.',
+    OWNER_PROTECTED: 'Akun Owner dilindungi dan tidak dapat diubah.',
+    NOT_STAFF: 'Akun ini bukan Staff.',
+    NOT_FOUND: 'Akun tidak ditemukan.',
+    ROLE_INVALID: 'Role tidak valid.',
+    PHONE_INVALID: 'Nomor WhatsApp tidak valid (8-15 digit).'
+  };
+  async function callAdminUsers(body) {
+    var r;
+    try {
+      r = await sb.functions.invoke('admin-users', { body: body });
+    } catch (e) {
+      throw makeError('NETWORK', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+    }
+    if (r.error) {
+      var info = null;
+      try { if (r.error.context && typeof r.error.context.json === 'function') info = await r.error.context.json(); } catch (e) { info = null; }
+      var err = info && info.error;
+      if (err && err.code) throw makeError(err.code, err.message || 'Tindakan tidak dapat diproses.');
+      if (isNetwork(r.error) || r.error.name === 'FunctionsFetchError') {
+        throw makeError('NETWORK', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+      }
+      throw makeError('ADMIN_ERROR', 'Tindakan tidak dapat diproses saat ini. Coba lagi.');
+    }
+    return r.data;
   }
 
   function countOf(table, apply) {
@@ -185,8 +239,8 @@
     var map = {};
     var list = Array.from(new Set((ids || []).filter(Boolean)));
     if (!list.length) return map;
-    var r = await sb.from('profiles').select('id, full_name').in('id', list);
-    if (!r.error) (r.data || []).forEach(function (p) { map[p.id] = p.full_name || ''; });
+    var r = await sb.rpc('panel_user_names', { p_ids: list });
+    if (!r.error) (r.data || []).forEach(function (p) { map[p.id] = p.full_name || p.username || ''; });
     return map;
   }
 
@@ -290,11 +344,11 @@
       var r = await sb.from('profiles')
         .update({ full_name: String(p.name || '').trim(), phone: String(p.whatsapp || '').trim() })
         .eq('id', authUser.id)
-        .select('full_name, phone, role')
+        .select('full_name, phone, role, username')
         .maybeSingle();
       if (r.error) throw fromDbError(r.error);
       if (!r.data) throw makeError('NO_PROFILE', 'Profil tidak ditemukan.');
-      return { user: toUser(authUser, r.data) };
+      return { user: toUser(authUser, r.data, undefined, await loadAccess()) };
     },
 
     async changePassword(p) {
@@ -396,17 +450,9 @@
 
     /* ===== Admin ===== */
     async adminStats() {
-      try {
-        var v = await Promise.all([
-          countOf('profiles'),
-          countOf('orders'),
-          countOf('orders', function (q) { return q.in('status', ['pending', 'processing']); }),
-          countOf('orders', function (q) { return q.eq('status', 'completed'); }),
-          countOf('deposits', function (q) { return q.eq('status', 'pending'); }),
-          countOf('wallet_transactions')
-        ]);
-        return { customers: v[0], orders: v[1], active: v[2], completed: v[3], deposits: v[4], transactions: v[5] };
-      } catch (e) { throw fromAdminError(e); }
+      var r = await sb.rpc('admin_overview_stats');
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || {};   // angka yang tidak diizinkan untuk akun ini bernilai null
     },
 
     async adminServices() {
@@ -518,7 +564,7 @@
       if (r.error) throw fromAdminError(r.error);
       var o = r.data || {};
       var out = {};
-      Object.keys(o).forEach(function (k) { out[k] = Number(o[k]) || 0; });
+      Object.keys(o).forEach(function (k) { out[k] = o[k] == null ? null : (Number(o[k]) || 0); }); // null = tidak ada izin
       return out;
     },
 
@@ -560,16 +606,76 @@
       return r.data;
     },
 
-    async adminAuditLog() {
-      var r = await sb.from('admin_audit_log')
-        .select('id, admin_id, action, details, created_at')
-        .order('created_at', { ascending: false }).limit(20);
-      if (r.error) throw fromAdminError(r.error);
-      var rows = r.data || [];
-      var names = await customerNames(rows.map(function (a) { return a.admin_id; }));
-      return rows.map(function (a) {
-        return { id: String(a.id), admin: who(names, a.admin_id), action: a.action, details: a.details || {}, created_at: a.created_at };
+    // Riwayat aktivitas. Owner melihat semua (atau satu akun), Staff hanya miliknya.
+    async adminAuditLog(p) {
+      p = p || {};
+      var r = await sb.rpc('admin_audit_list', {
+        p_actor: p.actor || null, p_limit: cap(p.limit, 50), p_offset: Math.max(0, Number(p.offset) || 0)
       });
+      if (r.error) throw fromAdminError(r.error);
+      return (r.data || []).map(function (a) {
+        return {
+          id: String(a.id), admin: a.actor_name || 'Akun', username: a.actor_username || '', role: a.actor_role || '',
+          action: a.action, target: a.target || '', details: a.details || {}, created_at: a.created_at
+        };
+      });
+    },
+
+    /* ===== Pelanggan, Staff, hak akses (semua dicek ulang oleh database / Edge Function) ===== */
+    async adminListCustomers(p) {
+      p = p || {};
+      var r = await sb.rpc('admin_list_customers', {
+        p_search: p.search || null, p_role: p.role || null, p_status: p.status || null,
+        p_sort: p.sort === 'oldest' ? 'oldest' : 'newest', p_limit: cap(p.limit, 50), p_offset: Math.max(0, Number(p.offset) || 0)
+      });
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || { total: 0, rows: [] };
+    },
+    async adminCustomerDetail(id) {
+      var r = await sb.rpc('admin_customer_detail', { p_id: id });
+      if (r.error) throw fromAdminError(r.error);
+      return r.data;
+    },
+    async adminUpdateCustomer(p) {
+      var r = await sb.rpc('owner_update_customer', { p_id: p.id, p_full_name: p.name || '', p_phone: p.phone || '' });
+      if (r.error) throw fromAdminError(r.error);
+      return true;
+    },
+    async adminListStaff() {
+      var r = await sb.rpc('admin_list_staff');
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || [];
+    },
+    async adminSetRole(p) {
+      var r = await sb.rpc('owner_set_role', { p_id: p.id, p_role: p.role });
+      if (r.error) throw fromAdminError(r.error);
+      return true;
+    },
+    async adminSetPermissions(p) {
+      var r = await sb.rpc('owner_set_permissions', { p_id: p.id, p_perms: p.permissions || [] });
+      if (r.error) throw fromAdminError(r.error);
+      return true;
+    },
+    async adminSetStaffActive(p) {
+      var r = await sb.rpc('owner_set_staff_active', { p_id: p.id, p_active: Boolean(p.active) });
+      if (r.error) throw fromAdminError(r.error);
+      return true;
+    },
+    // Reset password & blokir akun memakai Service Role di Edge Function, tidak pernah di browser.
+    async adminResetPassword(p) {
+      return callAdminUsers({ action: 'reset_password', user_id: p.id, password: p.password });
+    },
+    async adminSetAccountStatus(p) {
+      return callAdminUsers({ action: 'set_account_status', user_id: p.id, status: p.status });
+    },
+    async adminDeleteService(id) {
+      var r = await sb.from('services').delete().eq('id', id).select('id').maybeSingle();
+      if (r.error) {
+        if (r.error.code === '23503') throw makeError('IN_USE', 'Layanan sudah dipakai pesanan dan tidak bisa dihapus. Nonaktifkan saja.');
+        throw fromAdminError(r.error);
+      }
+      if (!r.data) throw makeError('FORBIDDEN', 'Layanan tidak terhapus. Periksa izin akun Anda.');
+      return true;
     },
 
     // Pesanan menyangkut uang: HARUS lewat backend aman (Edge Function), bukan ditulis langsung dari browser.

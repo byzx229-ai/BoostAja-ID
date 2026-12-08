@@ -142,12 +142,14 @@
         <a href="#transactions" class="nav-link" data-nav="transactions"><svg class="icon"><use href="#i-file"/></svg><span>Riwayat Transaksi</span></a>
         <a href="#profile" class="nav-link" data-nav="profile"><svg class="icon"><use href="#i-user"/></svg><span>Profil</span></a>
         <div class="sidebar__section" data-admin-only hidden>
-          <p class="sidebar__label">Admin</p>
+          <p class="sidebar__label" id="sidebar-panel-label">Panel</p>
           <a href="#admin" class="nav-link" data-nav="admin"><svg class="icon"><use href="#i-shield"/></svg><span>Ringkasan</span></a>
-          <a href="#admin-services" class="nav-link" data-nav="admin-services"><svg class="icon"><use href="#i-grid"/></svg><span>Kelola Layanan</span></a>
-          <a href="#admin-orders" class="nav-link" data-nav="admin-orders"><svg class="icon"><use href="#i-clock"/></svg><span>Kelola Pesanan</span></a>
-          <a href="#admin-deposits" class="nav-link" data-nav="admin-deposits"><svg class="icon"><use href="#i-wallet"/></svg><span>Kelola Deposit</span></a>
-          <a href="#admin-customers" class="nav-link" data-nav="admin-customers"><svg class="icon"><use href="#i-user"/></svg><span>Kelola Pelanggan</span></a>
+          <a href="#admin-services" class="nav-link" data-nav="admin-services" data-perm="services.list services.create services.edit services.price services.delete" hidden><svg class="icon"><use href="#i-grid"/></svg><span>Kelola Layanan</span></a>
+          <a href="#admin-orders" class="nav-link" data-nav="admin-orders" data-perm="orders.manage orders.status" hidden><svg class="icon"><use href="#i-clock"/></svg><span>Kelola Pesanan</span></a>
+          <a href="#admin-deposits" class="nav-link" data-nav="admin-deposits" data-perm="deposits.list deposits.verify" hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Kelola Deposit</span></a>
+          <a href="#admin-customers" class="nav-link" data-nav="admin-customers" data-perm="customers.list" hidden><svg class="icon"><use href="#i-user"/></svg><span>Manajemen Pelanggan</span></a>
+          <a href="#admin-staff" class="nav-link" data-nav="admin-staff" data-owner-only hidden><svg class="icon"><use href="#i-shield"/></svg><span>Manajemen Staff</span></a>
+          <a href="#admin-activity" class="nav-link" data-nav="admin-activity"><svg class="icon"><use href="#i-file"/></svg><span>Aktivitas</span></a>
         </div>
       </nav>
 
@@ -909,8 +911,8 @@
           <div class="page container-app">
             <div class="page__head">
               <div>
-                <h2 class="page__title">Panel Admin</h2>
-                <p class="page__sub">Ringkasan pelanggan, pesanan, dan transaksi.</p>
+                <h2 class="page__title">Panel Admin <span class="role-badge" id="admin-role-badge"></span></h2>
+                <p class="page__sub" id="admin-overview-sub">Ringkasan pelanggan, pesanan, dan transaksi.</p>
               </div>
               <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-overview">
                 <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
@@ -971,7 +973,7 @@
                 <p class="page__sub">Atur nama, deskripsi, harga, batas jumlah, dan status aktif layanan.</p>
               </div>
               <div class="page__actions">
-                <button type="button" class="btn btn--primary btn--sm" data-action="admin-new-service">
+                <button type="button" class="btn btn--primary btn--sm" data-action="admin-new-service" data-perm="services.create" hidden>
                   <svg class="icon"><use href="#i-cart"/></svg><span>Tambah Layanan</span>
                 </button>
                 <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-services">
@@ -1143,7 +1145,7 @@
               <article class="card stat"><p class="stat__label">Biaya Bulan Ini</p><p class="stat__value" id="admin-dep-fee-month">-</p></article>
             </div>
 
-            <section class="card panel-card" id="admin-dep-settings-panel">
+            <section class="card panel-card" id="admin-dep-settings-panel" data-owner-only hidden>
               <h3>Pengaturan Deposit</h3>
               <p class="field__hint">Berlaku untuk deposit baru. Setiap perubahan dicatat di log tindakan admin.</p>
               <form id="form-admin-deposit-settings" novalidate>
@@ -1203,7 +1205,7 @@
               <p>Deposit pelanggan akan tampil di sini.</p>
             </div>
 
-            <section class="card panel-card admin-audit">
+            <section class="card panel-card admin-audit" data-owner-only hidden>
               <h3>Log Tindakan Admin</h3>
               <div class="list" id="admin-audit-list"></div>
               <p class="field__hint" id="admin-audit-empty">Belum ada tindakan admin yang tercatat.</p>
@@ -1212,34 +1214,187 @@
         </section>
 
         <!-- ===== ADMIN 4. KELOLA PELANGGAN ===== -->
-        <section class="view" id="view-admin-customers" data-view="admin-customers" data-title="Kelola Pelanggan" hidden>
+        <section class="view" id="view-admin-customers" data-view="admin-customers" data-title="Manajemen Pelanggan" hidden>
           <div class="page container-app">
             <div class="page__head">
               <div>
-                <h2 class="page__title">Kelola Pelanggan</h2>
-                <p class="page__sub">Daftar akun yang terdaftar. Perubahan role dilakukan langsung di Supabase demi keamanan.</p>
+                <h2 class="page__title">Manajemen Pelanggan</h2>
+                <p class="page__sub">Daftar akun terdaftar. Data yang tampil mengikuti izin akun Anda.</p>
               </div>
               <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-customers">
                 <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
               </button>
             </div>
 
-            <div class="toolbar">
-              <div class="search">
-                <svg class="icon"><use href="#i-search"/></svg>
-                <input id="admin-customers-search" type="search" placeholder="Cari nama, WhatsApp, atau ID..." aria-label="Cari pelanggan" autocomplete="off">
+            <div id="admin-customers-main">
+              <div class="toolbar toolbar--wrap">
+                <div class="search">
+                  <svg class="icon"><use href="#i-search"/></svg>
+                  <input id="admin-customers-search" type="search" placeholder="Cari username, nama, atau email..." aria-label="Cari pelanggan" autocomplete="off">
+                </div>
+                <select id="admin-customers-role" aria-label="Filter role">
+                  <option value="">Semua role</option>
+                  <option value="customer">Pelanggan</option>
+                  <option value="staff">Staff</option>
+                  <option value="owner">Owner</option>
+                </select>
+                <select id="admin-customers-status" aria-label="Filter status akun">
+                  <option value="">Semua status</option>
+                  <option value="active">Aktif</option>
+                  <option value="suspended">Diblokir</option>
+                </select>
+                <select id="admin-customers-sort" aria-label="Urutkan">
+                  <option value="newest">Terbaru bergabung</option>
+                  <option value="oldest">Terlama bergabung</option>
+                </select>
+              </div>
+              <p class="admin-count" id="admin-customers-count"></p>
+
+              <div class="skeleton-group" data-loading-for="admin-customers" hidden>
+                <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+              </div>
+              <div class="list" id="admin-customers-list"></div>
+              <div class="empty-state" id="admin-customers-empty">
+                <svg class="icon icon--xl"><use href="#i-user"/></svg>
+                <h4>Belum ada pelanggan</h4>
+                <p>Pelanggan yang mendaftar akan tampil di sini.</p>
+              </div>
+              <div class="pager" id="admin-customers-pager" hidden>
+                <button type="button" class="btn btn--ghost btn--sm" data-action="admin-customers-prev">Sebelumnya</button>
+                <span id="admin-customers-page"></span>
+                <button type="button" class="btn btn--ghost btn--sm" data-action="admin-customers-next">Berikutnya</button>
               </div>
             </div>
-            <p class="admin-count" id="admin-customers-count"></p>
 
-            <div class="skeleton-group" data-loading-for="admin-customers" hidden>
+            <!-- Detail pelanggan -->
+            <section class="card panel-card admin-detail" id="admin-customer-panel" hidden>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="admin-customer-back">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Kembali ke daftar</span>
+              </button>
+              <h3 id="acd-name">Detail Pelanggan</h3>
+              <p class="field__hint" id="acd-sub"></p>
+              <dl class="admin-dl" id="acd-info"></dl>
+
+              <h4 class="admin-subhead" data-perm-detail="deposits">Riwayat Deposit</h4>
+              <div class="list" id="acd-deposits"></div>
+              <p class="field__hint" id="acd-deposits-note"></p>
+              <h4 class="admin-subhead" data-perm-detail="orders">Riwayat Pesanan</h4>
+              <div class="list" id="acd-orders"></div>
+              <p class="field__hint" id="acd-orders-note"></p>
+
+              <div data-owner-only hidden>
+                <h4 class="admin-subhead">Edit Data</h4>
+                <form id="form-admin-customer-edit" novalidate>
+                  <div class="admin-form-grid">
+                    <div class="field">
+                      <label for="acd-edit-name">Nama</label>
+                      <input id="acd-edit-name" type="text" maxlength="100" autocomplete="off">
+                      <p class="field__error" data-error-for="acd-edit-name"></p>
+                    </div>
+                    <div class="field">
+                      <label for="acd-edit-phone">Nomor WhatsApp</label>
+                      <input id="acd-edit-phone" type="tel" maxlength="20" autocomplete="off" placeholder="62812xxxxxxx">
+                      <p class="field__error" data-error-for="acd-edit-phone"></p>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn--primary btn--sm" id="btn-acd-edit">Simpan Data</button>
+                </form>
+
+                <h4 class="admin-subhead">Reset Password</h4>
+                <form id="form-admin-reset-password" novalidate autocomplete="off">
+                  <div class="admin-form-grid">
+                    <div class="field">
+                      <label for="acd-pw">Password baru</label>
+                      <input id="acd-pw" type="password" autocomplete="new-password" maxlength="72">
+                      <p class="field__hint" id="acd-pw-hint">Minimal 8 karakter, ada huruf besar, huruf kecil, dan angka.</p>
+                      <p class="field__error" data-error-for="acd-pw"></p>
+                    </div>
+                    <div class="field">
+                      <label for="acd-pw2">Ulangi password baru</label>
+                      <input id="acd-pw2" type="password" autocomplete="new-password" maxlength="72">
+                      <p class="field__error" data-error-for="acd-pw2"></p>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn--primary btn--sm" id="btn-acd-reset">Reset Password</button>
+                  <p class="field__hint">Password lama tidak pernah ditampilkan. Sampaikan password baru kepada pelanggan lewat jalur yang aman.</p>
+                </form>
+
+                <h4 class="admin-subhead">Role &amp; Status Akun</h4>
+                <div class="page__actions" id="acd-actions"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===== ADMIN 5. MANAJEMEN STAFF (khusus Owner) ===== -->
+        <section class="view" id="view-admin-staff" data-view="admin-staff" data-title="Manajemen Staff" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Manajemen Staff</h2>
+                <p class="page__sub">Atur hak akses setiap Staff. Untuk mengangkat Staff baru, buka Manajemen Pelanggan lalu pilih akunnya.</p>
+              </div>
+              <div class="page__actions">
+                <a href="#admin-customers" class="btn btn--primary btn--sm" data-nav="admin-customers"><span>Angkat dari Pelanggan</span></a>
+                <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-staff">
+                  <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="admin-staff-main">
+              <div class="skeleton-group" data-loading-for="admin-staff" hidden>
+                <div class="skeleton"></div><div class="skeleton"></div>
+              </div>
+              <div class="list" id="admin-staff-list"></div>
+              <div class="empty-state" id="admin-staff-empty">
+                <svg class="icon icon--xl"><use href="#i-shield"/></svg>
+                <h4>Belum ada Staff</h4>
+                <p>Angkat pelanggan menjadi Staff dari halaman Manajemen Pelanggan.</p>
+              </div>
+            </div>
+
+            <section class="card panel-card" id="admin-staff-panel" hidden>
+              <h3 id="admin-staff-title">Hak Akses Staff</h3>
+              <p class="field__hint" id="admin-staff-sub"></p>
+              <form id="form-admin-staff-perms" novalidate>
+                <input type="hidden" id="admin-staff-id">
+                <div class="perm-grid" id="admin-perm-list"></div>
+                <p class="field__hint">Izin "Memverifikasi deposit" membuka log pembayaran dan kasus yang perlu diperiksa. Tidak ada izin yang bisa menambah saldo secara manual. Izin "Mengelola customer service" disiapkan untuk fitur layanan pelanggan yang belum tersedia.</p>
+                <div class="page__actions">
+                  <button type="submit" class="btn btn--primary btn--sm" id="btn-admin-staff-perms">Simpan Hak Akses</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-action="admin-staff-cancel">Batal</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===== ADMIN 6. AKTIVITAS ===== -->
+        <section class="view" id="view-admin-activity" data-view="admin-activity" data-title="Aktivitas" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Aktivitas</h2>
+                <p class="page__sub" id="admin-activity-sub">Riwayat tindakan penting. Log tidak dapat diubah atau dihapus dari aplikasi.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-activity">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+              </button>
+            </div>
+            <div class="toolbar" data-owner-only hidden>
+              <select id="admin-activity-actor" aria-label="Filter akun">
+                <option value="">Semua akun</option>
+              </select>
+            </div>
+            <div class="skeleton-group" data-loading-for="admin-activity" hidden>
               <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
             </div>
-            <div class="list" id="admin-customers-list"></div>
-            <div class="empty-state" id="admin-customers-empty">
-              <svg class="icon icon--xl"><use href="#i-user"/></svg>
-              <h4>Belum ada pelanggan</h4>
-              <p>Pelanggan yang mendaftar akan tampil di sini.</p>
+            <div class="list" id="admin-activity-list"></div>
+            <div class="empty-state" id="admin-activity-empty">
+              <svg class="icon icon--xl"><use href="#i-file"/></svg>
+              <h4>Belum ada aktivitas</h4>
+              <p>Tindakan penting akan tercatat di sini.</p>
             </div>
           </div>
         </section>
@@ -1344,8 +1499,43 @@
       <div class="list-item__side">
         <span class="status" data-field="status"></span>
         <div class="admin-item__actions">
-          <button type="button" class="btn btn--ghost btn--sm" data-action="admin-edit-service" data-id="">Edit</button>
-          <button type="button" class="btn btn--ghost btn--sm" data-action="admin-toggle-service" data-id="" data-field="toggle"></button>
+          <button type="button" class="btn btn--ghost btn--sm" data-action="admin-edit-service" data-id="" data-perm="services.edit services.price" hidden>Edit</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-action="admin-toggle-service" data-id="" data-field="toggle" data-perm="services.edit" hidden></button>
+          <button type="button" class="btn btn--danger-ghost btn--sm" data-action="admin-delete-service" data-id="" data-perm="services.delete" hidden>Hapus</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-admin-customer">
+    <article class="list-item admin-item">
+      <div class="list-item__main">
+        <h4 class="list-item__title" data-field="title"></h4>
+        <p class="list-item__sub" data-field="subtitle"></p>
+        <p class="list-item__meta" data-field="meta"></p>
+      </div>
+      <div class="list-item__side">
+        <span class="status" data-field="role"></span>
+        <span class="status" data-field="status"></span>
+        <strong class="list-item__amount" data-field="amount"></strong>
+        <button type="button" class="btn btn--ghost btn--sm" data-action="admin-customer-open" data-id="" data-perm="customers.detail" hidden>Detail</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-admin-staff">
+    <article class="list-item admin-item">
+      <div class="list-item__main">
+        <h4 class="list-item__title" data-field="title"></h4>
+        <p class="list-item__sub" data-field="subtitle"></p>
+        <p class="list-item__meta" data-field="meta"></p>
+      </div>
+      <div class="list-item__side">
+        <span class="status" data-field="status"></span>
+        <div class="admin-item__actions">
+          <button type="button" class="btn btn--ghost btn--sm" data-action="admin-staff-edit" data-id="">Atur Izin</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-action="admin-staff-toggle" data-id="" data-field="toggle"></button>
+          <button type="button" class="btn btn--danger-ghost btn--sm" data-action="admin-staff-remove" data-id="">Jadikan Pelanggan</button>
         </div>
       </div>
     </article>

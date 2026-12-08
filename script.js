@@ -41,10 +41,12 @@
     profile: { title: 'Profil', access: 'auth' },
     // Halaman admin: menu hanya tampil untuk role admin, hak akses sebenarnya ditegakkan RLS
     admin: { title: 'Panel Admin', access: 'auth', admin: true },
-    'admin-services': { title: 'Kelola Layanan', access: 'auth', admin: true },
-    'admin-orders': { title: 'Kelola Pesanan', access: 'auth', admin: true },
-    'admin-deposits': { title: 'Kelola Deposit', access: 'auth', admin: true },
-    'admin-customers': { title: 'Kelola Pelanggan', access: 'auth', admin: true },
+    'admin-services': { title: 'Kelola Layanan', access: 'auth', admin: true, perms: ['services.list', 'services.create', 'services.edit', 'services.price', 'services.delete'] },
+    'admin-orders': { title: 'Kelola Pesanan', access: 'auth', admin: true, perms: ['orders.manage', 'orders.status'] },
+    'admin-deposits': { title: 'Kelola Deposit', access: 'auth', admin: true, perms: ['deposits.list', 'deposits.verify'] },
+    'admin-customers': { title: 'Manajemen Pelanggan', access: 'auth', admin: true, perms: ['customers.list'] },
+    'admin-staff': { title: 'Manajemen Staff', access: 'auth', admin: true, owner: true },
+    'admin-activity': { title: 'Aktivitas', access: 'auth', admin: true },
     notfound: { title: 'Tidak Ditemukan', access: 'any' }
   };
 
@@ -86,7 +88,27 @@
     deposits: slice(),
     notifications: []
   };
-  const isAdmin = () => Boolean(State.session && State.session.user && State.session.user.role === 'admin');
+  // Peran: owner, staff, customer. Pengecekan di sini hanya mengatur tampilan; database yang menolak akses.
+  const userOf = () => (State.session && State.session.user) || null;
+  const isOwner = () => { const u = userOf(); return Boolean(u && u.role === 'owner'); };
+  const isStaff = () => { const u = userOf(); return Boolean(u && u.role === 'staff' && u.staffActive !== false); };
+  const isAdmin = () => isOwner() || isStaff();   // boleh membuka panel (Owner atau Staff aktif)
+  const can = (p) => { const u = userOf(); return isOwner() || Boolean(isStaff() && Array.isArray(u.perms) && u.perms.indexOf(p) !== -1); };
+  const canAny = (list) => list.some(can);
+  const routeAllowed = (r) => isAdmin() && (!r.owner || isOwner()) && (!r.perms || canAny(r.perms));
+  function applyAccess(root) {
+    $$('[data-admin-only]', root).forEach((el) => { el.hidden = !isAdmin(); });
+    $$('[data-owner-only]', root).forEach((el) => { el.hidden = !isOwner(); });
+    $$('[data-perm]', root).forEach((el) => { el.hidden = !canAny(String(el.dataset.perm).split(' ')); });
+    if (root) return;
+    const badge = byId('admin-role-badge');
+    if (badge) {
+      badge.textContent = isOwner() ? 'Owner' : isStaff() ? 'Staff' : '';
+      badge.className = 'role-badge role-badge--' + (isOwner() ? 'owner' : 'staff');
+    }
+    setText('sidebar-panel-label', isOwner() ? 'Panel Owner' : 'Panel Staff');
+    setText('admin-overview-sub', isOwner() ? 'Ringkasan pelanggan, pesanan, dan transaksi.' : 'Ringkasan pekerjaan sesuai izin yang diberikan Owner.');
+  }
 
   /* ===== 4. API (adapter backend, belum terhubung) ===== */
   class ApiError extends Error {
@@ -145,7 +167,9 @@
   // Fungsi admin: hanya berhasil bila akun adalah admin dan RLS mengizinkan
   const ADMIN_API = ['adminStats', 'adminServices', 'adminSaveService', 'adminOrders',
     'adminSetOrderStatus', 'adminCustomers', 'adminTransactions',
-    'adminDepositStats', 'adminDeposits', 'adminDepositSettings', 'adminSaveDepositSettings', 'adminAuditLog'];
+    'adminDepositStats', 'adminDeposits', 'adminDepositSettings', 'adminSaveDepositSettings', 'adminAuditLog',
+    'adminListCustomers', 'adminCustomerDetail', 'adminUpdateCustomer', 'adminListStaff', 'adminSetRole',
+    'adminSetPermissions', 'adminSetStaffActive', 'adminResetPassword', 'adminSetAccountStatus', 'adminDeleteService'];
   // Fungsi deposit QRIS (dibuat dan diverifikasi oleh Edge Function, bukan oleh browser)
   const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits'];
   DEPOSIT_API.forEach((name) => {
@@ -543,8 +567,8 @@
         Toast.warning('Silakan masuk', 'Masuk terlebih dahulu untuk membuka halaman ini.');
         Router.replace('login');
         return;
-      } else if (route.admin && !isAdmin()) {
-        Toast.warning('Akses ditolak', 'Halaman ini hanya untuk admin.');
+      } else if (route.admin && !routeAllowed(route)) {
+        Toast.warning('Akses ditolak', 'Anda tidak memiliki izin untuk halaman ini.');
         Router.replace('dashboard');
         return;
       }
@@ -1696,7 +1720,7 @@
       setText('balance-amount', Fmt.rupiah(bal));
       setText('balance-status', Number.isFinite(bal) ? 'Saldo dari server' : State.session ? 'Saldo belum tersedia' : 'Belum terhubung ke server');
       show(byId('connection-banner'), !State.session);
-      $$('[data-admin-only]').forEach((el) => { el.hidden = !isAdmin(); });
+      applyAccess();
     },
     renderStats() {
       const s = State.orders;
@@ -1745,13 +1769,31 @@
     },
     adminCustomer: (r) => {
       r = r || {};
+      const id = String(r.id == null ? '' : r.id);
       return {
-        id: String(r.id == null ? '' : r.id),
-        short: String(r.short || ''),
-        name: String(r.name || ''),
+        id: id,
+        short: id.slice(0, 8),
+        username: String(r.username || ''),
+        name: String(r.full_name || ''),
+        email: String(r.email || ''),
         phone: String(r.phone || ''),
         role: String(r.role || 'customer').toLowerCase(),
+        status: String(r.status || 'active').toLowerCase(),
+        balance: r.balance == null ? null : num(r.balance),
         date: r.created_at || ''
+      };
+    },
+    adminStaff: (r) => {
+      r = r || {};
+      return {
+        id: String(r.id || ''),
+        username: String(r.username || ''),
+        name: String(r.full_name || ''),
+        email: String(r.email || ''),
+        active: r.staff_active !== false && r.status === 'active',
+        since: r.staff_since || '',
+        last: r.last_activity || '',
+        perms: Array.isArray(r.permissions) ? r.permissions : []
       };
     },
     adminTransaction: (r) => Object.assign(norm.transaction(r), { customer: String((r && r.customer) || '') }),
@@ -1772,7 +1814,10 @@
     },
     adminAudit: (r) => {
       r = r || {};
-      return { id: String(r.id || ''), admin: String(r.admin || ''), action: String(r.action || ''), details: r.details || {}, date: r.created_at || '' };
+      return {
+        id: String(r.id || ''), admin: String(r.admin || ''), username: String(r.username || ''), role: String(r.role || ''),
+        action: String(r.action || ''), target: String(r.target || ''), details: r.details || {}, date: r.created_at || ''
+      };
     }
   });
 
@@ -1804,7 +1849,10 @@
     overview: { loading: false },
     services: slice({ query: '', filter: 'all' }),
     orders: slice({ query: '', status: 'all' }),
-    customers: slice({ query: '' }),
+    customers: slice({ query: '', role: '', status: '', sort: 'newest', page: 1, perPage: 20, total: 0, again: false }),
+    staff: slice(),
+    activity: slice({ actor: '' }),
+    detail: null,
     deposits: slice({ query: '', status: 'all', from: '', to: '' }),
     audit: slice(),
     depositStats: { loading: false }
@@ -1827,13 +1875,18 @@
       Skeleton('admin-overview', true);
       const keys = ['customers', 'orders', 'active', 'completed', 'deposits', 'transactions'];
       try {
+        const canOrders = canAny(['orders.manage', 'orders.status']);
+        const canTx = can('reports.transactions');
         const res = await Promise.all([
           Api.adminStats(),
-          Api.adminOrders({ limit: 5 }),
-          Api.adminTransactions({ limit: 5 })
+          canOrders ? Api.adminOrders({ limit: 5 }) : Promise.resolve([]),
+          canTx ? Api.adminTransactions({ limit: 5 }) : Promise.resolve([])
         ]);
         const stats = res[0] || {};
-        keys.forEach((k) => setText('admin-stat-' + k, Fmt.number(num(stats[k]))));
+        keys.forEach((k) => setText('admin-stat-' + k, stats[k] == null ? '-' : Fmt.number(num(stats[k]))));
+        const hideCard = (id, on) => { const el = byId(id); const c = el && el.closest('.card, section'); if (c) c.hidden = !on; };
+        hideCard('admin-recent-orders', canOrders);
+        hideCard('admin-recent-transactions', canTx);
         const oRows = toList(res[1]).map(norm.adminOrder).map(adminOrderRow);
         const tRows = toList(res[2]).map(norm.adminTransaction).map(adminTxRow);
         fillList(byId('admin-recent-orders'), oRows);
@@ -1889,6 +1942,7 @@
         }
         $$('[data-id]', node).forEach((b) => { b.dataset.id = i.id; });
         setField(node, 'toggle', i.active ? 'Nonaktifkan' : 'Aktifkan');
+        applyAccess(node);
         frag.appendChild(node);
       });
       list.appendChild(frag);
@@ -1918,9 +1972,15 @@
       } else {
         byId('admin-service-active').checked = true;
       }
+      // Staff hanya boleh mengubah kolom yang diizinkan; database menolak sisanya
+      const editAll = !item || can('services.edit');
+      ['admin-service-name', 'admin-service-platform', 'admin-service-description', 'admin-service-min', 'admin-service-max', 'admin-service-active']
+        .forEach((fid) => { const el = byId(fid); if (el) el.disabled = !editAll; });
+      const priceEl = byId('admin-service-price');
+      if (priceEl) priceEl.disabled = Boolean(item) && !can('services.price');
       show(panel, true);
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      byId('admin-service-name').focus({ preventScroll: true });
+      byId(editAll ? 'admin-service-name' : 'admin-service-price').focus({ preventScroll: true });
     },
     closeForm() {
       const form = byId('form-admin-service');
@@ -1959,10 +2019,16 @@
       const btn = byId('btn-admin-service-submit');
       setBusy(btn, true, 'Menyimpan...');
       try {
-        await Api.adminSaveService({
+        const payload = {
           id: id || undefined, name: name, category: cat, description: v('admin-service-description'),
           price: price, min: min, max: max, active: byId('admin-service-active').checked
-        });
+        };
+        if (id && !can('services.edit')) {   // izin hanya harga
+          Object.keys(payload).forEach((k) => { if (k !== 'id' && k !== 'price') delete payload[k]; });
+        } else if (id && !can('services.price')) {
+          delete payload.price;
+        }
+        await Api.adminSaveService(payload);
         Toast.success(id ? 'Layanan diperbarui' : 'Layanan ditambahkan', name);
         State.catalog.attempted = false;
         Admin.closeForm();
@@ -1972,6 +2038,29 @@
         submitError(err, 'Penyimpanan layanan');
       } finally {
         setBusy(btn, false);
+      }
+    },
+    async deleteService(id) {
+      const item = Admin.st.services.items.find((i) => i.id === id);
+      if (!item) return;
+      const yes = await Modal.confirm({
+        title: 'Hapus layanan?',
+        message: 'Layanan dihapus permanen. Jika sudah pernah dipesan, penghapusan ditolak dan sebaiknya dinonaktifkan saja.',
+        rows: [['Layanan', item.name]],
+        confirmText: 'Hapus'
+      });
+      if (!yes) return;
+      Loading.show('Menghapus...');
+      try {
+        await Api.adminDeleteService(id);
+        State.catalog.attempted = false;
+        Toast.success('Layanan dihapus', item.name);
+        Admin.st.services.attempted = false;
+        Admin.loadServices();
+      } catch (err) {
+        submitError(err, 'Penghapusan layanan');
+      } finally {
+        Loading.hide();
       }
     },
     async toggleService(id) {
@@ -2044,6 +2133,7 @@
           sel.dataset.orderId = o.id;
           sel.dataset.current = o.status;
           sel.setAttribute('aria-label', 'Ubah status pesanan ' + o.short);
+          if (!can('orders.status')) sel.disabled = true;
         }
         frag.appendChild(node);
       });
@@ -2080,40 +2170,6 @@
         sel.disabled = false;
       }
     },
-
-    /* --- Pelanggan --- */
-    enterCustomers() {
-      if (!isAdmin()) return;
-      if (!Admin.st.customers.attempted) Admin.loadCustomers();
-      else Admin.renderCustomers();
-    },
-    loadCustomers(manual) {
-      fetchInto(Admin.st.customers, Api.adminCustomers, norm.adminCustomer, {
-        loading: (on) => {
-          Skeleton('admin-customers', on);
-          if (on) show(byId('admin-customers-empty'), false);
-        },
-        render: () => Admin.renderCustomers()
-      }, manual);
-    },
-    renderCustomers() {
-      const s = Admin.st.customers;
-      const q = s.query.trim().toLowerCase();
-      const items = s.items.filter((c) => !q || (c.name + ' ' + c.phone + ' ' + c.id + ' ' + c.role).toLowerCase().indexOf(q) !== -1);
-      const rows = items.map((c) => ({
-        title: c.name || '(tanpa nama)',
-        subtitle: c.phone,
-        meta: ['ID ' + c.short, Fmt.date(c.date) ? 'Bergabung ' + Fmt.date(c.date) : ''].filter(Boolean).join(' • '),
-        status: c.role === 'admin' ? 'processing' : 'expired',
-        statusText: c.role === 'admin' ? 'Admin' : 'Pelanggan',
-        amount: ''
-      }));
-      fillList(byId('admin-customers-list'), rows);
-      setText('admin-customers-count', rows.length + ' dari ' + s.items.length + ' pelanggan');
-      adminEmpty(s, byId('admin-customers-empty'), rows.length, Boolean(q),
-        { title: 'Pelanggan tidak ditemukan', text: 'Coba ubah kata kunci pencarian.' },
-        { title: 'Belum ada pelanggan', text: 'Pelanggan yang mendaftar akan tampil di sini.' });
-    }
   };
 
   /* --- Deposit (hanya memantau + pengaturan; status pembayaran tidak bisa diubah dari sini) --- */
@@ -2121,14 +2177,13 @@
     enterDeposits() {
       if (!isAdmin()) return;
       Admin.loadDepositStats();
-      Admin.loadDepositSettings();
-      Admin.loadAudit();
+      if (isOwner()) { Admin.loadDepositSettings(); Admin.loadAudit(); }
       if (!Admin.st.deposits.attempted) Admin.loadDeposits();
       else Admin.renderDeposits();
     },
     refreshDeposits() {
       Admin.loadDepositStats();
-      Admin.loadAudit();
+      if (isOwner()) Admin.loadAudit();
       Admin.loadDeposits(true);
     },
     async loadDepositStats() {
@@ -2138,7 +2193,7 @@
       const ids = ['today', 'month', 'paid', 'pending', 'expired', 'credited', 'fee', 'fee-month'];
       try {
         const st = await Api.adminDepositStats();
-        const money = (v) => Fmt.rupiah(num(v));
+        const money = (v) => (v == null ? '-' : Fmt.rupiah(num(v)));
         setText('admin-dep-today', money(st.today_total));
         setText('admin-dep-month', money(st.month_total));
         setText('admin-dep-paid', Fmt.number(num(st.paid_count)));
@@ -2247,19 +2302,557 @@
     async loadAudit() {
       const s = Admin.st.audit;
       try {
-        const rows = toList(await Api.adminAuditLog());
+        const rows = toList(await Api.adminAuditLog({ limit: 20 }));
         s.items = rows.map(norm.adminAudit);
         s.attempted = true;
       } catch (_) { s.items = []; }
-      const LABEL = { update_deposit_settings: 'Ubah pengaturan deposit' };
-      fillList(byId('admin-audit-list'), s.items.map((a) => {
-        const n = (a.details && a.details.new) || {};
-        const detail = Object.keys(n).length
+      fillList(byId('admin-audit-list'), s.items.map(activityRow));
+      show(byId('admin-audit-empty'), s.items.length === 0);
+    }
+  });
+
+
+  /* ===== 20c. PELANGGAN, STAFF, HAK AKSES, AKTIVITAS ===== */
+  // Semua tindakan di sini dicek ulang oleh database (RLS + fungsi) atau Edge Function.
+  const ROLE_TEXT = { owner: 'Owner', staff: 'Staff', customer: 'Pelanggan' };
+  const ROLE_CLASS = { owner: 'processing', staff: 'pending', customer: 'expired' };
+  const PERM_GROUPS = [
+    ['Pelanggan', [
+      ['customers.list', 'Melihat daftar pelanggan'],
+      ['customers.detail', 'Melihat detail pelanggan'],
+      ['balances.view', 'Melihat saldo pelanggan']]],
+    ['Pesanan', [
+      ['orders.manage', 'Mengelola pesanan (melihat)'],
+      ['orders.status', 'Mengubah status pesanan']]],
+    ['Layanan', [
+      ['services.list', 'Melihat daftar layanan'],
+      ['services.create', 'Menambah layanan'],
+      ['services.edit', 'Mengedit layanan'],
+      ['services.delete', 'Menghapus layanan'],
+      ['services.price', 'Mengubah harga layanan']]],
+    ['Deposit & laporan', [
+      ['deposits.list', 'Melihat deposit'],
+      ['deposits.verify', 'Memverifikasi deposit'],
+      ['reports.transactions', 'Melihat laporan transaksi'],
+      ['reports.finance', 'Melihat laporan keuangan']]],
+    ['Lainnya', [['support.manage', 'Mengelola customer service']]]
+  ];
+  // izin yang butuh izin lain agar bisa dipakai
+  const PERM_NEEDS = {
+    'customers.detail': 'customers.list', 'balances.view': 'customers.list',
+    'orders.status': 'orders.manage',
+    'services.create': 'services.list', 'services.edit': 'services.list', 'services.delete': 'services.list', 'services.price': 'services.list',
+    'deposits.verify': 'deposits.list', 'reports.finance': 'reports.transactions'
+  };
+  const ACTION_TEXT = {
+    staff_login: 'Login Staff', customer_update: 'Ubah data pelanggan', password_reset: 'Reset password pelanggan',
+    staff_appoint: 'Angkat Staff', staff_remove: 'Berhentikan Staff', staff_permissions: 'Ubah hak akses Staff',
+    staff_activate: 'Aktifkan kembali Staff', staff_deactivate: 'Nonaktifkan Staff',
+    account_suspend: 'Blokir akun', account_activate: 'Aktifkan akun',
+    service_create: 'Tambah layanan', service_edit: 'Edit layanan', service_price: 'Ubah harga layanan', service_delete: 'Hapus layanan',
+    order_status: 'Ubah status pesanan', update_deposit_settings: 'Ubah pengaturan deposit'
+  };
+
+  function activityDetail(a) {
+    const d = a.details || {};
+    switch (a.action) {
+      case 'service_price': return (d.name || 'Layanan') + ': ' + Fmt.rupiah(num(d.from)) + ' → ' + Fmt.rupiah(num(d.to));
+      case 'service_create': return (d.name || '') + (d.price != null ? ' • ' + Fmt.rupiah(num(d.price)) : '');
+      case 'service_edit': case 'service_delete': return d.name || '';
+      case 'order_status': return '#' + String(a.target).slice(0, 8) + ' ' + (STATUS_LABELS[d.from] || d.from || '') + ' → ' + (STATUS_LABELS[d.to] || d.to || '');
+      case 'staff_permissions': return (d.username ? '@' + d.username + ': ' : '') + (Array.isArray(d.to) ? d.to.length : 0) + ' izin aktif';
+      case 'customer_update': return d.username ? '@' + d.username : '';
+      case 'update_deposit_settings': {
+        const n = d.new || {};
+        return Object.keys(n).length
           ? 'Minimal ' + Fmt.rupiah(num(n.min_amount)) + ', biaya ' + String(n.fee_percent).replace('.', ',') + '%, masa berlaku ' + n.ttl_minutes + ' menit'
           : '';
-        return { title: LABEL[a.action] || a.action, subtitle: detail, meta: [a.admin, Fmt.date(a.date)].filter(Boolean).join(' • '), status: 'completed', statusText: 'Tercatat', amount: '' };
-      }));
-      show(byId('admin-audit-empty'), s.items.length === 0);
+      }
+      default: return d.username ? '@' + d.username : '';
+    }
+  }
+  function activityRow(a) {
+    return {
+      title: ACTION_TEXT[a.action] || a.action,
+      subtitle: activityDetail(a),
+      meta: [a.admin + (a.role ? ' (' + (ROLE_TEXT[a.role] || a.role) + ')' : ''), Fmt.date(a.date)].filter(Boolean).join(' • '),
+      status: 'completed', statusText: 'Tercatat', amount: ''
+    };
+  }
+  function pwProblem(pw) {
+    if (pw.length < 8) return 'Password minimal 8 karakter.';
+    if (pw.length > 72) return 'Password maksimal 72 karakter.';
+    if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/[0-9]/.test(pw)) return 'Harus ada huruf besar, huruf kecil, dan angka.';
+    return '';
+  }
+  const mk = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  };
+
+  Object.assign(Admin, {
+    /* --- Pelanggan --- */
+    enterCustomers() {
+      if (!isAdmin() || !can('customers.list')) return;
+      Admin.closeCustomer();
+      if (!Admin.st.customers.attempted) Admin.loadCustomers();
+      else Admin.renderCustomers();
+    },
+    async loadCustomers(manual) {
+      const s = Admin.st.customers;
+      if (s.loading) { s.again = true; return; }
+      s.loading = true;
+      s.error = null;
+      Skeleton('admin-customers', true);
+      show(byId('admin-customers-empty'), false);
+      try {
+        const res = await Api.adminListCustomers({
+          search: s.query.trim(), role: s.role, status: s.status, sort: s.sort,
+          limit: s.perPage, offset: (s.page - 1) * s.perPage
+        });
+        s.items = toList(res && res.rows).map(norm.adminCustomer);
+        s.total = num(res && res.total) || 0;
+      } catch (err) {
+        s.items = [];
+        s.total = 0;
+        s.error = describe(err);
+        if (err && err.code === 'NOT_CONNECTED') { if (manual) Toast.warning('Server belum terhubung', 'Data belum dapat dimuat.'); }
+        else Toast.error('Gagal memuat pelanggan', s.error);
+      } finally {
+        s.loading = false;
+        s.attempted = true;
+        Skeleton('admin-customers', false);
+        Admin.renderCustomers();
+        if (s.again) { s.again = false; Admin.loadCustomers(); }
+      }
+    },
+    renderCustomers() {
+      const s = Admin.st.customers;
+      const list = byId('admin-customers-list');
+      const tpl = byId('tpl-admin-customer');
+      if (!list || !tpl) return;
+      clear(list);
+      const frag = document.createDocumentFragment();
+      s.items.forEach((c) => {
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        setField(node, 'title', c.name || c.username || '(tanpa nama)');
+        setField(node, 'subtitle', [c.username ? '@' + c.username : '', c.email].filter(Boolean).join(' • '));
+        setField(node, 'meta', ['ID ' + c.short, c.phone ? 'WA ' + c.phone : 'WA -', Fmt.date(c.date) ? 'Bergabung ' + Fmt.date(c.date) : ''].filter(Boolean).join(' • '));
+        setField(node, 'amount', c.balance == null ? '' : Fmt.rupiah(c.balance));
+        const rl = $('[data-field="role"]', node);
+        if (rl) { rl.textContent = ROLE_TEXT[c.role] || c.role; rl.className = 'status status--' + (ROLE_CLASS[c.role] || 'expired'); }
+        const st = $('[data-field="status"]', node);
+        if (st) { st.textContent = c.status === 'suspended' ? 'Diblokir' : 'Aktif'; st.className = 'status status--' + (c.status === 'suspended' ? 'failed' : 'completed'); }
+        $$('[data-id]', node).forEach((b) => { b.dataset.id = c.id; });
+        applyAccess(node);
+        frag.appendChild(node);
+      });
+      list.appendChild(frag);
+      const pages = Math.max(1, Math.ceil(s.total / s.perPage));
+      setText('admin-customers-count', Fmt.number(s.total) + ' akun');
+      setText('admin-customers-page', 'Halaman ' + s.page + ' dari ' + pages);
+      show(byId('admin-customers-pager'), s.total > s.perPage);
+      const filtered = Boolean(s.query.trim() || s.role || s.status);
+      adminEmpty({ loading: s.loading, error: s.error, items: filtered ? [1] : [] }, byId('admin-customers-empty'), s.items.length, filtered,
+        { title: 'Pelanggan tidak ditemukan', text: 'Coba ubah kata kunci atau filter.' },
+        { title: 'Belum ada pelanggan', text: 'Pelanggan yang mendaftar akan tampil di sini.' });
+    },
+    customersPage(delta) {
+      const s = Admin.st.customers;
+      const pages = Math.max(1, Math.ceil(s.total / s.perPage));
+      const next = Math.min(pages, Math.max(1, s.page + delta));
+      if (next === s.page) return;
+      s.page = next;
+      Admin.loadCustomers();
+    },
+    customersFilter(key, value) {
+      const s = Admin.st.customers;
+      s[key] = value;
+      s.page = 1;
+      Admin.loadCustomers();
+    },
+
+    /* --- Detail pelanggan --- */
+    async openCustomer(id) {
+      if (!can('customers.detail') || !id) return;
+      Loading.show('Memuat detail...');
+      try {
+        const d = await Api.adminCustomerDetail(id);
+        Admin.st.detail = d;
+        Admin.renderCustomer(d);
+        show(byId('admin-customers-main'), false);
+        show(byId('admin-customer-panel'), true);
+        const p = byId('admin-customer-panel');
+        if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        submitError(err, 'Detail pelanggan');
+      } finally {
+        Loading.hide();
+      }
+    },
+    closeCustomer() {
+      Admin.st.detail = null;
+      show(byId('admin-customer-panel'), false);
+      show(byId('admin-customers-main'), true);
+      ['acd-pw', 'acd-pw2'].forEach((i) => { const el = byId(i); if (el) el.value = ''; });
+    },
+    renderCustomer(d) {
+      const me = userOf() || {};
+      const isSelf = d.id === me.id;
+      setText('acd-name', d.full_name || d.username || 'Pelanggan');
+      setText('acd-sub', (ROLE_TEXT[d.role] || d.role) + ' • ' + (d.status === 'suspended' ? 'Diblokir' : 'Aktif'));
+      const info = byId('acd-info');
+      clear(info);
+      const rows = [
+        ['Username', d.username ? '@' + d.username : '-'], ['Email', d.email || '-'], ['WhatsApp', d.phone || '-'],
+        ['ID akun', d.id], ['Role', ROLE_TEXT[d.role] || d.role], ['Status akun', d.status === 'suspended' ? 'Diblokir' : 'Aktif'],
+        ['Tanggal bergabung', Fmt.date(d.created_at) || '-'], ['Login terakhir', Fmt.date(d.last_sign_in_at) || 'Belum pernah'],
+        ['Saldo', d.balance == null ? 'Tidak ada izin melihat saldo' : Fmt.rupiah(num(d.balance))]
+      ];
+      rows.forEach((r) => {
+        const row = mk('div');
+        row.appendChild(mk('dt', null, r[0]));
+        row.appendChild(mk('dd', null, r[1]));
+        info.appendChild(row);
+      });
+      const deps = Array.isArray(d.deposits) ? d.deposits : null;
+      fillList(byId('acd-deposits'), (deps || []).map((x) => ({
+        title: Fmt.rupiah(num(x.amount)), subtitle: 'Dibayar ' + Fmt.rupiah(num(x.payable_amount)),
+        meta: Fmt.date(x.created_at), status: String(x.status || 'pending'), statusText: DEPOSIT_STATUS_TEXT[x.status] || x.status, amount: ''
+      })));
+      setText('acd-deposits-note', deps === null ? 'Anda tidak memiliki izin melihat deposit.' : deps.length ? '' : 'Belum ada deposit.');
+      const ords = Array.isArray(d.orders) ? d.orders : null;
+      fillList(byId('acd-orders'), (ords || []).map((x) => ({
+        title: x.service_name || 'Layanan', subtitle: 'Jumlah ' + Fmt.number(num(x.quantity)),
+        meta: Fmt.date(x.created_at), status: String(x.status === 'cancelled' ? 'canceled' : x.status),
+        statusText: STATUS_LABELS[x.status === 'cancelled' ? 'canceled' : x.status] || x.status, amount: Fmt.rupiah(num(x.total_price))
+      })));
+      setText('acd-orders-note', ords === null ? 'Anda tidak memiliki izin melihat pesanan.' : ords.length ? '' : 'Belum ada pesanan.');
+
+      // Bagian khusus Owner
+      const editable = isOwner() && (d.role !== 'owner' || isSelf);
+      const nameEl = byId('acd-edit-name'); const phoneEl = byId('acd-edit-phone');
+      if (nameEl) nameEl.value = d.full_name || '';
+      if (phoneEl) phoneEl.value = d.phone || '';
+      show(byId('form-admin-customer-edit'), editable);
+      show(byId('form-admin-reset-password'), isOwner() && d.role !== 'owner' && !isSelf);
+      const act = byId('acd-actions');
+      clear(act);
+      if (isOwner() && d.role !== 'owner' && !isSelf) {
+        const b = (label, action, data, cls) => {
+          const btn = mk('button', 'btn ' + (cls || 'btn--ghost') + ' btn--sm', label);
+          btn.type = 'button';
+          btn.dataset.action = action;
+          Object.keys(data).forEach((k) => { btn.dataset[k] = data[k]; });
+          act.appendChild(btn);
+        };
+        if (d.role === 'customer') b('Jadikan Staff', 'admin-customer-role', { role: 'staff' }, 'btn--primary');
+        else b('Kembalikan ke Pelanggan', 'admin-customer-role', { role: 'customer' });
+        if (d.status === 'suspended') b('Aktifkan Akun', 'admin-customer-status', { status: 'active' }, 'btn--primary');
+        else b('Blokir Akun', 'admin-customer-status', { status: 'suspended' }, 'btn--danger-ghost');
+        if (d.role === 'staff') act.appendChild(mk('p', 'field__hint', 'Atur izin Staff di menu Manajemen Staff.'));
+      } else if (isOwner()) {
+        act.appendChild(mk('p', 'field__hint', 'Akun Owner dilindungi dan tidak dapat diubah role atau statusnya dari sini.'));
+      }
+    },
+    async saveCustomerEdit() {
+      const d = Admin.st.detail;
+      if (!d || !isOwner()) return;
+      const name = val('acd-edit-name').trim();
+      const phone = val('acd-edit-phone').replace(/[^0-9+]/g, '');
+      const ok = Validate.run([
+        ['acd-edit-phone', phone && !/^\+?[0-9]{8,15}$/.test(phone) ? 'Nomor harus 8-15 digit.' : ''],
+        ['acd-edit-name', name.length > 100 ? 'Maksimal 100 karakter.' : '']
+      ]);
+      if (!ok) return;
+      const yes = await Modal.confirm({
+        title: 'Simpan perubahan data?', message: 'Perubahan dicatat di log aktivitas.',
+        rows: [['Nama', name || '-'], ['WhatsApp', phone || '-']], confirmText: 'Simpan'
+      });
+      if (!yes) return;
+      const btn = byId('btn-acd-edit');
+      setBusy(btn, true, 'Menyimpan...');
+      try {
+        await Api.adminUpdateCustomer({ id: d.id, name: name, phone: phone });
+        Toast.success('Data diperbarui', name || d.username);
+        Admin.st.customers.attempted = false;
+        Admin.openCustomer(d.id);
+      } catch (err) {
+        submitError(err, 'Perubahan data');
+      } finally {
+        setBusy(btn, false);
+      }
+    },
+    async resetPassword() {
+      const d = Admin.st.detail;
+      if (!d || !isOwner()) return;
+      const pw = val('acd-pw');
+      const pw2 = val('acd-pw2');
+      const ok = Validate.run([
+        ['acd-pw', pwProblem(pw)],
+        ['acd-pw2', pw !== pw2 ? 'Konfirmasi password tidak sama.' : '']
+      ]);
+      if (!ok) return;
+      const yes = await Modal.confirm({
+        title: 'Reset password pelanggan?',
+        message: 'Password lama akan diganti dan tidak bisa dilihat lagi. Tindakan ini dicatat di log aktivitas.',
+        rows: [['Akun', (d.full_name || d.username || '') + (d.email ? ' (' + d.email + ')' : '')]],
+        confirmText: 'Reset Password'
+      });
+      if (!yes) return;
+      const btn = byId('btn-acd-reset');
+      setBusy(btn, true, 'Memproses...');
+      try {
+        await Api.adminResetPassword({ id: d.id, password: pw });
+        Toast.success('Password diganti', 'Sampaikan password baru kepada pelanggan lewat jalur aman.');
+        byId('acd-pw').value = '';
+        byId('acd-pw2').value = '';
+        setText('acd-pw-hint', 'Minimal 8 karakter, ada huruf besar, huruf kecil, dan angka.');
+      } catch (err) {
+        submitError(err, 'Reset password');
+      } finally {
+        setBusy(btn, false);
+      }
+    },
+    async setCustomerRole(role) {
+      const d = Admin.st.detail;
+      if (!d || !isOwner()) return;
+      const toStaff = role === 'staff';
+      const yes = await Modal.confirm({
+        title: toStaff ? 'Angkat menjadi Staff?' : 'Kembalikan menjadi Pelanggan?',
+        message: toStaff
+          ? 'Akun ini menjadi Staff tanpa izin apa pun. Atur izinnya di Manajemen Staff.'
+          : 'Semua izin Staff akun ini dihapus.',
+        rows: [['Akun', d.full_name || d.username || d.email]], confirmText: toStaff ? 'Angkat' : 'Kembalikan'
+      });
+      if (!yes) return;
+      Loading.show('Menyimpan...');
+      try {
+        await Api.adminSetRole({ id: d.id, role: role });
+        Toast.success(toStaff ? 'Staff diangkat' : 'Dikembalikan menjadi pelanggan', d.full_name || d.username || '');
+        Admin.st.customers.attempted = false;
+        Admin.st.staff.attempted = false;
+        Admin.openCustomer(d.id);
+      } catch (err) {
+        submitError(err, 'Perubahan role');
+      } finally {
+        Loading.hide();
+      }
+    },
+    async setAccountStatus(status) {
+      const d = Admin.st.detail;
+      if (!d || !isOwner()) return;
+      const block = status === 'suspended';
+      const yes = await Modal.confirm({
+        title: block ? 'Blokir akun ini?' : 'Aktifkan kembali akun?',
+        message: block ? 'Akun tidak dapat masuk lagi sampai diaktifkan kembali. Saldo tidak berubah.' : 'Akun dapat masuk kembali.',
+        rows: [['Akun', d.full_name || d.username || d.email]], confirmText: block ? 'Blokir' : 'Aktifkan'
+      });
+      if (!yes) return;
+      Loading.show('Menyimpan...');
+      try {
+        await Api.adminSetAccountStatus({ id: d.id, status: status });
+        Toast.success(block ? 'Akun diblokir' : 'Akun diaktifkan', d.full_name || d.username || '');
+        Admin.st.customers.attempted = false;
+        Admin.openCustomer(d.id);
+      } catch (err) {
+        submitError(err, 'Perubahan status akun');
+      } finally {
+        Loading.hide();
+      }
+    },
+
+    /* --- Staff (khusus Owner) --- */
+    enterStaff() {
+      if (!isOwner()) return;
+      Admin.closeStaffPanel();
+      if (!Admin.st.staff.attempted) Admin.loadStaff();
+      else Admin.renderStaff();
+    },
+    loadStaff(manual) {
+      fetchInto(Admin.st.staff, Api.adminListStaff, norm.adminStaff, {
+        loading: (on) => { Skeleton('admin-staff', on); if (on) show(byId('admin-staff-empty'), false); },
+        render: () => Admin.renderStaff()
+      }, manual);
+    },
+    renderStaff() {
+      const s = Admin.st.staff;
+      const list = byId('admin-staff-list');
+      const tpl = byId('tpl-admin-staff');
+      if (!list || !tpl) return;
+      clear(list);
+      const frag = document.createDocumentFragment();
+      s.items.forEach((m) => {
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        setField(node, 'title', m.name || m.username || '(tanpa nama)');
+        setField(node, 'subtitle', [m.username ? '@' + m.username : '', m.email].filter(Boolean).join(' • '));
+        setField(node, 'meta', [
+          m.since ? 'Diangkat ' + Fmt.date(m.since) : '',
+          'Aktivitas terakhir: ' + (Fmt.date(m.last) || 'belum ada'),
+          m.perms.length + ' izin'
+        ].filter(Boolean).join(' • '));
+        const st = $('[data-field="status"]', node);
+        if (st) { st.textContent = m.active ? 'Aktif' : 'Nonaktif'; st.className = 'status status--' + (m.active ? 'completed' : 'expired'); }
+        setField(node, 'toggle', m.active ? 'Nonaktifkan' : 'Aktifkan');
+        $$('[data-id]', node).forEach((b) => { b.dataset.id = m.id; });
+        frag.appendChild(node);
+      });
+      list.appendChild(frag);
+      adminEmpty(s, byId('admin-staff-empty'), s.items.length, false, { title: '', text: '' },
+        { title: 'Belum ada Staff', text: 'Angkat pelanggan menjadi Staff dari halaman Manajemen Pelanggan.' });
+    },
+    closeStaffPanel() {
+      show(byId('admin-staff-panel'), false);
+      show(byId('admin-staff-main'), true);
+    },
+    openStaffPerms(id) {
+      const m = Admin.st.staff.items.find((x) => x.id === id);
+      if (!m || !isOwner()) return;
+      byId('admin-staff-id').value = m.id;
+      setText('admin-staff-title', 'Hak Akses: ' + (m.name || m.username));
+      setText('admin-staff-sub', 'Centang fitur yang boleh dipakai Staff ini. Perubahan berlaku pada muat ulang berikutnya oleh Staff dan dicatat di log.');
+      const box = byId('admin-perm-list');
+      clear(box);
+      PERM_GROUPS.forEach((g) => {
+        box.appendChild(mk('p', 'perm-group', g[0]));
+        g[1].forEach((p) => {
+          const label = mk('label', 'perm-item');
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.value = p[0];
+          input.checked = m.perms.indexOf(p[0]) !== -1;
+          label.appendChild(input);
+          label.appendChild(mk('span', null, p[1]));
+          box.appendChild(label);
+        });
+      });
+      show(byId('admin-staff-main'), false);
+      show(byId('admin-staff-panel'), true);
+      byId('admin-staff-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    permChanged(input) {
+      const box = byId('admin-perm-list');
+      const get = (k) => $('input[value="' + k + '"]', box);
+      if (input.checked) {
+        const need = PERM_NEEDS[input.value];
+        if (need && get(need)) get(need).checked = true;
+      } else {
+        Object.keys(PERM_NEEDS).forEach((k) => { if (PERM_NEEDS[k] === input.value && get(k)) get(k).checked = false; });
+      }
+    },
+    async saveStaffPerms() {
+      const id = val('admin-staff-id');
+      const m = Admin.st.staff.items.find((x) => x.id === id);
+      if (!m) return;
+      const perms = $$('#admin-perm-list input:checked').map((i) => i.value);
+      const yes = await Modal.confirm({
+        title: 'Simpan hak akses Staff?', message: 'Perubahan dicatat di log aktivitas.',
+        rows: [['Staff', m.name || m.username], ['Izin aktif', String(perms.length)]], confirmText: 'Simpan'
+      });
+      if (!yes) return;
+      const btn = byId('btn-admin-staff-perms');
+      setBusy(btn, true, 'Menyimpan...');
+      try {
+        await Api.adminSetPermissions({ id: id, permissions: perms });
+        Toast.success('Hak akses disimpan', m.name || m.username);
+        Admin.st.staff.attempted = false;
+        Admin.closeStaffPanel();
+        Admin.loadStaff();
+      } catch (err) {
+        submitError(err, 'Penyimpanan hak akses');
+      } finally {
+        setBusy(btn, false);
+      }
+    },
+    async toggleStaff(id) {
+      const m = Admin.st.staff.items.find((x) => x.id === id);
+      if (!m) return;
+      const next = !m.active;
+      const yes = await Modal.confirm({
+        title: next ? 'Aktifkan kembali Staff?' : 'Nonaktifkan Staff?',
+        message: next ? 'Izin Staff berlaku kembali.' : 'Staff kehilangan akses panel sampai diaktifkan lagi. Akun tetap bisa dipakai sebagai pelanggan.',
+        rows: [['Staff', m.name || m.username]], confirmText: next ? 'Aktifkan' : 'Nonaktifkan'
+      });
+      if (!yes) return;
+      Loading.show('Menyimpan...');
+      try {
+        await Api.adminSetStaffActive({ id: id, active: next });
+        Toast.success(next ? 'Staff diaktifkan' : 'Staff dinonaktifkan', m.name || m.username);
+        Admin.st.staff.attempted = false;
+        Admin.loadStaff();
+      } catch (err) {
+        submitError(err, 'Perubahan status Staff');
+      } finally {
+        Loading.hide();
+      }
+    },
+    async removeStaff(id) {
+      const m = Admin.st.staff.items.find((x) => x.id === id);
+      if (!m) return;
+      const yes = await Modal.confirm({
+        title: 'Kembalikan menjadi Pelanggan?', message: 'Semua izin Staff dihapus.',
+        rows: [['Staff', m.name || m.username]], confirmText: 'Kembalikan'
+      });
+      if (!yes) return;
+      Loading.show('Menyimpan...');
+      try {
+        await Api.adminSetRole({ id: id, role: 'customer' });
+        Toast.success('Staff diberhentikan', m.name || m.username);
+        Admin.st.staff.attempted = false;
+        Admin.st.customers.attempted = false;
+        Admin.loadStaff();
+      } catch (err) {
+        submitError(err, 'Pemberhentian Staff');
+      } finally {
+        Loading.hide();
+      }
+    },
+
+    /* --- Aktivitas --- */
+    async enterActivity() {
+      if (!isAdmin()) return;
+      setText('admin-activity-sub', isOwner()
+        ? 'Riwayat tindakan penting seluruh akun panel. Log tidak dapat diubah atau dihapus dari aplikasi.'
+        : 'Riwayat tindakan Anda sendiri. Log tidak dapat diubah atau dihapus.');
+      if (isOwner()) await Admin.fillActors();
+      Admin.loadActivity();
+    },
+    async fillActors() {
+      const sel = byId('admin-activity-actor');
+      if (!sel || sel.dataset.filled === '1') return;
+      try {
+        const staff = toList(await Api.adminListStaff()).map(norm.adminStaff);
+        const me = userOf() || {};
+        clear(sel);
+        sel.add(new Option('Semua akun', ''));
+        sel.add(new Option('Saya (Owner)', me.id || ''));
+        staff.forEach((m) => sel.add(new Option((m.name || m.username) + ' (Staff)', m.id)));
+        sel.dataset.filled = '1';
+      } catch (_) { /* filter tetap Semua akun */ }
+    },
+    async loadActivity() {
+      const s = Admin.st.activity;
+      if (s.loading) return;
+      s.loading = true;
+      Skeleton('admin-activity', true);
+      show(byId('admin-activity-empty'), false);
+      try {
+        s.items = toList(await Api.adminAuditLog({ actor: s.actor || null, limit: 100 })).map(norm.adminAudit);
+        s.error = null;
+      } catch (err) {
+        s.items = [];
+        s.error = describe(err);
+        if (!err || err.code !== 'NOT_CONNECTED') Toast.error('Gagal memuat aktivitas', s.error);
+      } finally {
+        s.loading = false;
+        s.attempted = true;
+        Skeleton('admin-activity', false);
+      }
+      fillList(byId('admin-activity-list'), s.items.map(activityRow));
+      adminEmpty(s, byId('admin-activity-empty'), s.items.length, false, { title: '', text: '' },
+        { title: 'Belum ada aktivitas', text: 'Tindakan penting akan tercatat di sini.' });
     }
   });
 
@@ -2268,7 +2861,8 @@
     const search = {
       'admin-services-search': debounce((v) => { Admin.st.services.query = v; Admin.renderServices(); }, 200),
       'admin-orders-search': debounce((v) => { Admin.st.orders.query = v; Admin.renderOrders(); }, 200),
-      'admin-customers-search': debounce((v) => { Admin.st.customers.query = v; Admin.renderCustomers(); }, 200),
+      'admin-customers-search': debounce((v) => { Admin.customersFilter('query', v); }, 350),
+      'acd-pw': (v) => { setText('acd-pw-hint', v ? (pwProblem(v) || 'Password cukup kuat.') : 'Minimal 8 karakter, ada huruf besar, huruf kecil, dan angka.'); },
       'admin-deposits-search': debounce((v) => { Admin.st.deposits.query = v; Admin.renderDeposits(); }, 200)
     };
     document.addEventListener('input', (e) => {
@@ -2279,6 +2873,11 @@
       const t = e.target;
       if (t.id === 'admin-services-filter') { Admin.st.services.filter = t.value; Admin.renderServices(); }
       else if (t.id === 'admin-orders-status') { Admin.st.orders.status = t.value; Admin.renderOrders(); }
+      else if (t.id === 'admin-customers-role') Admin.customersFilter('role', t.value);
+      else if (t.id === 'admin-customers-status') Admin.customersFilter('status', t.value);
+      else if (t.id === 'admin-customers-sort') Admin.customersFilter('sort', t.value);
+      else if (t.id === 'admin-activity-actor') { Admin.st.activity.actor = t.value; Admin.loadActivity(); }
+      else if (t.matches && t.matches('#admin-perm-list input[type="checkbox"]')) Admin.permChanged(t);
       else if (t.id === 'admin-deposits-status') { Admin.st.deposits.status = t.value; Admin.renderDeposits(); }
       else if (t.id === 'admin-deposits-from') { Admin.st.deposits.from = t.value; Admin.renderDeposits(); }
       else if (t.id === 'admin-deposits-to') { Admin.st.deposits.to = t.value; Admin.renderDeposits(); }
@@ -2299,7 +2898,9 @@
     'admin-services': () => Admin.enterServices(),
     'admin-orders': () => Admin.enterOrders(),
     'admin-deposits': () => Admin.enterDeposits(),
-    'admin-customers': () => Admin.enterCustomers()
+    'admin-customers': () => Admin.enterCustomers(),
+    'admin-staff': () => Admin.enterStaff(),
+    'admin-activity': () => Admin.enterActivity()
   };
   
   /* ===== 22. EVENT ===== */
@@ -2344,7 +2945,20 @@
     'admin-new-service': () => Admin.openForm(null),
     'admin-cancel-service': () => Admin.closeForm(),
     'admin-edit-service': (el) => Admin.editService(el.dataset.id),
-    'admin-toggle-service': (el) => Admin.toggleService(el.dataset.id)
+    'admin-toggle-service': (el) => Admin.toggleService(el.dataset.id),
+    'admin-delete-service': (el) => Admin.deleteService(el.dataset.id),
+    'admin-customers-prev': () => Admin.customersPage(-1),
+    'admin-customers-next': () => Admin.customersPage(1),
+    'admin-customer-open': (el) => Admin.openCustomer(el.dataset.id),
+    'admin-customer-back': () => Admin.closeCustomer(),
+    'admin-customer-role': (el) => Admin.setCustomerRole(el.dataset.role),
+    'admin-customer-status': (el) => Admin.setAccountStatus(el.dataset.status),
+    'admin-refresh-staff': () => Admin.loadStaff(true),
+    'admin-staff-edit': (el) => Admin.openStaffPerms(el.dataset.id),
+    'admin-staff-toggle': (el) => Admin.toggleStaff(el.dataset.id),
+    'admin-staff-remove': (el) => Admin.removeStaff(el.dataset.id),
+    'admin-staff-cancel': () => Admin.closeStaffPanel(),
+    'admin-refresh-activity': () => Admin.loadActivity()
   };
 
   const Submits = {
@@ -2355,7 +2969,10 @@
     'form-profile': () => Profile.save(),
     'form-password': (f) => Profile.changePassword(f),
     'form-admin-service': (f) => Admin.saveService(f),
-    'form-admin-deposit-settings': (f) => Admin.saveDepositSettings(f)
+    'form-admin-deposit-settings': (f) => Admin.saveDepositSettings(f),
+    'form-admin-customer-edit': () => Admin.saveCustomerEdit(),
+    'form-admin-reset-password': () => Admin.resetPassword(),
+    'form-admin-staff-perms': () => Admin.saveStaffPerms()
   };
 
   const onCatalogSearch = debounce((v) => { State.catalog.query = v; Catalog.render(); }, 200);
