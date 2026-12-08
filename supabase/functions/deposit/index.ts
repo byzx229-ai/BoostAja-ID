@@ -27,7 +27,7 @@ const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
 });
 
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ??
-  "https://byzx229-ai.github.io,http://localhost:8765,http://127.0.0.1:8765")
+  "https://boostaja.my.id,https://www.boostaja.my.id,https://byzx229-ai.github.io,http://localhost:8765,http://127.0.0.1:8765")
   .split(",").map((s) => s.trim()).filter(Boolean);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

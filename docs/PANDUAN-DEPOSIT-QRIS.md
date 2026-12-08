@@ -25,7 +25,7 @@ Kasus yang TIDAK dikreditkan otomatis (dicatat dan muncul sebagai peringatan di 
 3. Isi Secret di Supabase > Edge Functions > Secrets (HP: Chrome, mode desktop):
    - `PAYMENT_PROVIDER` = nama provider (kunci di providers.ts)
    - kunci API provider (nama persisnya sesuai adapter)
-   - opsional `ALLOWED_ORIGINS` (bawaan: https://byzx229-ai.github.io)
+   - opsional `ALLOWED_ORIGINS` (bawaan: https://boostaja.my.id, https://www.boostaja.my.id, dan https://byzx229-ai.github.io)
 4. Pasang URL webhook di dashboard provider:
    `https://jsdzluohrqamadoyzszy.supabase.co/functions/v1/deposit/webhook`
 5. Uji di sandbox provider dulu. Jangan memakai kunci produksi sebelum semua uji lulus.
