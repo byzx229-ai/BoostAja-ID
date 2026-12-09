@@ -3504,14 +3504,14 @@
       const n = Admin.st.services.items.length;
       const yes = await Modal.confirm({
         title: 'Hapus SEMUA layanan?',
-        message: 'Semua layanan dihapus permanen dan hilang dari katalog. Layanan yang sudah pernah dipesan tidak dihapus, hanya dinonaktifkan agar riwayat pesanan tetap utuh. Ketik HAPUS SEMUA untuk melanjutkan.',
+        message: 'Semua layanan dihapus permanen. Yang sudah pernah dipesan hanya dinonaktifkan.',
         rows: [['Layanan saat ini', String(n)]],
-        input: { label: 'Ketik: HAPUS SEMUA', placeholder: 'HAPUS SEMUA' },
+        input: { label: 'Ketik HAPUS di kolom ini, lalu tekan tombol merah', type: 'text', maxLength: 20 },
         confirmText: 'Hapus Semua'
       });
       if (!yes) return;
-      if (String(Modal.inputValue || '').trim().toUpperCase() !== 'HAPUS SEMUA') {
-        Toast.error('Dibatalkan', 'Teks konfirmasi tidak cocok. Tidak ada yang dihapus.');
+      if (!/^hapus( semua)?$/i.test(String(Modal.inputValue || '').trim())) {
+        Toast.error('Dibatalkan', 'Kamu belum mengetik HAPUS di kolom konfirmasi. Tidak ada yang dihapus.');
         return;
       }
       Loading.show('Menghapus semua layanan...');
