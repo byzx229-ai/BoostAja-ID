@@ -173,7 +173,7 @@
     'adminDepositStats', 'adminDeposits', 'adminDepositSettings', 'adminSaveDepositSettings', 'adminAuditLog',
     'adminListCustomers', 'adminCustomerDetail', 'adminUpdateCustomer', 'adminListStaff', 'adminSetRole',
     'adminSetPermissions', 'adminSetStaffActive', 'adminResetPassword', 'adminSetAccountStatus', 'adminDeleteService',
-    'providerBalance', 'providerListServices', 'providerImport', 'providerImportAll', 'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
+    'providerBalance', 'providerListServices', 'providerImport', 'providerImportAll', 'ownerDeleteAllServices', 'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
   const GUARD_API = ['checkOrderTarget', 'orderGuardSettings', 'providerForward', 'providerSync', 'providerRefill'];
   // Fungsi deposit QRIS (dibuat dan diverifikasi oleh Edge Function, bukan oleh browser)
   const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits'];
@@ -3500,6 +3500,33 @@
         list.appendChild(row);
       });
     },
+    async deleteAllServices() {
+      const n = Admin.st.services.items.length;
+      const yes = await Modal.confirm({
+        title: 'Hapus SEMUA layanan?',
+        message: 'Semua layanan dihapus permanen dan hilang dari katalog. Layanan yang sudah pernah dipesan tidak dihapus, hanya dinonaktifkan agar riwayat pesanan tetap utuh. Ketik HAPUS SEMUA untuk melanjutkan.',
+        rows: [['Layanan saat ini', String(n)]],
+        input: { label: 'Ketik: HAPUS SEMUA', placeholder: 'HAPUS SEMUA' },
+        confirmText: 'Hapus Semua'
+      });
+      if (!yes) return;
+      if (String(Modal.inputValue || '').trim().toUpperCase() !== 'HAPUS SEMUA') {
+        Toast.error('Dibatalkan', 'Teks konfirmasi tidak cocok. Tidak ada yang dihapus.');
+        return;
+      }
+      Loading.show('Menghapus semua layanan...');
+      try {
+        const r = await Api.ownerDeleteAllServices();
+        State.catalog.attempted = false;
+        Admin.st.services.attempted = false;
+        Toast.success('Selesai', (r.deleted || 0) + ' layanan dihapus' + (r.kept ? ', ' + r.kept + ' dinonaktifkan karena sudah pernah dipesan' : '') + '.');
+        Admin.loadServices();
+      } catch (err) {
+        submitError(err, 'Penghapusan semua layanan');
+      } finally {
+        Loading.hide();
+      }
+    },
     async providerImportAll() {
       const markup = Number(val('provider-markup'));
       if (val('provider-markup').trim() === '' || !(markup >= 0 && markup <= 500)) { Toast.error('Markup belum diisi', 'Isi markup 0-500 persen di kolom markup.'); return; }
@@ -3630,6 +3657,7 @@
     'provider-load-services': () => Admin.providerLoad(),
     'provider-import-run': () => Admin.providerImportRun(),
     'provider-import-all': () => Admin.providerImportAll(),
+    'services-delete-all': () => Admin.deleteAllServices(),
     'open-refill-terms': (el, e) => { e.preventDefault(); Order.openRefillTerms(); },
     'flag-tool': (el, e) => { if (!/^https:/i.test(el.getAttribute('href') || '')) { e.preventDefault(); Toast.info('Alat cek belum tersedia', 'Tautan alat cek Flag of Review belum diatur oleh admin.'); } }
   };

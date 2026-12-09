@@ -753,6 +753,11 @@
     async adminSetAccountStatus(p) {
       return callAdminUsers({ action: 'set_account_status', user_id: p.id, status: p.status });
     },
+    async ownerDeleteAllServices() {
+      var r = await sb.rpc('owner_delete_all_services');
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || {};
+    },
     async adminDeleteService(id) {
       var r = await sb.from('services').delete().eq('id', id).select('id').maybeSingle();
       if (r.error) {
