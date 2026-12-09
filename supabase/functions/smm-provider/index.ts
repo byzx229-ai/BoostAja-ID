@@ -68,8 +68,9 @@ const mapStatus = (s: unknown): string | null => {
 };
 const guessPlatform = (cat: string): string => {
   const c = cat.toLowerCase();
-  for (const p of ["instagram", "tiktok", "youtube", "facebook", "telegram", "twitter", "spotify", "shopee", "threads"]) if (c.includes(p)) return p;
+  for (const p of ["instagram", "tiktok", "youtube", "facebook", "telegram", "twitter", "spotify", "shopee", "threads", "soundcloud", "whatsapp", "google"]) if (c.includes(p)) return p;
   if (/\bx\b/.test(c)) return "twitter";
+  if (/website|web traffic|traffic|seo/.test(c)) return "website";
   return "lainnya";
 };
 const retryable = (m: string) => /balance|fund|saldo|insufficient|not enough/i.test(m);
