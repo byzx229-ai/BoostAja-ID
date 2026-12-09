@@ -217,6 +217,24 @@
     REMAINS_INVALID: 'Jumlah sisa (remains) harus antara 1 dan jumlah pesanan.',
     VALUE_INVALID: 'Nilai pengaturan tidak valid.'
   };
+  // Penghubung ke panel penyedia (Edge Function smm-provider). Kunci API hanya ada di server.
+  async function callProvider(body) {
+    var r;
+    try {
+      r = await sb.functions.invoke('smm-provider', { body: body });
+    } catch (e) {
+      throw makeError('NETWORK', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+    }
+    if (r.error) {
+      var info = null;
+      try { if (r.error.context && typeof r.error.context.json === 'function') info = await r.error.context.json(); } catch (e) { info = null; }
+      var err = info && info.error;
+      if (err && err.code) throw makeError(err.code, err.message || 'Tindakan tidak dapat diproses.');
+      throw makeError('PROVIDER_ERROR', 'Tindakan tidak dapat diproses saat ini. Coba lagi.');
+    }
+    return r.data || {};
+  }
+
   async function callAdminUsers(body) {
     var r;
     try {
@@ -393,6 +411,7 @@
       return (r.data || []).map(function (o) {
         return {
           refunded: o.refunded_amount, refill_status: o.refill_status, remains: o.remains,
+          uuid: o.id,
           id: shortId(o.id),
           service_name: o.services && o.services.name ? o.services.name : 'Layanan',
           target: o.target_url,
@@ -540,6 +559,14 @@
       if (r.error) throw fromAdminError(r.error);
       return true;
     },
+
+    // ---- Penyedia (panel SMM) ----
+    providerForward: function (p) { return callProvider({ action: 'forward', order_id: p.id }); },
+    providerSync: function (p) { return callProvider({ action: 'sync', order_id: p && p.id }); },
+    providerRefill: function (p) { return callProvider({ action: 'refill', order_id: p.id }); },
+    providerBalance: function () { return callProvider({ action: 'balance' }); },
+    providerListServices: function () { return callProvider({ action: 'list_services' }); },
+    providerImport: function (p) { return callProvider({ action: 'import_services', ids: p.ids, markup_percent: p.markup }); },
 
     // ---- Anti double order ----
     async checkOrderTarget(p) {

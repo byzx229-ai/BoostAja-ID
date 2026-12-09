@@ -1134,6 +1134,30 @@
               </div>
             </div>
 
+            <section class="card panel-card" id="admin-provider-card" data-owner-only hidden>
+              <h3>Penyedia (panel SMM)</h3>
+              <p class="field__hint">Pesanan pelanggan diteruskan otomatis ke panel penyedia. Kunci API disimpan di Supabase Secrets, bukan di situs ini.</p>
+              <div class="toolbar toolbar--wrap">
+                <button type="button" class="btn btn--ghost btn--sm" data-action="provider-balance"><span>Cek Saldo Penyedia</span></button>
+                <button type="button" class="btn btn--ghost btn--sm" data-action="provider-sync-all"><span>Sinkronkan Pesanan</span></button>
+                <button type="button" class="btn btn--ghost btn--sm" data-action="provider-load-services"><span>Impor Layanan</span></button>
+              </div>
+              <p class="field__hint" id="provider-balance-text" aria-live="polite"></p>
+              <div id="provider-import" hidden>
+                <div class="field">
+                  <label for="provider-markup">Markup harga jual (%) di atas harga penyedia</label>
+                  <input id="provider-markup" type="number" min="0" max="500" step="1" inputmode="numeric" placeholder="mis. 30">
+                  <p class="field__hint">Layanan yang diimpor berstatus NONAKTIF. Periksa harga lalu aktifkan sendiri di daftar di bawah.</p>
+                </div>
+                <div class="field">
+                  <label for="provider-search">Cari layanan penyedia</label>
+                  <input id="provider-search" type="search" placeholder="Nama atau kategori">
+                </div>
+                <div class="list" id="provider-list"></div>
+                <button type="button" class="btn btn--primary btn--block" data-action="provider-import-run" id="btn-provider-import">Impor Layanan Terpilih</button>
+              </div>
+            </section>
+
             <section class="card panel-card" id="admin-service-panel" hidden>
               <h3 id="admin-service-title">Tambah Layanan</h3>
               <form id="form-admin-service" novalidate>

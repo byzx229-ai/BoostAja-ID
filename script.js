@@ -173,8 +173,8 @@
     'adminDepositStats', 'adminDeposits', 'adminDepositSettings', 'adminSaveDepositSettings', 'adminAuditLog',
     'adminListCustomers', 'adminCustomerDetail', 'adminUpdateCustomer', 'adminListStaff', 'adminSetRole',
     'adminSetPermissions', 'adminSetStaffActive', 'adminResetPassword', 'adminSetAccountStatus', 'adminDeleteService',
-    'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
-  const GUARD_API = ['checkOrderTarget', 'orderGuardSettings'];
+    'providerBalance', 'providerListServices', 'providerImport', 'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
+  const GUARD_API = ['checkOrderTarget', 'orderGuardSettings', 'providerForward', 'providerSync', 'providerRefill'];
   // Fungsi deposit QRIS (dibuat dan diverifikasi oleh Edge Function, bukan oleh browser)
   const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits'];
   DEPOSIT_API.forEach((name) => {
@@ -228,6 +228,7 @@
         amount: num(r.amount != null ? r.amount : r.total),
         refunded: num(r.refunded),
         refill: String(r.refill_status || ''),
+        uuid: String(r.uuid || ''),
         date: r.created_at || r.createdAt || ''
       };
     },
@@ -911,6 +912,7 @@
         }
         Toast.success('Pesanan dikirim', 'Pantau statusnya di riwayat pesanan.');
         Notifications.add('success', 'Pesanan dikirim', s.name);
+        if (res && res.order_id) Api.providerForward({ id: res.order_id }).catch(() => {});
         Api.me().then((fresh) => { if (fresh && fresh.user) Session.set(fresh.user); }).catch(() => {});
         Order.reset();
         State.orders.attempted = false;
@@ -1027,6 +1029,32 @@
     enter() {
       if (!State.orders.attempted) Orders.load();
       else Orders.render();
+      // Ambil status terbaru dari penyedia; bila ada perubahan (mis. refund), muat ulang data.
+      Api.providerSync({}).then((r) => {
+        if (r && r.changed) {
+          State.orders.attempted = false;
+          Orders.load(true);
+          Api.me().then((fresh) => { if (fresh && fresh.user) Session.set(fresh.user); }).catch(() => {});
+        }
+      }).catch(() => {});
+    },
+    async refill(id) {
+      const o = State.orders.items.find((x) => x.uuid === id);
+      const yes = await Modal.confirm({
+        title: 'Ajukan refill?',
+        message: 'Refill hanya dijamin satu kali dan hanya untuk layanan bergaransi. Selama refill diproses Anda tidak dapat memesan ulang ke link yang sama.',
+        rows: o ? [['Pesanan', '#' + o.id], ['Target', o.target]] : [],
+        confirmText: 'Ajukan Refill'
+      });
+      if (!yes) return;
+      try {
+        await Api.providerRefill({ id: id });
+        Toast.success('Refill diajukan', 'Prosesnya 3-7 hari atau lebih.');
+        State.orders.attempted = false;
+        Orders.load(true);
+      } catch (err) {
+        submitError(err, 'Pengajuan refill');
+      }
     },
     load(manual) {
       fetchInto(State.orders, Api.orders, norm.order, {
@@ -1054,6 +1082,19 @@
       const rows = all.slice((s.page - 1) * CONFIG.pageSize, s.page * CONFIG.pageSize).map(orderRow);
       paint(s, byId('orders-list'), byId('orders-empty'), rows, Boolean(s.query.trim()) || s.status !== 'all',
         { title: 'Pesanan tidak ditemukan', text: 'Coba ubah kata kunci atau filter status.' });
+      const slice = all.slice((s.page - 1) * CONFIG.pageSize, s.page * CONFIG.pageSize);
+      $$('#orders-list .list-item').forEach((el, i) => {
+        const o = slice[i];
+        const side = $('.list-item__side', el);
+        if (!o || !o.uuid || o.status !== 'completed' || o.refill || !side) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn--ghost btn--sm';
+        btn.dataset.action = 'order-refill';
+        btn.dataset.id = o.uuid;
+        btn.textContent = 'Refill';
+        side.appendChild(btn);
+      });
       show(byId('orders-pagination'), all.length > CONFIG.pageSize);
       setText('orders-page-info', 'Halaman ' + s.page + ' dari ' + pages);
       const prev = $('[data-action="orders-prev"]');
@@ -3300,6 +3341,90 @@
     }
   });
 
+
+  /* ===== 20e. PENYEDIA (Owner) ===== */
+  Object.assign(Admin, {
+    prov: { items: [], picked: new Set() },
+    async providerBalance() {
+      setText('provider-balance-text', 'Memeriksa...');
+      try {
+        const r = await Api.providerBalance();
+        setText('provider-balance-text', 'Saldo penyedia: ' + r.balance + ' ' + r.currency);
+      } catch (err) {
+        setText('provider-balance-text', '');
+        submitError(err, 'Pengecekan saldo penyedia');
+      }
+    },
+    async providerSyncAll() {
+      try {
+        const r = await Api.providerSync({});
+        Toast.success('Sinkron selesai', (r.forwarded || 0) + ' pesanan dikirim, ' + (r.checked || 0) + ' dicek, ' + (r.changed || 0) + ' berubah.');
+        Admin.loadOrders(true);
+      } catch (err) {
+        submitError(err, 'Sinkronisasi');
+      }
+    },
+    async providerLoad() {
+      show(byId('provider-import'), true);
+      try {
+        const r = await Api.providerListServices();
+        Admin.prov.items = r.services || [];
+        Admin.prov.picked = new Set();
+        Admin.providerRender();
+      } catch (err) {
+        submitError(err, 'Pemuatan layanan penyedia');
+      }
+    },
+    providerRender() {
+      const list = byId('provider-list');
+      if (!list) return;
+      const q = val('provider-search').trim().toLowerCase();
+      clear(list);
+      Admin.prov.items.filter((s) => !q || (s.name + ' ' + s.category + ' ' + s.service).toLowerCase().indexOf(q) !== -1).slice(0, 100).forEach((s) => {
+        const row = document.createElement('label');
+        row.className = 'list-item admin-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.disabled = s.imported;
+        cb.checked = Admin.prov.picked.has(s.service);
+        cb.addEventListener('change', () => { cb.checked ? Admin.prov.picked.add(s.service) : Admin.prov.picked.delete(s.service); });
+        const main = document.createElement('div');
+        main.className = 'list-item__main';
+        const t = document.createElement('h4');
+        t.className = 'list-item__title';
+        t.textContent = '#' + s.service + ' ' + s.name;
+        const m = document.createElement('p');
+        m.className = 'list-item__meta';
+        m.textContent = [s.category, 'Harga penyedia ' + Fmt.rupiah(s.rate) + '/1000', 'Min ' + Fmt.number(s.min) + ' - Maks ' + Fmt.number(s.max), s.imported ? 'sudah diimpor' : ''].filter(Boolean).join(' • ');
+        main.appendChild(t); main.appendChild(m);
+        row.appendChild(cb); row.appendChild(main);
+        list.appendChild(row);
+      });
+    },
+    async providerImportRun() {
+      const ids = Array.from(Admin.prov.picked);
+      const markup = Number(val('provider-markup'));
+      if (!ids.length) { Toast.error('Belum ada yang dipilih', 'Centang layanan yang akan diimpor.'); return; }
+      if (val('provider-markup').trim() === '' || !(markup >= 0 && markup <= 500)) { Toast.error('Markup belum diisi', 'Isi markup 0-500 persen.'); return; }
+      const yes = await Modal.confirm({
+        title: 'Impor layanan?',
+        message: 'Layanan dibuat NONAKTIF dengan harga jual = harga penyedia + markup. Aktifkan setelah Anda memeriksa harga.',
+        rows: [['Jumlah', String(ids.length)], ['Markup', markup + '%']],
+        confirmText: 'Impor'
+      });
+      if (!yes) return;
+      try {
+        const r = await Api.providerImport({ ids: ids, markup: markup });
+        Toast.success('Impor selesai', r.imported + ' layanan diimpor, ' + r.skipped + ' dilewati.');
+        State.catalog.attempted = false;
+        Admin.loadServices(true);
+        Admin.providerLoad();
+      } catch (err) {
+        submitError(err, 'Impor layanan');
+      }
+    }
+  });
+
   /* ===== 21. HOOK HALAMAN ===== */
   const Hooks = {
     dashboard: () => Dashboard.enter(),
@@ -3379,6 +3504,11 @@
     'admin-guard-unlock': (el) => Admin.unlockOrder(el.dataset.id),
     'admin-guard-service-save': (el) => Admin.saveServiceCooldown(el),
     'tutorial-play': () => Order.playTutorial(),
+    'order-refill': (el) => Orders.refill(el.dataset.id),
+    'provider-balance': () => Admin.providerBalance(),
+    'provider-sync-all': () => Admin.providerSyncAll(),
+    'provider-load-services': () => Admin.providerLoad(),
+    'provider-import-run': () => Admin.providerImportRun(),
     'open-refill-terms': (el, e) => { e.preventDefault(); Order.openRefillTerms(); },
     'flag-tool': (el, e) => { if (!/^https:/i.test(el.getAttribute('href') || '')) { e.preventDefault(); Toast.info('Alat cek belum tersedia', 'Tautan alat cek Flag of Review belum diatur oleh admin.'); } }
   };
@@ -3433,6 +3563,7 @@
     else if (t.id === 'orders-search') onOrdersSearch(t.value);
     else if (t.id === 'order-quantity') Order.updateTotal();
     else if (t.id === 'order-target') Order.onTarget();
+    else if (t.id === 'provider-search') Admin.providerRender();
     else if (t.id === 'deposit-amount') Deposit.preview();
   }
 
