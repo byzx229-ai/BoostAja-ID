@@ -567,6 +567,7 @@
     providerBalance: function () { return callProvider({ action: 'balance' }); },
     providerListServices: function () { return callProvider({ action: 'list_services' }); },
     providerImport: function (p) { return callProvider({ action: 'import_services', ids: p.ids, markup_percent: p.markup }); },
+    providerImportAll: function (p) { return callProvider({ action: 'import_services', all: true, activate: true, markup_percent: p.markup }); },
 
     // ---- Anti double order ----
     async checkOrderTarget(p) {

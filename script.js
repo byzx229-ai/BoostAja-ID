@@ -173,7 +173,7 @@
     'adminDepositStats', 'adminDeposits', 'adminDepositSettings', 'adminSaveDepositSettings', 'adminAuditLog',
     'adminListCustomers', 'adminCustomerDetail', 'adminUpdateCustomer', 'adminListStaff', 'adminSetRole',
     'adminSetPermissions', 'adminSetStaffActive', 'adminResetPassword', 'adminSetAccountStatus', 'adminDeleteService',
-    'providerBalance', 'providerListServices', 'providerImport', 'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
+    'providerBalance', 'providerListServices', 'providerImport', 'providerImportAll', 'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
   const GUARD_API = ['checkOrderTarget', 'orderGuardSettings', 'providerForward', 'providerSync', 'providerRefill'];
   // Fungsi deposit QRIS (dibuat dan diverifikasi oleh Edge Function, bukan oleh browser)
   const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits'];
@@ -3401,6 +3401,25 @@
         list.appendChild(row);
       });
     },
+    async providerImportAll() {
+      const markup = Number(val('provider-markup'));
+      if (val('provider-markup').trim() === '' || !(markup >= 0 && markup <= 500)) { Toast.error('Markup belum diisi', 'Isi markup 0-500 persen di kolom markup.'); return; }
+      const yes = await Modal.confirm({
+        title: 'Impor dan aktifkan SEMUA layanan?',
+        message: 'Semua layanan penyedia yang belum ada akan dibuat dan LANGSUNG AKTIF dijual dengan harga penyedia + markup. Pastikan markup sudah menutup biaya Anda.',
+        rows: [['Markup', markup + '%']],
+        confirmText: 'Impor & Aktifkan'
+      });
+      if (!yes) return;
+      try {
+        const r = await Api.providerImportAll({ markup: markup });
+        Toast.success('Impor selesai', r.imported + ' layanan diimpor dan diaktifkan, ' + r.skipped + ' dilewati.');
+        State.catalog.attempted = false;
+        Admin.loadServices(true);
+      } catch (err) {
+        submitError(err, 'Impor layanan');
+      }
+    },
     async providerImportRun() {
       const ids = Array.from(Admin.prov.picked);
       const markup = Number(val('provider-markup'));
@@ -3509,6 +3528,7 @@
     'provider-sync-all': () => Admin.providerSyncAll(),
     'provider-load-services': () => Admin.providerLoad(),
     'provider-import-run': () => Admin.providerImportRun(),
+    'provider-import-all': () => Admin.providerImportAll(),
     'open-refill-terms': (el, e) => { e.preventDefault(); Order.openRefillTerms(); },
     'flag-tool': (el, e) => { if (!/^https:/i.test(el.getAttribute('href') || '')) { e.preventDefault(); Toast.info('Alat cek belum tersedia', 'Tautan alat cek Flag of Review belum diatur oleh admin.'); } }
   };

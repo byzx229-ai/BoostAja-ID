@@ -188,7 +188,10 @@ Deno.serve(async (req: Request) => {
             service: Number(s.service), name: String(s.name ?? "").slice(0, 200), rate: Number(s.rate), min: Number(s.min), max: Number(s.max),
             category: String(s.category ?? "").slice(0, 100), imported: haveSet.has(Number(s.service)) })) });
         }
-        const ids: number[] = Array.isArray(body.ids) ? body.ids.map(Number).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 200) : [];
+        const all = body.all === true;
+        const activate = all && body.activate === true;
+        const ids: number[] = all ? list.map((s: any) => Number(s.service)).filter((n: number) => Number.isInteger(n) && n > 0)
+          : Array.isArray(body.ids) ? body.ids.map(Number).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 200) : [];
         const markup = Number(body.markup_percent);
         if (!ids.length) return fail(req, 400, "IDS_REQUIRED", "Pilih layanan yang akan diimpor.");
         if (!(markup >= 0 && markup <= 500)) return fail(req, 400, "MARKUP_INVALID", "Markup harus 0-500 persen.");
@@ -199,14 +202,17 @@ Deno.serve(async (req: Request) => {
           if (!s || haveSet.has(id)) continue;
           const rate = Number(s.rate), min = Number(s.min), max = Number(s.max);
           if (!(rate >= 0) || !(min > 0) || !(max >= min)) continue;
+          if (activate && !(rate > 0)) continue;
           rows.push({ name: String(s.name ?? "Layanan " + id).slice(0, 200), platform: guessPlatform(String(s.category ?? "")),
             description: String(s.category ?? "").slice(0, 300), price_per_1000: Math.ceil(rate * (1 + markup / 100)),
-            min_quantity: Math.floor(min), max_quantity: Math.floor(max), is_active: false, provider_service_id: id, provider_rate: rate });
+            min_quantity: Math.floor(min), max_quantity: Math.floor(max), is_active: activate, provider_service_id: id, provider_rate: rate });
         }
         if (rows.length) {
-          const ins = await admin.from("services").insert(rows);
-          if (ins.error) return fail(req, 500, "IMPORT_FAILED", "Gagal menyimpan layanan.");
-          await admin.rpc("app_audit", { p_actor: uid, p_action: "provider_import", p_target: null, p_details: { count: rows.length, markup_percent: markup } });
+          for (let i = 0; i < rows.length; i += 500) {
+            const ins = await admin.from("services").insert(rows.slice(i, i + 500));
+            if (ins.error) return fail(req, 500, "IMPORT_FAILED", "Gagal menyimpan layanan.");
+          }
+          await admin.rpc("app_audit", { p_actor: uid, p_action: "provider_import", p_target: null, p_details: { count: rows.length, markup_percent: markup, all, activated: activate } });
         }
         return reply(req, 200, { imported: rows.length, skipped: ids.length - rows.length });
       } catch (e) {
