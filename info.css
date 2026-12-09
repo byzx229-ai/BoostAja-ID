@@ -1,0 +1,78 @@
+/* ===== Informasi pemesanan, video tutorial, kotak cooldown, halaman Anti Double Order ===== */
+.info-hub { margin-bottom: 20px; padding: 16px; background: linear-gradient(160deg, #121a2c 0%, #0d1220 100%); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.info-hub__head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+.info-hub__head h3 { margin: 0 0 4px; font-size: 1.05rem; color: var(--text); }
+.info-hub__head p { margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+.info-hub__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; color: var(--orange); background: var(--orange-soft); border-radius: 12px; }
+
+.acc { margin-top: 10px; overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); transition: border-color .2s var(--ease); }
+.acc[open] { border-color: var(--blue-line); box-shadow: 0 0 0 1px rgba(124, 92, 255, .18); }
+.acc > summary { display: flex; align-items: center; gap: 12px; padding: 14px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; min-height: 54px; }
+.acc > summary::-webkit-details-marker { display: none; }
+.acc__num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; color: #fff; font-size: .8rem; font-weight: 700; background: linear-gradient(135deg, #7C5CFF, var(--blue)); border-radius: 9px; }
+.acc__title { flex: 1; color: var(--text); font-size: .95rem; font-weight: 600; line-height: 1.35; }
+.acc__chev { flex: none; color: var(--muted); transition: transform .25s var(--ease); }
+.acc[open] .acc__chev { transform: rotate(180deg); color: var(--blue-bright); }
+.acc__body { padding: 2px 16px 18px; color: var(--text-soft); font-size: .9rem; line-height: 1.7; }
+.acc__body p { margin: 0 0 12px; }
+.acc__body q { quotes: "\201C" "\201D"; color: var(--text); font-weight: 600; }
+.acc__body a { color: var(--blue-bright); text-decoration: underline; text-underline-offset: 3px; }
+.acc__h { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; color: var(--text); font-size: .95rem; font-weight: 700; }
+.acc__h:first-child { margin-top: 4px; }
+.acc__h--warn { color: #FFB066; }
+.acc__h .icon { flex: none; color: var(--orange); }
+.acc__label { margin: 18px 0 8px; color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.acc__steps, .acc__list { margin: 0 0 14px; padding-left: 22px; }
+.acc__steps li, .acc__list li { margin-bottom: 10px; padding-left: 4px; }
+.acc__steps li::marker, .acc__list li::marker { color: var(--blue-bright); font-weight: 700; }
+.acc__bul { margin: 8px 0 0; padding-left: 20px; }
+.acc__bul li { margin-bottom: 6px; }
+.acc__sub { display: block; margin-top: 8px; color: var(--muted); font-size: .86rem; }
+
+.tutorial { margin: 0 0 16px; }
+.tutorial__frame { position: relative; width: 100%; max-width: 640px; margin: 0 auto; overflow: hidden; background: #000; border: 1px solid var(--border-strong); border-radius: 14px; aspect-ratio: 1280 / 624; }
+.tutorial__frame video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.tutorial__play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; background: linear-gradient(180deg, rgba(8,11,18,.1), rgba(8,11,18,.55)); border: 0; cursor: pointer; color: #fff; transition: opacity .2s var(--ease); }
+.tutorial__play .icon { width: 64px; height: 64px; padding: 18px 16px 18px 20px; fill: #fff; stroke: none; background: linear-gradient(135deg, #7C5CFF, var(--blue)); border-radius: 50%; box-shadow: 0 8px 28px rgba(36,107,253,.55); transition: transform .2s var(--ease); }
+.tutorial__play:hover .icon, .tutorial__play:focus-visible .icon { transform: scale(1.08); }
+.tutorial__frame.is-playing .tutorial__play { opacity: 0; pointer-events: none; }
+
+.acc__tool { margin: 6px 0 16px; padding: 14px; background: var(--bg-2); border: 1px dashed var(--border-strong); border-radius: 12px; }
+.acc__tool .acc__label { margin-top: 0; }
+.acc__tool a.is-disabled { opacity: .6; }
+
+.callout { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; padding: 14px; border-radius: 12px; border: 1px solid; }
+.callout .icon { flex: none; margin-top: 2px; }
+.callout p { margin: 0; }
+.callout > div p + ul { margin-top: 6px; }
+.callout--danger { color: #FFC9CD; background: var(--danger-soft); border-color: rgba(240,68,82,.45); }
+.callout--danger .icon { color: var(--danger); }
+.callout--warn { color: #FFD9B5; background: var(--orange-soft); border-color: rgba(255,138,36,.4); }
+.callout--warn .icon { color: var(--orange); }
+
+/* Kotak cooldown pada formulir pesanan */
+.lock-box { margin: -4px 0 16px; padding: 16px; color: #FFD9B5; background: linear-gradient(160deg, rgba(255,138,36,.14), rgba(240,68,82,.1)); border: 1px solid rgba(255,138,36,.5); border-radius: 14px; }
+.lock-box p { margin: 0 0 10px; font-size: .9rem; line-height: 1.55; }
+.lock-box__head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #FFB066; font-size: .95rem; }
+.lock-box__head .icon { color: var(--orange); }
+.lock-box__meta { display: grid; gap: 8px; margin: 0 0 12px; }
+.lock-box__meta div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 10px 12px; background: rgba(8,11,18,.55); border-radius: 10px; }
+.lock-box__meta dt { color: var(--muted); font-size: .8rem; }
+.lock-box__meta dd { margin: 0; color: var(--text); font-weight: 700; text-align: right; }
+.lock-box__time { font-size: 1.35rem; font-variant-numeric: tabular-nums; letter-spacing: .04em; color: #fff; }
+.lock-box__foot { margin: 0; color: var(--muted); font-size: .82rem; }
+.btn.is-locked { opacity: .55; cursor: not-allowed; }
+
+/* Halaman admin Anti Double Order */
+.guard-grid { display: grid; gap: 16px; }
+.guard-row { display: grid; gap: 8px; margin-bottom: 14px; }
+.guard-row label { color: var(--text-soft); font-size: .85rem; font-weight: 600; }
+.guard-custom { display: flex; gap: 8px; align-items: center; }
+.guard-custom input { max-width: 140px; }
+.guard-switch { display: flex; gap: 10px; align-items: center; }
+.guard-cd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.guard-cd input { width: 110px; }
+.guard-time { font-variant-numeric: tabular-nums; font-weight: 700; color: #FFB066; }
+@media (min-width: 900px) { .guard-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (min-width: 720px) { .info-hub { padding: 22px; } .acc__body { padding: 4px 22px 22px 58px; } }
+.section-title { margin: 28px 0 10px; color: var(--text); font-size: 1rem; font-weight: 700; }

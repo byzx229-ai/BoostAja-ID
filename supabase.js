@@ -204,7 +204,18 @@
     NOT_STAFF: 'Akun ini bukan Staff.',
     NOT_FOUND: 'Akun tidak ditemukan.',
     ROLE_INVALID: 'Role tidak valid.',
-    PHONE_INVALID: 'Nomor WhatsApp tidak valid (8-15 digit).'
+    PHONE_INVALID: 'Nomor WhatsApp tidak valid (8-15 digit).',
+    ACCOUNT_BLOCKED: 'Akun Anda sedang tidak aktif. Hubungi admin.',
+    TARGET_INVALID: 'Link atau username target tidak valid (tanpa spasi, 3-500 karakter).',
+    QUANTITY_INVALID: 'Jumlah harus angka bulat lebih dari 0.',
+    SERVICE_UNAVAILABLE: 'Layanan tidak tersedia atau sudah nonaktif.',
+    QUANTITY_OUT_OF_RANGE: 'Jumlah di luar batas minimum/maksimum layanan.',
+    PRICE_INVALID: 'Harga layanan tidak valid. Hubungi admin.',
+    INSUFFICIENT_BALANCE: 'Saldo tidak cukup. Silakan deposit terlebih dahulu.',
+    ORDER_FINAL: 'Pesanan ini sudah final dan dana sudah dikembalikan. Status tidak dapat diubah lagi.',
+    STATUS_INVALID: 'Status tidak valid.',
+    REMAINS_INVALID: 'Jumlah sisa (remains) harus antara 1 dan jumlah pesanan.',
+    VALUE_INVALID: 'Nilai pengaturan tidak valid.'
   };
   async function callAdminUsers(body) {
     var r;
@@ -376,11 +387,12 @@
 
     async orders() {
       var r = await sb.from('orders')
-        .select('id, target_url, quantity, total_price, status, created_at, services(name)')
+        .select('id, target_url, quantity, total_price, status, created_at, refunded_amount, refill_status, remains, services(name)')
         .order('created_at', { ascending: false }).limit(200);
       if (r.error) throw fromDbError(r.error);
       return (r.data || []).map(function (o) {
         return {
+          refunded: o.refunded_amount, refill_status: o.refill_status, remains: o.remains,
           id: shortId(o.id),
           service_name: o.services && o.services.name ? o.services.name : 'Layanan',
           target: o.target_url,
@@ -495,7 +507,7 @@
 
     async adminOrders(p) {
       var r = await sb.from('orders')
-        .select('id, user_id, target_url, quantity, total_price, status, created_at, services(name)')
+        .select('id, user_id, target_url, quantity, total_price, status, created_at, refill_status, refunded_amount, services(name)')
         .order('created_at', { ascending: false }).limit(cap(p && p.limit, 200));
       if (r.error) throw fromAdminError(r.error);
       var rows = r.data || [];
@@ -506,29 +518,74 @@
           service_name: o.services && o.services.name ? o.services.name : 'Layanan',
           target: o.target_url, quantity: o.quantity,
           status: o.status === 'cancelled' ? 'canceled' : o.status,
-          amount: o.total_price, created_at: o.created_at, customer: who(names, o.user_id)
+          amount: o.total_price, created_at: o.created_at, customer: who(names, o.user_id),
+          refill_status: o.refill_status, refunded: o.refunded_amount
         };
       });
     },
 
-    // Mengubah status TIDAK memindahkan uang. Pengembalian dana ditangani backend aman.
+    // Status + pengembalian dana dilakukan atomik oleh fungsi database (hanya Owner/Staff berizin).
     async adminSetOrderStatus(p) {
       p = p || {};
-      var wanted = String(p.status || '');
-      if (!p.id || !wanted) throw makeError('INVALID', 'Data pesanan tidak lengkap.');
-      // Ejaan "canceled" bisa berbeda di database; coba kedua bentuk bila ditolak aturan nilai
-      var candidates = wanted === 'canceled' ? ['cancelled', 'canceled'] : [wanted];
-      var lastError = null;
-      for (var i = 0; i < candidates.length; i++) {
-        var r = await sb.from('orders').update({ status: candidates[i] }).eq('id', p.id).select('id').maybeSingle();
-        if (!r.error) {
-          if (!r.data) throw makeError('FORBIDDEN', 'Status tidak tersimpan. Pastikan akun Anda admin dan pesanan masih ada.');
-          return true;
-        }
-        lastError = r.error;
-        if (r.error.code !== '23514' && r.error.code !== '22P02') break;
-      }
-      throw fromAdminError(lastError);
+      if (!p.id || !p.status) throw makeError('INVALID', 'Data pesanan tidak lengkap.');
+      var r = await sb.rpc('admin_set_order_status', {
+        p_id: p.id, p_status: String(p.status), p_remains: p.remains == null ? null : Number(p.remains)
+      });
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || {};
+    },
+
+    async adminSetRefill(p) {
+      var r = await sb.rpc('admin_set_refill', { p_id: p.id, p_state: p.state || '' });
+      if (r.error) throw fromAdminError(r.error);
+      return true;
+    },
+
+    // ---- Anti double order ----
+    async checkOrderTarget(p) {
+      var r = await sb.rpc('check_order_target', { p_target: String((p && p.target) || '') });
+      if (r.error) throw fromDbError(r.error);
+      return r.data || { locked: false };
+    },
+    async orderGuardSettings() {
+      var r = await sb.rpc('get_order_guard_settings');
+      if (r.error) throw fromDbError(r.error);
+      return r.data || {};
+    },
+    async adminGuardOverview() {
+      var r = await sb.rpc('admin_order_guard_overview');
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || {};
+    },
+    async adminUpdateOrderGuard(p) {
+      var r = await sb.rpc('admin_update_order_guard', {
+        p_enabled: Boolean(p.enabled), p_in_progress: Number(p.in_progress),
+        p_completed: Number(p.completed), p_partial: Number(p.partial)
+      });
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || {};
+    },
+    async adminSetServiceCooldown(p) {
+      var r = await sb.rpc('owner_set_service_cooldown', {
+        p_service: Number(p.service), p_minutes: p.minutes == null ? null : Number(p.minutes)
+      });
+      if (r.error) throw fromAdminError(r.error);
+      return true;
+    },
+    async adminOrderLocks() {
+      var r = await sb.rpc('admin_order_locks');
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || [];
+    },
+    async adminDuplicateLog() {
+      var r = await sb.rpc('admin_duplicate_log', { p_limit: 100 });
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || [];
+    },
+    async adminUnlockOrder(p) {
+      var r = await sb.rpc('admin_unlock_order', { p_order: p.id, p_reason: p.reason || '' });
+      if (r.error) throw fromAdminError(r.error);
+      return true;
     },
 
     async adminCustomers() {
@@ -678,10 +735,15 @@
       return true;
     },
 
-    // Pesanan menyangkut uang: HARUS lewat backend aman (Edge Function), bukan ditulis langsung dari browser.
-    // (Deposit sudah memakai Edge Function "deposit", lihat createDeposit di atas.)
-    async createOrder() {
-      throw makeError('NOT_CONNECTED', 'Pemesanan harus diproses oleh backend aman.');
+    // Pesanan menyangkut uang: semua pemeriksaan (saldo, anti double order, kunci) dilakukan di fungsi database.
+    // Hasil bisa {ok:false, code:'ORDER_LOCKED', ...}; error lain dilempar sebagai exception.
+    async createOrder(p) {
+      p = p || {};
+      var r = await sb.rpc('create_order', {
+        p_service_id: Number(p.service_id), p_target: String(p.target || ''), p_quantity: Number(p.quantity)
+      });
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || {};
     },
 
     takeNotice: function () {

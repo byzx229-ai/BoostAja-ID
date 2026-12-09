@@ -14,7 +14,9 @@
     previewMode: false,     // true = dashboard bisa dilihat tanpa login (tampilan kosong). Ubah ke false saat produksi
     requestTimeout: 15000,
     pageSize: 10,
-    toastDuration: 4500
+    toastDuration: 4500,
+    // URL alat cek Flag of Review. Kosongkan bila belum ada; tautan akan nonaktif (tidak ada URL karangan).
+    flagToolUrl: ''
   };
 
   const CATEGORY_LABELS = {
@@ -22,7 +24,7 @@
     telegram: 'Telegram', x: 'X (Twitter)', lainnya: 'Lainnya'
   };
   const STATUS_LABELS = {
-    pending: 'Menunggu', processing: 'Diproses', completed: 'Selesai', canceled: 'Dibatalkan',
+    pending: 'Menunggu', processing: 'Diproses', in_progress: 'In Progress', completed: 'Selesai', partial: 'Partial', canceled: 'Dibatalkan',
     failed: 'Gagal', refunded: 'Dikembalikan', success: 'Berhasil', paid: 'Dibayar', expired: 'Kedaluwarsa'
   };
   const TYPE_LABELS = { deposit: 'Deposit', order: 'Pemesanan', refund: 'Pengembalian' };
@@ -45,6 +47,7 @@
     'admin-orders': { title: 'Kelola Pesanan', access: 'auth', admin: true, perms: ['orders.manage', 'orders.status'] },
     'admin-deposits': { title: 'Kelola Deposit', access: 'auth', admin: true, perms: ['deposits.list', 'deposits.verify'] },
     'admin-customers': { title: 'Manajemen Pelanggan', access: 'auth', admin: true, perms: ['customers.list'] },
+    'admin-guard': { title: 'Anti Double Order', access: 'auth', admin: true, perms: ['orders.locks'] },
     'admin-staff': { title: 'Manajemen Staff', access: 'auth', admin: true, owner: true },
     'admin-activity': { title: 'Aktivitas', access: 'auth', admin: true },
     notfound: { title: 'Tidak Ditemukan', access: 'any' }
@@ -169,13 +172,15 @@
     'adminSetOrderStatus', 'adminCustomers', 'adminTransactions',
     'adminDepositStats', 'adminDeposits', 'adminDepositSettings', 'adminSaveDepositSettings', 'adminAuditLog',
     'adminListCustomers', 'adminCustomerDetail', 'adminUpdateCustomer', 'adminListStaff', 'adminSetRole',
-    'adminSetPermissions', 'adminSetStaffActive', 'adminResetPassword', 'adminSetAccountStatus', 'adminDeleteService'];
+    'adminSetPermissions', 'adminSetStaffActive', 'adminResetPassword', 'adminSetAccountStatus', 'adminDeleteService',
+    'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
+  const GUARD_API = ['checkOrderTarget', 'orderGuardSettings'];
   // Fungsi deposit QRIS (dibuat dan diverifikasi oleh Edge Function, bukan oleh browser)
   const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits'];
   DEPOSIT_API.forEach((name) => {
     Api[name] = () => Promise.reject(new ApiError('NOT_CONNECTED', 'Server belum terhubung.'));
   });
-  ADMIN_API.forEach((name) => {
+  ADMIN_API.concat(GUARD_API).forEach((name) => {
     Api[name] = () => Promise.reject(new ApiError('NOT_CONNECTED', 'Server belum terhubung.'));
   });
 
@@ -184,7 +189,7 @@
   if (Backend && Backend.ready) {
     Api.isConfigured = () => true;
     ['me', 'login', 'register', 'logout', 'resendVerification', 'services', 'orders',
-      'createOrder', 'transactions', 'deposits', 'createDeposit', 'updateProfile', 'changePassword'].concat(ADMIN_API, DEPOSIT_API)
+      'createOrder', 'transactions', 'deposits', 'createDeposit', 'updateProfile', 'changePassword'].concat(ADMIN_API, DEPOSIT_API, GUARD_API)
             .forEach((name) => {
         Api[name] = (payload) => new Promise((resolve, reject) => {
           const timer = setTimeout(
@@ -221,6 +226,8 @@
         quantity: num(r.quantity),
         status: String(r.status || 'pending').toLowerCase(),
         amount: num(r.amount != null ? r.amount : r.total),
+        refunded: num(r.refunded),
+        refill: String(r.refill_status || ''),
         date: r.created_at || r.createdAt || ''
       };
     },
@@ -379,6 +386,7 @@
   /* ===== 7. MODAL KONFIRMASI ===== */
   const Modal = {
     resolver: null,
+    inputValue: null,
     prevFocus: null,
     isOpen: () => { const m = byId('modal'); return Boolean(m && !m.hidden); },
     confirm(opts) {
@@ -405,6 +413,25 @@
         });
         body.appendChild(dl);
       }
+      if (opts.input) {
+        const wrap = document.createElement('div');
+        wrap.className = 'field';
+        const lab = document.createElement('label');
+        lab.htmlFor = 'modal-input';
+        lab.textContent = opts.input.label || '';
+        const inp = document.createElement('input');
+        inp.id = 'modal-input';
+        inp.type = opts.input.type || 'text';
+        if (opts.input.min != null) inp.min = opts.input.min;
+        if (opts.input.max != null) inp.max = opts.input.max;
+        if (opts.input.type === 'number') { inp.step = '1'; inp.inputMode = 'numeric'; }
+        if (opts.input.maxLength) inp.maxLength = opts.input.maxLength;
+        inp.value = opts.input.value == null ? '' : opts.input.value;
+        wrap.appendChild(lab);
+        wrap.appendChild(inp);
+        body.appendChild(wrap);
+      }
+      Modal.inputValue = null;
       setText('modal-confirm', opts.confirmText || 'Lanjutkan');
       setText('modal-cancel', opts.cancelText || 'Batal');
       Modal.prevFocus = document.activeElement;
@@ -414,6 +441,8 @@
       return new Promise((resolve) => { Modal.resolver = resolve; });
     },
     close(result) {
+      const mi = byId('modal-input');
+      Modal.inputValue = mi ? mi.value : null;
       show(byId('modal'), false);
       document.body.style.overflow = '';
       const r = Modal.resolver;
@@ -663,7 +692,9 @@
   const orderRow = (o) => ({
     title: (o.id ? '#' + o.id + ' - ' : '') + o.name,
     subtitle: o.target,
-    meta: [Number.isFinite(o.quantity) ? 'Jumlah ' + Fmt.number(o.quantity) : '', Fmt.date(o.date)].filter(Boolean).join(' • '),
+    meta: [Number.isFinite(o.quantity) ? 'Jumlah ' + Fmt.number(o.quantity) : '', Fmt.date(o.date),
+      o.refunded > 0 ? 'Refund ' + Fmt.rupiah(o.refunded) : '',
+      o.refill === 'processing' ? 'Refill diproses' : o.refill === 'completed' ? 'Refill selesai' : ''].filter(Boolean).join(' • '),
     status: o.status,
     statusText: STATUS_LABELS[o.status] || o.status,
     amount: Number.isFinite(o.amount) ? Fmt.rupiah(o.amount) : ''
@@ -756,7 +787,9 @@
     enter() {
       if (!State.catalog.attempted) Catalog.load();
       Order.refreshOptions();
+      Order.setupInfo();
       if (Order.pending) { Order.apply(Order.pending); Order.pending = null; }
+      if (val('order-target').trim()) Order.checkTarget();
     },
     selected() {
       const id = val('order-service');
@@ -836,6 +869,7 @@
       if (!f) return;
       f.reset();
       Validate.clearForm(f);
+      Order.clearLock();
       Order.refreshOptions();
     },
     async submit(form) {
@@ -855,6 +889,7 @@
         ['order-quantity', qErr]
       ]);
       if (!ok) return;
+      if (Order.lock.active) { Order.focusLock(); return; }
 
       const yes = await Modal.confirm({
         title: 'Kirim pesanan?',
@@ -867,9 +902,16 @@
       const btn = byId('btn-order-submit');
       setBusy(btn, true, 'Mengirim...');
       try {
-        await Api.createOrder({ service_id: s.id, target: target, quantity: qty, note: val('order-note').trim() });
+        const res = await Api.createOrder({ service_id: s.id, target: target, quantity: qty });
+        if (res && res.ok === false && res.code === 'ORDER_LOCKED') {
+          Order.showLock(res);
+          Order.focusLock();
+          Toast.warning('Pesanan belum dapat dilakukan', 'Anda masih memiliki pesanan sebelumnya pada link/target ini.');
+          return;
+        }
         Toast.success('Pesanan dikirim', 'Pantau statusnya di riwayat pesanan.');
         Notifications.add('success', 'Pesanan dikirim', s.name);
+        Api.me().then((fresh) => { if (fresh && fresh.user) Session.set(fresh.user); }).catch(() => {});
         Order.reset();
         State.orders.attempted = false;
         Router.go('orders');
@@ -881,6 +923,105 @@
     }
   };
   
+
+  /* ===== 14b. INFORMASI PEMESANAN + ANTI DOUBLE ORDER (tampilan) =====
+     Penentu kunci HANYA database (create_order / check_order_target). Kode di sini cuma menampilkan hitung mundur
+     (dari sisa detik server, diukur dengan jam monotonik browser, bukan jam perangkat) dan menonaktifkan tombol. */
+  const fmtCountdown = (sec) => {
+    sec = Math.max(0, Math.floor(sec));
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const p = (n) => String(n).padStart(2, '0');
+    return (d ? d + ' hari ' : '') + (d || h ? p(h) + ':' : '') + p(m) + ':' + p(sec % 60);
+  };
+  const LOCK_OPEN_TEXT = {
+    active: 'Menunggu pesanan sebelumnya diproses',
+    refill: 'Menunggu refill selesai',
+    awaiting_refund: 'Menunggu refund selesai'
+  };
+  const lockStatusText = (r) => r.reason === 'refill' ? 'Refill Processing'
+    : (STATUS_LABELS[r.status === 'cancelled' ? 'canceled' : r.status] || r.status || '-');
+
+  Object.assign(Order, {
+    lock: { active: false, endAt: null, tick: null, poll: null, seq: 0 },
+    setupInfo() {
+      const link = byId('flag-tool-link');
+      if (link && !link.dataset.ready) {
+        link.dataset.ready = '1';
+        const url = CONFIG.flagToolUrl;
+        if (/^https:\/\//i.test(url)) { link.href = url; link.target = '_blank'; }
+        else { link.classList.add('is-disabled'); link.setAttribute('aria-disabled', 'true'); }
+      }
+    },
+    playTutorial() {
+      const v = byId('tutorial-video');
+      const frame = byId('tutorial-box') && byId('tutorial-box').querySelector('.tutorial__frame');
+      if (!v) return;
+      v.controls = true;
+      if (frame) frame.classList.add('is-playing');
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { if (frame) frame.classList.remove('is-playing'); v.controls = false; });
+    },
+    openRefillTerms() {
+      const d = byId('acc-refill');
+      if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    },
+    onTarget: debounce(() => Order.checkTarget(), 600),
+    focusLock() {
+      const b = byId('order-lock');
+      if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    },
+    clearLock() {
+      const L = Order.lock;
+      clearInterval(L.tick); clearInterval(L.poll);
+      L.tick = L.poll = L.endAt = null;
+      L.active = false;
+      L.seq++;
+      show(byId('order-lock'), false);
+      const btn = byId('btn-order-submit');
+      if (btn) { btn.disabled = false; btn.classList.remove('is-locked'); }
+    },
+    showLock(r) {
+      const L = Order.lock;
+      clearInterval(L.tick); clearInterval(L.poll);
+      L.active = true;
+      show(byId('order-lock'), true);
+      setText('order-lock-status', lockStatusText(r));
+      const btn = byId('btn-order-submit');
+      if (btn) { btn.disabled = true; btn.classList.add('is-locked'); }
+      const secs = r.remaining_seconds;
+      if (secs == null) {
+        L.endAt = null;
+        setText('order-lock-time', LOCK_OPEN_TEXT[r.reason] || 'Menunggu pesanan sebelumnya selesai');
+        L.poll = setInterval(() => Order.checkTarget(), 15000);
+        return;
+      }
+      L.endAt = performance.now() + secs * 1000;
+      const draw = () => {
+        const left = Math.ceil((L.endAt - performance.now()) / 1000);
+        setText('order-lock-time', fmtCountdown(left));
+        if (left <= 0) { clearInterval(L.tick); Order.checkTarget(); }
+      };
+      draw();
+      L.tick = setInterval(draw, 1000);
+    },
+    async checkTarget() {
+      const target = val('order-target').trim();
+      const L = Order.lock;
+      if (target.length < 3 || /\s/.test(target) || !State.session) { Order.clearLock(); return; }
+      const seq = ++L.seq;
+      try {
+        const r = await Api.checkOrderTarget({ target: target });
+        if (seq !== L.seq) return;
+        if (r && r.locked) Order.showLock(r);
+        else Order.clearLock();
+      } catch (_) {
+        // Gagal cek tidak membuka kunci: server tetap menolak saat pesanan dikirim.
+      }
+    }
+  });
+
   /* ===== 15. RIWAYAT PESANAN ===== */
   const Orders = {
     enter() {
@@ -1737,7 +1878,9 @@
   /* ===== 20b. PANEL ADMIN ===== */
   // Pengecekan role di sini hanya mengatur tampilan. Hak akses yang sebenarnya
   // ditegakkan oleh RLS di Supabase (lihat admin-setup.sql).
-  const ADMIN_STATUS = ['pending', 'processing', 'completed', 'canceled', 'failed'];
+  const ADMIN_STATUS = ['pending', 'processing', 'in_progress', 'completed', 'partial', 'canceled', 'failed'];
+  const REFILL_OPTS = [['', 'Tanpa refill'], ['processing', 'Refill diproses'], ['completed', 'Refill selesai']];
+  const FINAL_STATUS = ['canceled', 'failed', 'partial'];
 
   Object.assign(norm, {
     adminService: (r) => {
@@ -1764,6 +1907,8 @@
         status: String(r.status || 'pending').toLowerCase(),
         amount: num(r.amount),
         date: r.created_at || '',
+        refill: String(r.refill_status || ''),
+        refunded: num(r.refunded),
         customer: String(r.customer || '')
       };
     },
@@ -1824,7 +1969,9 @@
   const adminOrderRow = (o) => ({
     title: (o.short ? '#' + o.short + ' - ' : '') + o.name,
     subtitle: o.target,
-    meta: [o.customer, Number.isFinite(o.quantity) ? 'Jumlah ' + Fmt.number(o.quantity) : '', Fmt.date(o.date)].filter(Boolean).join(' • '),
+    meta: [o.customer, Number.isFinite(o.quantity) ? 'Jumlah ' + Fmt.number(o.quantity) : '', Fmt.date(o.date),
+      o.refunded > 0 ? 'Refund ' + Fmt.rupiah(o.refunded) : '',
+      o.refill === 'processing' ? 'Refill diproses' : o.refill === 'completed' ? 'Refill selesai' : ''].filter(Boolean).join(' • '),
     status: o.status,
     statusText: STATUS_LABELS[o.status] || o.status,
     amount: Number.isFinite(o.amount) ? Fmt.rupiah(o.amount) : ''
@@ -1855,7 +2002,8 @@
     detail: null,
     deposits: slice({ query: '', status: 'all', from: '', to: '' }),
     audit: slice(),
-    depositStats: { loading: false }
+    depositStats: { loading: false },
+    guard: { loading: false, settings: null, tick: null }
   });
 
   const Admin = {
@@ -2133,7 +2281,19 @@
           sel.dataset.orderId = o.id;
           sel.dataset.current = o.status;
           sel.setAttribute('aria-label', 'Ubah status pesanan ' + o.short);
-          if (!can('orders.status')) sel.disabled = true;
+          if (!can('orders.status') || o.refunded > 0 || FINAL_STATUS.indexOf(o.status) !== -1) sel.disabled = true;
+        }
+        const rsel = $('select[data-refill-id]', node);
+        if (rsel) {
+          if (o.status !== 'completed') rsel.hidden = true;
+          else {
+            REFILL_OPTS.forEach((p) => rsel.add(new Option(p[1], p[0])));
+            rsel.value = o.refill || '';
+            rsel.dataset.refillId = o.id;
+            rsel.dataset.current = o.refill || '';
+            rsel.setAttribute('aria-label', 'Status refill pesanan ' + o.short);
+            if (!can('orders.status')) rsel.disabled = true;
+          }
         }
         frag.appendChild(node);
       });
@@ -2149,23 +2309,61 @@
       const to = sel.value;
       if (!id || to === from) return;
       const item = Admin.st.orders.items.find((o) => o.id === id);
+      const refunds = to === 'canceled' || to === 'failed';
+      const partial = to === 'partial';
+      const qty = item && Number.isFinite(item.quantity) ? item.quantity : null;
       const yes = await Modal.confirm({
         title: 'Ubah status pesanan?',
-        message: 'Mengubah status tidak mengubah saldo pelanggan. Pengembalian dana dilakukan terpisah.',
+        message: refunds ? 'Dana pesanan (' + (item ? Fmt.rupiah(item.amount) : '') + ') akan otomatis dikembalikan penuh ke saldo pelanggan satu kali. Status akhir tidak dapat diubah lagi.'
+          : partial ? 'Isi jumlah yang BELUM terkirim. Saldo dikembalikan sebanding (dibulatkan ke bawah), satu kali, dan status akhir tidak dapat diubah lagi.'
+          : to === 'in_progress' ? 'Cooldown In Progress pelanggan mulai dihitung saat status ini pertama kali dipasang.'
+          : 'Perubahan dicatat di log aktivitas.',
         rows: [['Pesanan', '#' + (item ? item.short : id.slice(0, 8))], ['Status', (STATUS_LABELS[from] || from) + ' → ' + (STATUS_LABELS[to] || to)]],
+        input: partial ? { label: 'Jumlah belum terkirim (remains)', type: 'number', min: 1, max: qty || undefined } : null,
+        confirmText: 'Ubah'
+      });
+      const remains = partial ? Number(Modal.inputValue) : null;
+      if (!yes) { sel.value = from; return; }
+      if (partial && !(Number.isInteger(remains) && remains >= 1 && (!qty || remains <= qty))) {
+        sel.value = from;
+        Toast.error('Jumlah tidak valid', 'Remains harus angka bulat antara 1 dan ' + (qty || 'jumlah pesanan') + '.');
+        return;
+      }
+      sel.disabled = true;
+      try {
+        const res = await Api.adminSetOrderStatus({ id: id, status: to, remains: remains });
+        State.orders.attempted = false;
+        const refunded = res && Number(res.refunded) > 0 ? ' Dana ' + Fmt.rupiah(Number(res.refunded)) + ' dikembalikan.' : '';
+        Toast.success('Status diperbarui', (STATUS_LABELS[to] || to) + '.' + refunded);
+        Admin.loadOrders(true);
+      } catch (err) {
+        sel.value = from;
+        submitError(err, 'Perubahan status pesanan');
+      } finally {
+        sel.disabled = false;
+      }
+    },
+    async changeOrderRefill(sel) {
+      const id = sel.dataset.refillId;
+      const from = sel.dataset.current;
+      const to = sel.value;
+      if (!id || to === from) return;
+      const item = Admin.st.orders.items.find((o) => o.id === id);
+      const yes = await Modal.confirm({
+        title: 'Ubah status refill?',
+        message: to === 'processing' ? 'Selama Refill diproses, pelanggan tidak dapat memesan ulang ke target yang sama.' : 'Perubahan dicatat di log aktivitas.',
+        rows: [['Pesanan', '#' + (item ? item.short : id.slice(0, 8))]],
         confirmText: 'Ubah'
       });
       if (!yes) { sel.value = from; return; }
       sel.disabled = true;
       try {
-        await Api.adminSetOrderStatus({ id: id, status: to });
-        if (item) item.status = to;
-        State.orders.attempted = false;
-        Toast.success('Status diperbarui', STATUS_LABELS[to] || to);
-        Admin.renderOrders();
+        await Api.adminSetRefill({ id: id, state: to });
+        Toast.success('Status refill diperbarui', REFILL_OPTS.find((p) => p[0] === to)[1]);
+        Admin.loadOrders(true);
       } catch (err) {
         sel.value = from;
-        submitError(err, 'Perubahan status pesanan');
+        submitError(err, 'Perubahan status refill');
       } finally {
         sel.disabled = false;
       }
@@ -2323,7 +2521,8 @@
       ['balances.view', 'Melihat saldo pelanggan']]],
     ['Pesanan', [
       ['orders.manage', 'Mengelola pesanan (melihat)'],
-      ['orders.status', 'Mengubah status pesanan']]],
+      ['orders.status', 'Mengubah status pesanan & refund'],
+      ['orders.locks', 'Anti double order (lihat kunci, buka kunci)']]],
     ['Layanan', [
       ['services.list', 'Melihat daftar layanan'],
       ['services.create', 'Menambah layanan'],
@@ -2350,7 +2549,9 @@
     staff_activate: 'Aktifkan kembali Staff', staff_deactivate: 'Nonaktifkan Staff',
     account_suspend: 'Blokir akun', account_activate: 'Aktifkan akun',
     service_create: 'Tambah layanan', service_edit: 'Edit layanan', service_price: 'Ubah harga layanan', service_delete: 'Hapus layanan',
-    order_status: 'Ubah status pesanan', update_deposit_settings: 'Ubah pengaturan deposit'
+    order_status: 'Ubah status pesanan', update_deposit_settings: 'Ubah pengaturan deposit',
+    order_refund: 'Refund pesanan', order_refill: 'Ubah status refill', order_unlock: 'Buka kunci order manual',
+    update_order_guard: 'Ubah pengaturan anti double order', service_cooldown: 'Ubah cooldown layanan'
   };
 
   function activityDetail(a) {
@@ -2360,6 +2561,14 @@
       case 'service_create': return (d.name || '') + (d.price != null ? ' • ' + Fmt.rupiah(num(d.price)) : '');
       case 'service_edit': case 'service_delete': return d.name || '';
       case 'order_status': return '#' + String(a.target).slice(0, 8) + ' ' + (STATUS_LABELS[d.from] || d.from || '') + ' → ' + (STATUS_LABELS[d.to] || d.to || '');
+      case 'order_refund': return '#' + String(a.target).slice(0, 8) + ' ' + (STATUS_LABELS[d.status === 'cancelled' ? 'canceled' : d.status] || d.status || '') + ' • ' + Fmt.rupiah(num(d.amount));
+      case 'order_refill': return '#' + String(a.target).slice(0, 8) + ': ' + (d.from || '-') + ' → ' + (d.to || '-');
+      case 'order_unlock': return '#' + String(a.target).slice(0, 8) + (d.reason ? ' • ' + d.reason : '');
+      case 'service_cooldown': return (d.name || 'Layanan') + ': ' + (d.from == null ? 'umum' : d.from + ' mnt') + ' → ' + (d.to == null ? 'umum' : d.to + ' mnt');
+      case 'update_order_guard': {
+        const n = d.new || {};
+        return (n.enabled === false ? 'NONAKTIF' : 'Aktif') + ' • In Progress ' + n.in_progress_minutes + ' mnt • Completed ' + n.completed_cooldown_minutes + ' mnt • Partial ' + n.partial_cooldown_minutes + ' mnt';
+      }
       case 'staff_permissions': return (d.username ? '@' + d.username + ': ' : '') + (Array.isArray(d.to) ? d.to.length : 0) + ' izin aktif';
       case 'customer_update': return d.username ? '@' + d.username : '';
       case 'update_deposit_settings': {
@@ -2882,8 +3091,214 @@
       else if (t.id === 'admin-deposits-from') { Admin.st.deposits.from = t.value; Admin.renderDeposits(); }
       else if (t.id === 'admin-deposits-to') { Admin.st.deposits.to = t.value; Admin.renderDeposits(); }
       else if (t.matches && t.matches('select[data-order-id]')) Admin.changeOrderStatus(t);
+      else if (t.matches && t.matches('select[data-refill-id]')) Admin.changeOrderRefill(t);
+      else if (t.matches && t.matches('select[data-guard-preset]')) Admin.guardPresetChanged(t);
     });
   })();
+
+
+  /* ===== 20d. ANTI DOUBLE ORDER (admin) ===== */
+  // Pengaturan hanya bisa diubah Owner (dicek ulang di database). Staff berizin orders.locks hanya melihat/membuka kunci.
+  const GUARD_PRESETS = [[0, 'Tanpa cooldown'], [60, '1 jam'], [180, '3 jam'], [360, '6 jam'], [720, '12 jam'], [1440, '24 jam'],
+    [2880, '48 jam'], [4320, '3 hari'], [10080, '7 hari'], [-1, 'Custom']];
+  const GUARD_REASON_TEXT = {
+    active: 'Pesanan masih aktif', refill: 'Refill diproses', cooldown_in_progress: 'Cooldown In Progress',
+    cooldown_completed: 'Cooldown Completed', cooldown_partial: 'Cooldown Partial', awaiting_refund: 'Menunggu refund'
+  };
+
+  Object.assign(Admin, {
+    enterGuard() {
+      if (!can('orders.locks')) return;
+      Admin.loadGuard();
+    },
+    guardPresetChanged(sel) {
+      show(byId('guard-' + sel.dataset.guardPreset + '-custom'), sel.value === '-1');
+    },
+    fillPreset(kind, minutes) {
+      const sel = byId('guard-' + kind);
+      if (!sel) return;
+      if (!sel.options.length) GUARD_PRESETS.forEach((p) => sel.add(new Option(p[1], String(p[0]))));
+      const known = GUARD_PRESETS.some((p) => p[0] === minutes && p[0] !== -1);
+      sel.value = known ? String(minutes) : '-1';
+      byId('guard-' + kind + '-min').value = minutes;
+      Admin.guardPresetChanged(sel);
+    },
+    async loadGuard() {
+      const g = Admin.st.guard;
+      if (g.loading) return;
+      g.loading = true;
+      clearInterval(g.tick);
+      try {
+        const res = await Promise.allSettled([Api.adminGuardOverview(), Api.adminOrderLocks(), Api.adminDuplicateLog()]);
+        if (res[0].status === 'fulfilled') Admin.renderGuardSettings(res[0].value || {});
+        else submitError(res[0].reason, 'Pemuatan pengaturan');
+        Admin.renderGuardLocks(res[1].status === 'fulfilled' ? res[1].value || [] : []);
+        Admin.renderGuardLog(res[2].status === 'fulfilled' ? res[2].value || [] : []);
+      } finally {
+        g.loading = false;
+      }
+    },
+    renderGuardSettings(ov) {
+      const st = ov.settings || {};
+      Admin.st.guard.settings = st;
+      const owner = isOwner();
+      byId('guard-enabled').checked = st.enabled !== false;
+      byId('guard-inprogress').value = st.in_progress_minutes == null ? 20 : st.in_progress_minutes;
+      Admin.fillPreset('completed', st.completed_cooldown_minutes == null ? 1440 : st.completed_cooldown_minutes);
+      Admin.fillPreset('partial', st.partial_cooldown_minutes == null ? 1440 : st.partial_cooldown_minutes);
+      $$('#form-admin-guard input, #form-admin-guard select, #form-admin-guard button').forEach((el) => { el.disabled = !owner; });
+      show(byId('btn-admin-guard-save'), owner);
+      show(byId('admin-guard-owner-note'), !owner);
+
+      const list = byId('admin-guard-services');
+      const tpl = byId('tpl-admin-guard-service');
+      clear(list);
+      (ov.services || []).forEach((sv) => {
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        setField(node, 'title', sv.name);
+        setField(node, 'meta', catLabel(String(sv.platform || '').toLowerCase()) + (sv.cooldown_minutes == null ? ' • memakai pengaturan umum' : ''));
+        const inp = $('[data-field="minutes"]', node);
+        inp.value = sv.cooldown_minutes == null ? '' : sv.cooldown_minutes;
+        inp.disabled = !owner;
+        const btn = $('button', node);
+        btn.dataset.id = sv.id;
+        btn.disabled = !owner;
+        list.appendChild(node);
+      });
+      if (!(ov.services || []).length) {
+        const p = document.createElement('p');
+        p.className = 'field__hint';
+        p.textContent = 'Belum ada layanan.';
+        list.appendChild(p);
+      }
+    },
+    renderGuardLocks(rows) {
+      const g = Admin.st.guard;
+      const list = byId('admin-guard-locks');
+      const tpl = byId('tpl-admin-lock');
+      clear(list);
+      const t0 = performance.now();
+      rows.forEach((r) => {
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        setField(node, 'title', r.customer + (r.username ? ' (@' + r.username + ')' : ''));
+        setField(node, 'subtitle', r.target_url);
+        setField(node, 'meta', [r.service_name, GUARD_REASON_TEXT[r.reason] || r.reason, '#' + String(r.order_id).slice(0, 8)].filter(Boolean).join(' • '));
+        const st = $('[data-field="status"]', node);
+        st.textContent = lockStatusText(r);
+        st.className = 'status status--' + (r.status === 'cancelled' ? 'canceled' : r.status);
+        const tm = $('[data-field="time"]', node);
+        if (r.remaining_seconds == null) tm.textContent = 'Tanpa batas waktu';
+        else { tm.dataset.end = String(t0 + r.remaining_seconds * 1000); tm.textContent = fmtCountdown(r.remaining_seconds); }
+        $('[data-field="unlock"]', node).dataset.id = r.order_id;
+        list.appendChild(node);
+      });
+      setText('admin-guard-locks-count', rows.length + ' target terkunci');
+      show(byId('admin-guard-locks-empty'), rows.length === 0);
+      g.tick = setInterval(() => {
+        if (State.view !== 'admin-guard') { clearInterval(g.tick); return; }
+        $$('#admin-guard-locks [data-end]').forEach((el) => {
+          const left = Math.ceil((Number(el.dataset.end) - performance.now()) / 1000);
+          el.textContent = left > 0 ? fmtCountdown(left) : 'Selesai';
+        });
+      }, 1000);
+    },
+    renderGuardLog(rows) {
+      const list = byId('admin-guard-log');
+      clear(list);
+      rows.forEach((r) => {
+        const node = document.createElement('article');
+        node.className = 'list-item admin-item';
+        const main = document.createElement('div');
+        main.className = 'list-item__main';
+        const h = document.createElement('h4');
+        h.className = 'list-item__title';
+        h.textContent = r.customer + (r.username ? ' (@' + r.username + ')' : '');
+        const sub = document.createElement('p');
+        sub.className = 'list-item__sub';
+        sub.textContent = r.target_url || '';
+        const meta = document.createElement('p');
+        meta.className = 'list-item__meta';
+        meta.textContent = [r.service_name, lockStatusText({ reason: r.reason, status: r.order_status }), GUARD_REASON_TEXT[r.reason] || r.reason, Fmt.date(r.created_at)].filter(Boolean).join(' • ');
+        main.appendChild(h); main.appendChild(sub); main.appendChild(meta);
+        node.appendChild(main);
+        list.appendChild(node);
+      });
+      show(byId('admin-guard-log-empty'), rows.length === 0);
+    },
+    async saveGuard() {
+      if (!isOwner()) return;
+      const pick = (kind) => {
+        const v = val('guard-' + kind);
+        return v === '-1' ? Number(val('guard-' + kind + '-min')) : Number(v);
+      };
+      const inProgress = Number(val('guard-inprogress'));
+      const completed = pick('completed');
+      const partial = pick('partial');
+      const okInt = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+      if (!okInt(inProgress, 1, 1440) || !okInt(completed, 0, 43200) || !okInt(partial, 0, 43200)) {
+        Toast.error('Nilai tidak valid', 'In Progress 1-1440 menit; Completed dan Partial 0-43200 menit (bilangan bulat).');
+        return;
+      }
+      const enabled = byId('guard-enabled').checked;
+      const yes = await Modal.confirm({
+        title: 'Simpan pengaturan anti double order?',
+        message: enabled ? 'Perubahan berlaku untuk semua pemesanan berikutnya dan dicatat di log aktivitas.' : 'Sistem akan DIMATIKAN: pelanggan bisa memesan ulang ke target yang sama tanpa batas. Dicatat di log aktivitas.',
+        rows: [['Status', enabled ? 'Aktif' : 'Nonaktif'], ['In Progress', inProgress + ' menit'], ['Completed', completed + ' menit'], ['Partial', partial + ' menit']],
+        confirmText: 'Simpan'
+      });
+      if (!yes) return;
+      const btn = byId('btn-admin-guard-save');
+      setBusy(btn, true, 'Menyimpan...');
+      try {
+        await Api.adminUpdateOrderGuard({ enabled: enabled, in_progress: inProgress, completed: completed, partial: partial });
+        Toast.success('Pengaturan disimpan', 'Anti double order diperbarui.');
+        Admin.loadGuard();
+      } catch (err) {
+        submitError(err, 'Penyimpanan pengaturan');
+      } finally {
+        setBusy(btn, false);
+      }
+    },
+    async saveServiceCooldown(btn) {
+      if (!isOwner()) return;
+      const row = btn.closest('.admin-item');
+      const raw = $('[data-field="minutes"]', row).value.trim();
+      const minutes = raw === '' ? null : Number(raw);
+      if (minutes !== null && !(Number.isInteger(minutes) && minutes >= 0 && minutes <= 43200)) {
+        Toast.error('Nilai tidak valid', 'Cooldown 0-43200 menit, atau kosongkan untuk pengaturan umum.');
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await Api.adminSetServiceCooldown({ service: btn.dataset.id, minutes: minutes });
+        Toast.success('Cooldown layanan disimpan', minutes === null ? 'Memakai pengaturan umum.' : minutes + ' menit.');
+        Admin.loadGuard();
+      } catch (err) {
+        submitError(err, 'Penyimpanan cooldown layanan');
+      } finally {
+        btn.disabled = false;
+      }
+    },
+    async unlockOrder(id) {
+      if (!id || !can('orders.locks')) return;
+      const yes = await Modal.confirm({
+        title: 'Buka kunci target ini?',
+        message: 'Pelanggan akan bisa memesan lagi ke target ini sekarang. Tindakan dicatat di log aktivitas.',
+        rows: [['Pesanan', '#' + String(id).slice(0, 8)]],
+        input: { label: 'Alasan (opsional)', type: 'text', maxLength: 200 },
+        confirmText: 'Buka Kunci'
+      });
+      const reason = (Modal.inputValue || '').trim();
+      if (!yes) return;
+      try {
+        await Api.adminUnlockOrder({ id: id, reason: reason });
+        Toast.success('Kunci dibuka', 'Target dapat dipesan kembali.');
+        Admin.loadGuard();
+      } catch (err) {
+        submitError(err, 'Pembukaan kunci');
+      }
+    }
+  });
 
   /* ===== 21. HOOK HALAMAN ===== */
   const Hooks = {
@@ -2899,6 +3314,7 @@
     'admin-orders': () => Admin.enterOrders(),
     'admin-deposits': () => Admin.enterDeposits(),
     'admin-customers': () => Admin.enterCustomers(),
+    'admin-guard': () => Admin.enterGuard(),
     'admin-staff': () => Admin.enterStaff(),
     'admin-activity': () => Admin.enterActivity()
   };
@@ -2958,7 +3374,13 @@
     'admin-staff-toggle': (el) => Admin.toggleStaff(el.dataset.id),
     'admin-staff-remove': (el) => Admin.removeStaff(el.dataset.id),
     'admin-staff-cancel': () => Admin.closeStaffPanel(),
-    'admin-refresh-activity': () => Admin.loadActivity()
+    'admin-refresh-activity': () => Admin.loadActivity(),
+    'admin-refresh-guard': () => Admin.loadGuard(),
+    'admin-guard-unlock': (el) => Admin.unlockOrder(el.dataset.id),
+    'admin-guard-service-save': (el) => Admin.saveServiceCooldown(el),
+    'tutorial-play': () => Order.playTutorial(),
+    'open-refill-terms': (el, e) => { e.preventDefault(); Order.openRefillTerms(); },
+    'flag-tool': (el, e) => { if (!/^https:/i.test(el.getAttribute('href') || '')) { e.preventDefault(); Toast.info('Alat cek belum tersedia', 'Tautan alat cek Flag of Review belum diatur oleh admin.'); } }
   };
 
   const Submits = {
@@ -2972,7 +3394,8 @@
     'form-admin-deposit-settings': (f) => Admin.saveDepositSettings(f),
     'form-admin-customer-edit': () => Admin.saveCustomerEdit(),
     'form-admin-reset-password': () => Admin.resetPassword(),
-    'form-admin-staff-perms': () => Admin.saveStaffPerms()
+    'form-admin-staff-perms': () => Admin.saveStaffPerms(),
+    'form-admin-guard': () => Admin.saveGuard()
   };
 
   const onCatalogSearch = debounce((v) => { State.catalog.query = v; Catalog.render(); }, 200);
@@ -2990,7 +3413,7 @@
     const el = e.target.closest('[data-action]');
     if (!el) return;
     const fn = Actions[el.dataset.action];
-    if (fn) fn(el);
+    if (fn) fn(el, e);
   }
 
   function onSubmit(e) {
@@ -3009,6 +3432,7 @@
     if (t.id === 'catalog-search') onCatalogSearch(t.value);
     else if (t.id === 'orders-search') onOrdersSearch(t.value);
     else if (t.id === 'order-quantity') Order.updateTotal();
+    else if (t.id === 'order-target') Order.onTarget();
     else if (t.id === 'deposit-amount') Deposit.preview();
   }
 

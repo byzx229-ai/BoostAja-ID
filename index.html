@@ -44,6 +44,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tema.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="info.css">
 </head>
 <body data-layout="public">
 
@@ -68,6 +69,8 @@
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
       <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
     </defs>
   </svg>
@@ -146,6 +149,7 @@
           <a href="#admin" class="nav-link" data-nav="admin"><svg class="icon"><use href="#i-shield"/></svg><span>Ringkasan</span></a>
           <a href="#admin-services" class="nav-link" data-nav="admin-services" data-perm="services.list services.create services.edit services.price services.delete" hidden><svg class="icon"><use href="#i-grid"/></svg><span>Kelola Layanan</span></a>
           <a href="#admin-orders" class="nav-link" data-nav="admin-orders" data-perm="orders.manage orders.status" hidden><svg class="icon"><use href="#i-clock"/></svg><span>Kelola Pesanan</span></a>
+          <a href="#admin-guard" class="nav-link" data-nav="admin-guard" data-perm="orders.locks" hidden><svg class="icon"><use href="#i-shield"/></svg><span>Anti Double Order</span></a>
           <a href="#admin-deposits" class="nav-link" data-nav="admin-deposits" data-perm="deposits.list deposits.verify" hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Kelola Deposit</span></a>
           <a href="#admin-customers" class="nav-link" data-nav="admin-customers" data-perm="customers.list" hidden><svg class="icon"><use href="#i-user"/></svg><span>Manajemen Pelanggan</span></a>
           <a href="#admin-staff" class="nav-link" data-nav="admin-staff" data-owner-only hidden><svg class="icon"><use href="#i-shield"/></svg><span>Manajemen Staff</span></a>
@@ -645,6 +649,148 @@
               </div>
             </div>
 
+            <!-- ===== INFORMASI PEMESANAN (paling atas, sebelum memilih kategori & layanan) ===== -->
+            <section class="info-hub" id="order-info-hub" aria-labelledby="info-hub-title">
+              <div class="info-hub__head">
+                <span class="info-hub__icon"><svg class="icon"><use href="#i-warn"/></svg></span>
+                <div>
+                  <h3 id="info-hub-title">Informasi Penting Sebelum Memesan</h3>
+                  <p>Baca lima bagian di bawah ini. Dengan memesan, Anda dianggap telah membaca, memahami, dan menyetujui Syarat dan Ketentuan BoostAja.ID.</p>
+                </div>
+              </div>
+
+              <details class="acc" id="acc-ig" open>
+                <summary><span class="acc__num">1</span><span class="acc__title">Baca Sebelum Beli Followers Instagram</span><svg class="icon acc__chev"><use href="#i-chevron"/></svg></summary>
+                <div class="acc__body">
+                  <h4 class="acc__h acc__h--warn"><svg class="icon"><use href="#i-warn"/></svg>PENTING UNTUK PEMBELIAN INSTAGRAM FOLLOWERS</h4>
+                  <p>Instruksi berikut harus diikuti secara ketat untuk membantu mengurangi risiko Flag of Review / Spam Followers.</p>
+                  <p><strong>Berikut cara menonaktifkan Flag of Review / Spam Followers:</strong></p>
+                  <ol class="acc__steps">
+                    <li>Buka Pengaturan/Setting Akun Instagram.</li>
+                    <li>Pilih opsi <q>Ikuti dan Undang Teman</q>.</li>
+                    <li>Nonaktifkan fitur <q>Laporkan untuk Ditinjau</q>.</li>
+                  </ol>
+
+                  <p class="acc__label">Video tutorial</p>
+                  <figure class="tutorial" id="tutorial-box">
+                    <div class="tutorial__frame">
+                      <video id="tutorial-video" preload="metadata" playsinline poster="assets/tutorial-flag-of-review-poster.jpg" aria-label="Video tutorial menonaktifkan Laporkan untuk Ditinjau di Instagram">
+                        <source src="assets/tutorial-flag-of-review.mp4" type="video/mp4">
+                        Browser Anda tidak mendukung pemutar video.
+                      </video>
+                      <button type="button" class="tutorial__play" id="tutorial-play" data-action="tutorial-play" aria-label="Putar video tutorial">
+                        <svg class="icon" viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+                      </button>
+                    </div>
+                  </figure>
+
+                  <p>Pengaturan ini harus diperiksa dari pengaturan profil akun Instagram sebelum melakukan pesanan Instagram Followers agar dapat diproses dengan lancar.</p>
+
+                  <div class="acc__tool">
+                    <p class="acc__label">TOOLS UNTUK CEK FLAG OF REVIEW / SPAM FOLLOWERS</p>
+                    <a class="btn btn--ghost" id="flag-tool-link" href="#order" data-action="flag-tool" rel="noopener noreferrer">
+                      <svg class="icon"><use href="#i-shield"/></svg><span>CEK FLAG OF REVIEW</span>
+                    </a>
+                  </div>
+
+                  <div class="callout callout--danger" role="note">
+                    <svg class="icon"><use href="#i-warn"/></svg>
+                    <p><strong>PERINGATAN:</strong> Wajib menonaktifkan pengaturan Laporkan Untuk Ditinjau! Apabila belum dinonaktifkan lalu pesanan sukses tetapi pesanan tidak masuk, tidak ada pengisian ulang saldo dan dana.</p>
+                  </div>
+                </div>
+              </details>
+
+              <details class="acc" id="acc-rules">
+                <summary><span class="acc__num">2</span><span class="acc__title">Baca Aturan Penting</span><svg class="icon acc__chev"><use href="#i-chevron"/></svg></summary>
+                <div class="acc__body">
+                  <h4 class="acc__h">Waktu proses pesanan</h4>
+                  <p>Waktu proses pesanan mengikuti estimasi layanan yang dipilih.</p>
+                  <p>Jika pesanan belum selesai setelah waktu tersebut, pelanggan dapat mengajukan permintaan speedup atau cancel apabila layanan mendukung fitur tersebut.</p>
+                  <h4 class="acc__h">Sebelum melakukan pesanan</h4>
+                  <p>Pelanggan wajib mengambil screenshot jumlah awal (Start Count) sebelum melakukan order.</p>
+                  <p>Bukti screenshot diperlukan apabila pelanggan ingin mengajukan komplain terkait pesanan.</p>
+                  <h4 class="acc__h">Ketentuan pemesanan</h4>
+                  <ol class="acc__list">
+                    <li>Pastikan menginput link dengan format yang benar sesuai keterangan layanan. Kami tidak bisa membatalkan pesanan yang sudah masuk.</li>
+                    <li>Jangan menggunakan lebih dari satu layanan sekaligus untuk username/link yang sama. Tunggu hingga status pesanan pertama <q>Completed</q> atau sampai memenuhi ketentuan cooldown sebelum melakukan order berikutnya.
+                      <span class="acc__sub">Hal ini tidak mempercepat pesanan Anda. Jika Anda melakukan order dua layanan sekaligus, bisa jadi keduanya berstatus Completed tetapi hanya satu yang tercapai targetnya dan tidak ada pengembalian dana.</span>
+                      <span class="acc__sub">Jangan melakukan order di tempat lain jika pesanan Anda belum selesai di sini karena dapat menyebabkan bentrok tanpa garansi, komplain, atau refund.</span></li>
+                    <li>Setelah order dimasukkan, jika username/link tidak ditemukan, diganti, di-private, atau dihapus, pesanan dapat otomatis menjadi Completed dan tidak ada pengembalian dana.</li>
+                    <li>Kesalahan dari pembeli bukan tanggung jawab admin karena panel ini bersifat otomatis. Harap berhati-hati dan periksa link sebelum order.</li>
+                    <li>Jika status orderan Partial atau Canceled, saldo akan otomatis di-refund sesuai jumlah yang belum digunakan atau ketentuan sistem layanan.</li>
+                    <li>Jumlah maksimal menunjukkan kapasitas layanan untuk satu target (akun/link), bukan kapasitas maksimal sekali order. Jika sudah menggunakan seluruh kapasitas maksimal layanan tersebut, pelanggan harus menggunakan layanan lain.</li>
+                    <li>Informasi di kolom keterangan seperti speed dan drop rate bersifat estimasi. Informasi dapat berubah tergantung performa server dan jumlah orderan yang masuk. Pelanggan dapat melakukan report setelah 24 jam pesanan dikirim.</li>
+                    <li>Dengan melakukan order, pelanggan dianggap telah membaca, memahami, dan menyetujui Syarat dan Ketentuan BoostAja.ID.</li>
+                  </ol>
+                </div>
+              </details>
+
+              <details class="acc" id="acc-refill">
+                <summary><span class="acc__num">3</span><span class="acc__title">Baca Ketentuan Refill (Isi Ulang)</span><svg class="icon acc__chev"><use href="#i-chevron"/></svg></summary>
+                <div class="acc__body">
+                  <ol class="acc__list">
+                    <li>Refill adalah proses pengisian ulang layanan (followers/views/likes dan lainnya) yang mengalami penurunan lebih dari 30% sejak status orderan Completed. Status Partial tidak bisa di-refill.</li>
+                    <li>Refill hanya berlaku untuk layanan yang memberikan garansi refill. Setiap layanan memiliki masa garansi berbeda-beda. Silakan lihat keterangan layanan.</li>
+                    <li>Refill tidak berlaku jika jumlah followers/views/subscribers saat ini berada di bawah Start Count (jumlah awal).</li>
+                    <li>Untuk klaim garansi refill ada dua cara:
+                      <ul class="acc__bul">
+                        <li>Menggunakan tombol Refill di riwayat order.</li>
+                        <li>Refill manual dengan melaporkan Order ID kepada Customer Support melalui tiket atau WhatsApp.</li>
+                      </ul></li>
+                    <li>Pastikan akun tidak di-private. Jika akun di-private, refill tidak dapat diproses.</li>
+                    <li>Proses refill memakan waktu 3–7 hari atau lebih tergantung jenis layanan.</li>
+                    <li>Jika refill belum masuk dalam 3–7 hari ke depan, silakan follow up kembali ke Customer Support.</li>
+                    <li>Selama proses refill belum selesai, tidak diperbolehkan order ulang ke link yang sama karena dapat menyebabkan garansi hangus.</li>
+                    <li>Refill hanya kami jamin 1x. Jika selanjutnya mengajukan refill tetapi tidak diproses, tidak ada refund.</li>
+                  </ol>
+                  <div class="callout callout--warn" role="note">
+                    <svg class="icon"><use href="#i-warn"/></svg>
+                    <div>
+                      <p><strong>PENTING</strong></p>
+                      <ul class="acc__bul">
+                        <li>Akun di-private = tidak bisa refill.</li>
+                        <li>Akun diubah username-nya = tidak bisa refill.</li>
+                        <li>Komplain layanan berlabel <q>No Refill</q> = tidak diterima.</li>
+                        <li>Request refill tidak dapat dilakukan jika masa garansi sudah habis (expired).</li>
+                        <li>Komplain refill setelah expired tidak diterima.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="acc" id="acc-norefill">
+                <summary><span class="acc__num">4</span><span class="acc__title">Baca Apa Itu Refill &amp; No Refill</span><svg class="icon acc__chev"><use href="#i-chevron"/></svg></summary>
+                <div class="acc__body">
+                  <h4 class="acc__h acc__h--warn"><svg class="icon"><use href="#i-warn"/></svg>PERHATIAN: LAYANAN NO REFILL / TANPA GARANSI</h4>
+                  <p>Dengan melakukan pemesanan pada layanan NO REFILL, pelanggan dianggap telah membaca, memahami, dan menyetujui seluruh risiko yang mungkin terjadi.</p>
+                  <p><strong>NO REFILL = PELANGGAN MENANGGUNG SELURUH RISIKO PESANAN.</strong></p>
+                  <p>Jika terjadi drop, pengurangan jumlah, kualitas tidak sesuai harapan, atau kendala lainnya, kami tidak berkewajiban memberikan refill, refund, kompensasi, ataupun penggantian dalam bentuk apa pun sesuai ketentuan layanan.</p>
+                  <p>Jika pelanggan menginginkan layanan yang lebih aman dan memiliki perlindungan ketika terjadi drop atau masalah lainnya, silakan memilih layanan REFILL / BERGARANSI.</p>
+                  <p>Sebelum menekan tombol ORDER, pelanggan dianggap telah menyetujui seluruh ketentuan di atas.</p>
+                </div>
+              </details>
+
+              <details class="acc" id="acc-status">
+                <summary><span class="acc__num">5</span><span class="acc__title">Informasi Tentang Status dan Permanen</span><svg class="icon acc__chev"><use href="#i-chevron"/></svg></summary>
+                <div class="acc__body">
+                  <h4 class="acc__h acc__h--warn"><svg class="icon"><use href="#i-warn"/></svg>PENTING! TENTANG STATUS DAN PERMANEN</h4>
+                  <p>Banyak pelanggan sering bertanya, <q>Ini beneran permanen gak?</q> atau <q>Kok masih turun padahal tulisannya No Drop?</q></p>
+                  <p>Berikut penjelasannya:</p>
+                  <h4 class="acc__h">Gak Ada yang 100% Abadi</h4>
+                  <p>Di dunia SMM, istilah <q>Permanen</q> atau <q>No Drop</q> sifatnya estimasi. Instagram, TikTok, dan media sosial lainnya rutin melakukan pembersihan akun bot/fake secara otomatis.</p>
+                  <h4 class="acc__h">Deskripsi vs Realita</h4>
+                  <p>Meskipun di deskripsi tertulis Drop Rate 0% atau Low Drop, kenyataannya pesanan bisa saja turun melebihi angka tersebut. Performa layanan sangat bergantung pada update algoritma media sosial yang berubah sewaktu-waktu.</p>
+                  <h4 class="acc__h">Solusi Paling Aman</h4>
+                  <p>Kalau ingin lebih tenang, pilih layanan yang berlabel Refill (Garansi). Jadi kalau jumlahnya turun, jumlah layanan dapat diisi ulang sesuai ketentuan garansi yang berlaku.</p>
+                  <h4 class="acc__h">Pilihan di Tangan Anda</h4>
+                  <p>Kami tidak ingin memberikan janji berlebihan atau promosi yang menyesatkan. Jika pelanggan ragu atau belum siap dengan risiko drop, sangat disarankan untuk tidak melakukan order.</p>
+                  <p>Kami lebih menghargai kejujuran di awal daripada komplain di akhir.</p>
+                  <p>Cek ketentuan lengkap mengenai pengajuan isi ulang di <a href="#order" data-action="open-refill-terms">Ketentuan Refill (Refill Section)</a> sebelum transaksi.</p>
+                </div>
+              </details>
+            </section>
+
             <div class="grid-two">
               <section class="card panel-card">
                 <form id="form-order" novalidate>
@@ -680,15 +826,21 @@
                     <p class="field__error" data-error-for="order-target"></p>
                   </div>
 
+                  <div class="lock-box" id="order-lock" role="alert" hidden>
+                    <div class="lock-box__head"><svg class="icon"><use href="#i-warn"/></svg><strong>PESANAN BELUM DAPAT DILAKUKAN</strong></div>
+                    <p>Anda masih memiliki pesanan sebelumnya pada link/target ini.</p>
+                    <dl class="lock-box__meta">
+                      <div><dt>Status pesanan</dt><dd id="order-lock-status">-</dd></div>
+                      <div><dt>Sisa waktu cooldown</dt><dd id="order-lock-time" class="lock-box__time">-</dd></div>
+                    </dl>
+                    <p>Silakan tunggu sampai masa tunggu berakhir sebelum melakukan pesanan baru.</p>
+                    <p class="lock-box__foot">Setelah cooldown selesai, tombol pemesanan akan aktif kembali secara otomatis.</p>
+                  </div>
+
                   <div class="field">
                     <label for="order-quantity">Jumlah</label>
                     <input id="order-quantity" name="quantity" type="number" inputmode="numeric" min="1" step="1" placeholder="Masukkan jumlah" required>
                     <p class="field__error" data-error-for="order-quantity"></p>
-                  </div>
-
-                  <div class="field">
-                    <label for="order-note">Catatan (opsional)</label>
-                    <textarea id="order-note" name="note" rows="2" placeholder="Catatan tambahan untuk admin"></textarea>
                   </div>
 
                   <div class="order-total">
@@ -1093,7 +1245,9 @@
                 <option value="all">Semua status</option>
                 <option value="pending">Menunggu</option>
                 <option value="processing">Diproses</option>
+                <option value="in_progress">In Progress</option>
                 <option value="completed">Selesai</option>
+                <option value="partial">Partial</option>
                 <option value="canceled">Dibatalkan</option>
                 <option value="failed">Gagal</option>
               </select>
@@ -1326,6 +1480,75 @@
           </div>
         </section>
 
+        <!-- ===== ADMIN: ANTI DOUBLE ORDER ===== -->
+        <section class="view" id="view-admin-guard" data-view="admin-guard" data-title="Anti Double Order" hidden>
+          <div class="page container-app">
+            <div class="page__head">
+              <div>
+                <h2 class="page__title">Anti Double Order</h2>
+                <p class="page__sub" id="admin-guard-sub">Kunci pemesanan per target/link. Semua aturan dijalankan oleh database, bukan oleh browser.</p>
+              </div>
+              <div class="page__actions">
+                <button type="button" class="btn btn--ghost btn--sm" data-action="admin-refresh-guard">
+                  <svg class="icon"><use href="#i-refresh"/></svg><span>Muat Ulang</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="guard-grid">
+              <section class="card panel-card">
+                <h3>Pengaturan</h3>
+                <p class="field__hint" id="admin-guard-owner-note">Hanya Owner yang dapat mengubah pengaturan. Setiap perubahan tercatat di log aktivitas.</p>
+                <form id="form-admin-guard" novalidate>
+                  <div class="guard-row guard-switch">
+                    <input id="guard-enabled" type="checkbox">
+                    <label for="guard-enabled">Aktifkan sistem anti double order</label>
+                  </div>
+                  <div class="guard-row">
+                    <label for="guard-inprogress">Cooldown In Progress (menit) - bawaan 20</label>
+                    <input id="guard-inprogress" type="number" min="1" max="1440" step="1" inputmode="numeric">
+                    <p class="field__hint">Dihitung sejak status berubah menjadi In Progress. Setelah selesai, pelanggan boleh memesan lagi meskipun pesanan lama masih In Progress.</p>
+                  </div>
+                  <div class="guard-row">
+                    <label for="guard-completed">Cooldown Completed</label>
+                    <select id="guard-completed" data-guard-preset="completed"></select>
+                    <div class="guard-custom" id="guard-completed-custom" hidden><input id="guard-completed-min" type="number" min="0" max="43200" step="1" inputmode="numeric"><span>menit</span></div>
+                  </div>
+                  <div class="guard-row">
+                    <label for="guard-partial">Kebijakan cooldown Partial</label>
+                    <select id="guard-partial" data-guard-preset="partial"></select>
+                    <div class="guard-custom" id="guard-partial-custom" hidden><input id="guard-partial-min" type="number" min="0" max="43200" step="1" inputmode="numeric"><span>menit</span></div>
+                  </div>
+                  <button type="submit" class="btn btn--primary btn--block" id="btn-admin-guard-save">Simpan Pengaturan</button>
+                </form>
+              </section>
+
+              <section class="card panel-card">
+                <h3>Cooldown per layanan</h3>
+                <p class="field__hint">Mengganti cooldown Completed untuk satu layanan. Kosongkan untuk memakai pengaturan umum. Hanya Owner.</p>
+                <div class="list" id="admin-guard-services"></div>
+              </section>
+            </div>
+
+            <h3 class="section-title">Target yang sedang terkunci</h3>
+            <p class="admin-count" id="admin-guard-locks-count"></p>
+            <div class="list" id="admin-guard-locks"></div>
+            <div class="empty-state" id="admin-guard-locks-empty" hidden>
+              <svg class="icon icon--xl"><use href="#i-shield"/></svg>
+              <h4>Tidak ada target terkunci</h4>
+              <p>Target yang sedang diblokir akan tampil di sini beserta sisa waktunya.</p>
+            </div>
+
+            <h3 class="section-title">Riwayat percobaan duplikat</h3>
+            <div class="list" id="admin-guard-log"></div>
+            <div class="empty-state" id="admin-guard-log-empty" hidden>
+              <svg class="icon icon--xl"><use href="#i-file"/></svg>
+              <h4>Belum ada percobaan duplikat</h4>
+              <p>Percobaan order yang ditolak anti double order akan dicatat di sini.</p>
+            </div>
+          </div>
+        </section>
+
         <!-- ===== ADMIN 5. MANAJEMEN STAFF (khusus Owner) ===== -->
         <section class="view" id="view-admin-staff" data-view="admin-staff" data-title="Manajemen Staff" hidden>
           <div class="page container-app">
@@ -1541,6 +1764,34 @@
     </article>
   </template>
 
+  <template id="tpl-admin-lock">
+    <article class="list-item admin-item">
+      <div class="list-item__main">
+        <h4 class="list-item__title" data-field="title"></h4>
+        <p class="list-item__sub" data-field="subtitle"></p>
+        <p class="list-item__meta" data-field="meta"></p>
+      </div>
+      <div class="list-item__side">
+        <span class="status" data-field="status"></span>
+        <strong class="guard-time" data-field="time"></strong>
+        <button type="button" class="btn btn--ghost btn--sm" data-action="admin-guard-unlock" data-id="" data-field="unlock">Buka Kunci</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-admin-guard-service">
+    <article class="list-item admin-item">
+      <div class="list-item__main">
+        <h4 class="list-item__title" data-field="title"></h4>
+        <p class="list-item__meta" data-field="meta"></p>
+      </div>
+      <div class="list-item__side guard-cd">
+        <input type="number" min="0" max="43200" step="1" inputmode="numeric" placeholder="umum" data-field="minutes" aria-label="Cooldown Completed layanan (menit)">
+        <button type="button" class="btn btn--ghost btn--sm" data-action="admin-guard-service-save" data-id="">Simpan</button>
+      </div>
+    </article>
+  </template>
+
   <template id="tpl-admin-order">
     <article class="list-item admin-item">
       <div class="list-item__main">
@@ -1552,6 +1803,7 @@
         <span class="status" data-field="status"></span>
         <strong class="list-item__amount" data-field="amount"></strong>
         <select class="admin-status-select" data-order-id=""></select>
+        <select class="admin-status-select" data-refill-id="" aria-label="Status refill"></select>
       </div>
     </article>
   </template>
