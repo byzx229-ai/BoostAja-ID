@@ -76,3 +76,25 @@
 @media (min-width: 900px) { .guard-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
 @media (min-width: 720px) { .info-hub { padding: 22px; } .acc__body { padding: 4px 22px 22px 58px; } }
 .section-title { margin: 28px 0 10px; color: var(--text); font-size: 1rem; font-weight: 700; }
+
+/* ===== Pilih Sosial Media ===== */
+.platform-picker{margin-bottom:16px}
+.platform-picker__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.platform-picker__head .section-title{margin:0}
+.platform-picker__toggle{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--border);background:var(--bg-2);color:var(--text-soft);cursor:pointer;transition:transform .2s var(--ease),border-color .2s var(--ease)}
+.platform-picker__toggle:hover{border-color:var(--blue-line)}
+.platform-picker__toggle .icon{width:16px;height:16px}
+.platform-picker__toggle.is-closed .icon{transform:rotate(-90deg)}
+.platform-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.platform-grid[hidden]{display:none}
+@media (min-width:520px){.platform-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:760px){.platform-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:1100px){.platform-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.ptile{--pc:var(--blue-bright);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:72px;padding:12px 6px;border-radius:12px;border:1px solid var(--border);background:var(--bg-2);color:var(--text);font:inherit;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease),transform .15s var(--ease),box-shadow .2s var(--ease)}
+.ptile:hover{border-color:var(--pc);transform:translateY(-1px)}
+.ptile:active{transform:scale(.97)}
+.ptile:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px}
+.ptile__icon{width:24px;height:24px;fill:none;stroke:var(--pc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ptile__label{font-size:12px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.ptile.is-active{border-color:var(--pc);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 20%,transparent),color-mix(in srgb,var(--pc) 6%,transparent));box-shadow:0 0 0 1px var(--pc) inset,0 6px 18px -8px var(--pc)}
+.ptile.is-empty{opacity:.45}

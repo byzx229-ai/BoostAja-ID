@@ -783,6 +783,103 @@
   };
   
   /* ===== 14. FORM PEMESANAN ===== */
+
+  /* ===== Pilih Sosial Media (ikon asli buatan sendiri, bukan logo resmi) ===== */
+  const PLATFORMS = [
+    { key: 'all', label: 'Semua', color: '#6C7BFF', match: [], d: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>' },
+    { key: 'instagram', label: 'Instagram', color: '#F0457E', match: ['instagram', 'ig '], d: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r="0.6"/>' },
+    { key: 'facebook', label: 'Facebook', color: '#4388FF', match: ['facebook', 'fb '], d: '<path d="M7 11v8M7 11a4 4 0 0 1 4-4h5l-1 4h-4v8"/><circle cx="12" cy="12" r="9"/>' },
+    { key: 'youtube', label: 'YouTube', color: '#F04452', match: ['youtube', 'yt '], d: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4.2-2.5z"/>' },
+    { key: 'twitter', label: 'X (Twitter)', color: '#F5F7FF', match: ['twitter', 'x (', 'x-', 'x '], exact: ['x', 'twitter'], d: '<path d="M5 5l14 14M19 5L5 19"/>' },
+    { key: 'tiktok', label: 'TikTok', color: '#3DDCE0', match: ['tiktok', 'tik tok'], d: '<path d="M10 20a4 4 0 1 1 0-8v-1"/><path d="M13 4v11a4 4 0 0 1-3 3.9"/><path d="M13 4c0 2.5 1.8 4 4.5 4"/>' },
+    { key: 'telegram', label: 'Telegram', color: '#3AA7E8', match: ['telegram'], d: '<path d="M20 4L3.5 10.8l5.2 2L10.5 19l2.8-3.6 4.2 3.1z"/><path d="M8.7 12.8L20 4"/>' },
+    { key: 'spotify', label: 'Spotify', color: '#16C784', match: ['spotify'], d: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-1 6.5-.7 9 .8M8 12.5c2.5-.7 5.3-.5 7.5.8M8.6 15.4c2-.5 4-.3 5.7.6"/>' },
+    { key: 'google', label: 'Google', color: '#5B9BFF', match: ['google', 'maps', 'review'], d: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>' },
+    { key: 'soundcloud', label: 'SoundCloud', color: '#FF7A1F', match: ['soundcloud'], d: '<path d="M4 15v-3M7 16V9M10 17V7M13 17V10M16 17v-5M19 17v-3"/>' },
+    { key: 'whatsapp', label: 'WhatsApp', color: '#25D366', match: ['whatsapp', 'wa '], d: '<path d="M4 20l1.4-4.2A8 8 0 1 1 8.3 18.7z"/><path d="M9.5 9c.5 2.5 2.5 4.5 5 5l1-1.5-2-1-1 .8c-.8-.4-1.5-1.1-1.9-1.9l.8-1-1-2z"/>' },
+    { key: 'threads', label: 'Threads', color: '#C7CEE0', match: ['threads'], d: '<circle cx="12" cy="12" r="3"/><path d="M15 12v1.2a2.2 2.2 0 0 0 4.4 0V12a7.4 7.4 0 1 0-3 6"/>' },
+    { key: 'website', label: 'Website', color: '#8B7BFF', match: ['website', 'web traffic', 'traffic', 'seo'], d: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>' },
+    { key: 'shopee', label: 'Shopee', color: '#FF5A3C', match: ['shopee', 'tokopedia', 'lazada'], d: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>' },
+    { key: 'lainnya', label: 'Lainnya', color: '#929DB2', match: [], d: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>' }
+  ];
+  const Platform = {
+    active: 'all',
+    owns(p, cat) {
+      const c = String(cat || '').toLowerCase();
+      if (p.key === 'all') return true;
+      if (p.exact && p.exact.indexOf(c) !== -1) return true;
+      if (c === p.key) return true;
+      return p.match.some((m) => (c + ' ').indexOf(m) !== -1);
+    },
+    cats(p) {
+      const all = Array.from(new Set(State.catalog.items.map((i) => i.category)));
+      if (p.key === 'lainnya') {
+        const known = PLATFORMS.filter((x) => x.key !== 'all' && x.key !== 'lainnya');
+        return all.filter((c) => !known.some((k) => Platform.owns(k, c)));
+      }
+      return all.filter((c) => Platform.owns(p, c));
+    },
+    render() {
+      const g = byId('platform-grid');
+      if (!g) return;
+      clear(g);
+      const ns = 'http://www.w3.org/2000/svg';
+      PLATFORMS.forEach((p) => {
+        const n = p.key === 'all' ? State.catalog.items.length : Platform.cats(p).length;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ptile' + (n ? '' : ' is-empty');
+        b.dataset.platform = p.key;
+        b.dataset.action = 'platform-pick';
+        b.style.setProperty('--pc', p.color);
+        b.setAttribute('aria-pressed', 'false');
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', 'ptile__icon');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = p.d;
+        const t = document.createElement('span');
+        t.className = 'ptile__label';
+        t.textContent = p.label;
+        b.appendChild(svg);
+        b.appendChild(t);
+        g.appendChild(b);
+      });
+      Platform.mark();
+    },
+    mark() {
+      $$('.ptile', byId('platform-grid')).forEach((b) => {
+        const on = b.dataset.platform === Platform.active;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    },
+    choose(key) {
+      const p = PLATFORMS.find((x) => x.key === key);
+      const sel = byId('order-category');
+      if (!p || !sel) return;
+      Platform.active = key;
+      if (key === 'all') {
+        sel.value = '';
+      } else {
+        const cats = Platform.cats(p);
+        if (!cats.length) { Toast.info(p.label, 'Belum ada layanan untuk ' + p.label + '.'); Platform.active = 'all'; Platform.mark(); return; }
+        sel.value = cats[0];
+      }
+      Order.fillServices();
+      Platform.mark();
+    },
+    sync() {
+      const cat = val('order-category');
+      if (!cat) { Platform.active = 'all'; }
+      else {
+        const hit = PLATFORMS.find((p) => p.key !== 'all' && p.key !== 'lainnya' && Platform.owns(p, cat));
+        Platform.active = hit ? hit.key : 'lainnya';
+      }
+      Platform.mark();
+    }
+  };
+
   const Order = {
     pending: null,
     enter() {
@@ -805,6 +902,7 @@
       sel.add(new Option(cats.length ? 'Pilih kategori' : 'Katalog belum dimuat', ''));
       cats.forEach((c) => sel.add(new Option(catLabel(c), c)));
       sel.value = cats.indexOf(keep) !== -1 ? keep : '';
+      Platform.render();
       Order.fillServices();
     },
     fillServices() {
@@ -821,6 +919,7 @@
       });
       svc.disabled = items.length === 0;
       svc.value = items.some((i) => i.id === keep) ? keep : '';
+      Platform.sync();
       Order.showInfo();
     },
     showInfo() {
@@ -3523,6 +3622,8 @@
     'admin-guard-unlock': (el) => Admin.unlockOrder(el.dataset.id),
     'admin-guard-service-save': (el) => Admin.saveServiceCooldown(el),
     'tutorial-play': () => Order.playTutorial(),
+    'platform-pick': (el) => Platform.choose(el.dataset.platform),
+    'platform-toggle': () => { const g = byId('platform-grid'), t = byId('platform-toggle'); if (!g) return; g.hidden = !g.hidden; t.setAttribute('aria-expanded', g.hidden ? 'false' : 'true'); t.classList.toggle('is-closed', g.hidden); },
     'order-refill': (el) => Orders.refill(el.dataset.id),
     'provider-balance': () => Admin.providerBalance(),
     'provider-sync-all': () => Admin.providerSyncAll(),
