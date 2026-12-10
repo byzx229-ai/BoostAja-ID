@@ -61,8 +61,7 @@ async function provider(params: Record<string, string>): Promise<any> {
 const MIRAI_URL = (Deno.env.get("MIRAI_API_URL") || "https://api.mirai-pedia.com").replace(/\/+$/, "");
 const MIRAI_KEY = Deno.env.get("MIRAI_API_KEY") || "";
 const MIRAI_SECRET = Deno.env.get("MIRAI_SECRET_KEY") || "";
-const MIRAI = !!MIRAI_SECRET;
-const CONFIGURED = MIRAI ? true : !!API_KEY;
+const MIRAI_ON = !!MIRAI_SECRET;
 
 async function mirai(path: string, params: Record<string, string>): Promise<any> {
   const ctl = new AbortController();
@@ -87,14 +86,54 @@ async function mirai(path: string, params: Record<string, string>): Promise<any>
   } finally { clearTimeout(timer); }
 }
 
+
+// ---- Medanpedia (api_id + api_key, semua POST form, jawaban JSON {status, msg, data}) ----
+// Aktif bila MEDAN_API_ID dan MEDAN_API_KEY terpasang di Supabase Secrets. Prioritas: Medanpedia > mirai-pedia > panel gaya SMM v2.
+const MEDAN_URL = (Deno.env.get("MEDAN_API_URL") || "https://api.medanpedia.co.id").replace(/\/+$/, "");
+const MEDAN_ID = Deno.env.get("MEDAN_API_ID") || "";
+const MEDAN_KEY = Deno.env.get("MEDAN_API_KEY") || "";
+const MEDAN = !!(MEDAN_ID && MEDAN_KEY);
+const MIRAI = MIRAI_ON && !MEDAN;
+const CONFIGURED = MEDAN || MIRAI || !!API_KEY;
+const NO_REFILL = MEDAN || MIRAI; // refill otomatis belum didukung untuk penyedia ini
+
+async function medan(path: string, params: Record<string, string>): Promise<any> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const res = await fetch(MEDAN_URL + path, {
+      method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+      body: new URLSearchParams({ api_id: MEDAN_ID, api_key: MEDAN_KEY, ...params }).toString(),
+    });
+    const text = await res.text();
+    let data: any;
+    try { data = JSON.parse(text); } catch { throw new ProviderError("network", "Jawaban penyedia bukan JSON (HTTP " + res.status + ")."); }
+    if (data && data.status === false) throw new ProviderError("api", String(data.msg ?? data.message ?? "Ditolak penyedia").slice(0, 300));
+    return data;
+  } catch (e) {
+    if (e instanceof ProviderError) throw e;
+    throw new ProviderError("network", "Penyedia tidak dapat dihubungi.");
+  } finally { clearTimeout(timer); }
+}
+
 // ---- lapisan penghubung: sisa kode tidak peduli penyedia mana yang dipakai ----
 async function pBalance(): Promise<{ balance: string; currency: string }> {
+  if (MEDAN) { const r = await medan("/profile", {}); return { balance: String(r?.data?.balance ?? ""), currency: "IDR" }; }
   if (MIRAI) { const d = await mirai("/account/profile", {}); return { balance: String(d?.balance ?? ""), currency: "IDR" }; }
   const b = await provider({ action: "balance" });
   return { balance: String(b?.balance ?? ""), currency: String(b?.currency ?? "") };
 }
 // Hasil seragam: [{service, name, category, rate (harga per 1000), min, max}]
 async function pServices(): Promise<any[] | null> {
+  if (MEDAN) {
+    const r = await medan("/services", {});
+    const d = r?.data;
+    if (!Array.isArray(d)) return null;
+    // Hanya tipe "default" (target + jumlah). Package, komentar kustom, dll butuh parameter lain dan dilewati.
+    return d.filter((x: any) => String(x?.type ?? "default").toLowerCase() === "default")
+      .map((x: any) => ({ service: x.id, name: x.name, category: x.category, rate: x.price, min: x.min, max: x.max }));
+  }
   if (MIRAI) {
     const d = await mirai("/services", {});
     if (!Array.isArray(d)) return null;
@@ -106,11 +145,19 @@ async function pServices(): Promise<any[] | null> {
   return Array.isArray(l) ? l : null;
 }
 async function pAdd(service: string, link: string, quantity: string): Promise<string | null> {
+  if (MEDAN) { const r = await medan("/order", { service, target: link, quantity }); const id = r?.data?.id; return id == null ? null : String(id); }
   if (MIRAI) { const d = await mirai("/order/create", { service_id: service, target: link, quantity }); return d?.ref_id == null ? null : String(d.ref_id); }
   const r = await provider({ action: "add", service, link, quantity });
   return r?.order == null ? null : String(r.order);
 }
 async function pStatus(ids: string[]): Promise<any> {
+  if (MEDAN) {
+    // Massal: {orders: {"id": {status, remains, ...}}}; satu pesanan bisa kembali sebagai {data: {...}}.
+    const r = await medan("/status", { id: ids.join(",") });
+    if (r?.orders && typeof r.orders === "object") return r.orders;
+    if (r?.data && ids.length === 1) return { [ids[0]]: r.data };
+    return {};
+  }
   if (MIRAI) return await mirai("/order/status", { ref_id: ids.join(", ") });
   return await provider({ action: "status", orders: ids.join(",") });
 }
@@ -133,7 +180,7 @@ const guessPlatform = (cat: string): string => {
   if (/website|web traffic|traffic|seo/.test(c)) return "website";
   return "lainnya";
 };
-const retryable = (m: string) => /balance|fund|saldo|insufficient|not enough|whitelist|ip anda|secret_key|api_key|unauthor|invalid key|kunci/i.test(m);
+const retryable = (m: string) => /balance|fund|saldo|insufficient|not enough|whitelist|ip anda|secret_key|api_key|unauthor|invalid key|kunci|kredensial|credential/i.test(m);
 
 // ---- meneruskan satu pesanan ke penyedia (aman terhadap ganda) ----
 async function forwardOrder(id: string): Promise<Record<string, unknown>> {
@@ -300,7 +347,7 @@ Deno.serve(async (req: Request) => {
       if (o.data.status !== "completed") return fail(req, 400, "REFILL_NOT_ALLOWED", "Refill hanya untuk pesanan berstatus Completed.");
       if (!o.data.provider_order_id) return fail(req, 400, "REFILL_NOT_ALLOWED", "Pesanan ini tidak dapat diajukan refill otomatis. Hubungi Customer Support.");
       if (o.data.provider_refill_id || o.data.refill_status) return fail(req, 400, "REFILL_ALREADY", "Refill sudah pernah diajukan untuk pesanan ini.");
-      if (MIRAI) return fail(req, 400, "REFILL_NOT_ALLOWED", "Refill otomatis belum tersedia untuk penyedia ini. Hubungi Customer Support.");
+      if (NO_REFILL) return fail(req, 400, "REFILL_NOT_ALLOWED", "Refill otomatis belum tersedia untuk penyedia ini. Hubungi Customer Support.");
       try {
         const r = await provider({ action: "refill", order: String(o.data.provider_order_id) });
         const rid = r?.refill;
@@ -335,7 +382,7 @@ Deno.serve(async (req: Request) => {
         .not("provider_order_id", "is", null).in("status", ["pending", "processing", "in_progress"]).limit(200);
       const changed = await syncOrders(act.data ?? []);
       const rf = await admin.from("orders").select("id, provider_refill_id").eq("refill_status", "processing").not("provider_refill_id", "is", null).limit(50);
-      if (!MIRAI) await syncRefills(rf.data ?? []);
+      if (!NO_REFILL) await syncRefills(rf.data ?? []);
       return reply(req, 200, { forwarded, checked: (act.data ?? []).length, changed });
     }
 
