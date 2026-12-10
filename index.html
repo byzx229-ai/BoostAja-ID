@@ -508,14 +508,36 @@
                 <p class="balance-card__status" data-mirror="balance-status">Belum terhubung ke server</p>
               </article>
 
+              <section class="card panel-card pay-card" id="deposit-method-card" aria-labelledby="pay-title">
+                <h3 class="section-title" id="pay-title">1. Pilih Pembayaran</h3>
+                <div class="pay-list">
+                  <details class="pay" open>
+                    <summary class="pay__head"><span class="pay__name"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>QRIS</span><span class="pay__badge">Dipilih</span><svg class="icon pay__chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                    <div class="pay__body">
+                      <p>Dynamic QRIS. Bayar dari aplikasi bank atau e-wallet apa pun. Saldo masuk otomatis setelah pembayaran terverifikasi.</p>
+                    </div>
+                  </details>
+                  <div class="pay pay--off" aria-disabled="true"><div class="pay__head"><span class="pay__name">Transfer Bank</span><span class="pay__badge pay__badge--off">Segera</span></div></div>
+                  <div class="pay pay--off" aria-disabled="true"><div class="pay__head"><span class="pay__name">Virtual Account</span><span class="pay__badge pay__badge--off">Segera</span></div></div>
+                  <div class="pay pay--off" aria-disabled="true"><div class="pay__head"><span class="pay__name">Convenience Store</span><span class="pay__badge pay__badge--off">Segera</span></div></div>
+                </div>
+              </section>
+
               <section class="card panel-card" id="deposit-form-card">
-                <h3>Buat Deposit</h3>
+                <h3 class="section-title">2. Masukkan Nominal</h3>
                 <form id="form-deposit" novalidate>
-                  <div class="field">
-                    <label for="deposit-amount">Nominal deposit (Rp)</label>
-                    <input id="deposit-amount" name="amount" type="number" inputmode="numeric" min="1000" step="1" placeholder="Minimal 1.000" autocomplete="off" required>
-                    <p class="field__error" data-error-for="deposit-amount"></p>
+                  <div class="order-pair">
+                    <div class="field"><label>Minimal</label><div class="readout" id="dep-min">Rp 1.000</div></div>
+                    <div class="field"><label>Biaya Layanan</label><div class="readout" id="dep-fee-rate">0,7%</div></div>
                   </div>
+                  <div class="order-pair">
+                    <div class="field">
+                      <label for="deposit-amount">Jumlah Deposit</label>
+                      <input id="deposit-amount" name="amount" type="number" inputmode="numeric" min="1000" step="1" placeholder="Minimal 1.000" autocomplete="off" required>
+                    </div>
+                    <div class="field"><label>Saldo Didapat</label><div class="readout" id="dep-got" aria-live="polite">Rp -</div></div>
+                  </div>
+                  <p class="field__error" data-error-for="deposit-amount"></p>
                   <div class="chip-row" aria-label="Nominal cepat">
                     <button type="button" class="chip" data-action="quick-amount" data-amount="10000">10.000</button>
                     <button type="button" class="chip" data-action="quick-amount" data-amount="25000">25.000</button>

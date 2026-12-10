@@ -1458,6 +1458,8 @@
       const min = Deposit.settings.min_amount;
       if (input) { input.min = String(min); input.placeholder = 'Minimal ' + nf.format(min); }
       setText('dep-sum-fee-label', 'Biaya layanan ' + Deposit.pctText());
+      setText('dep-min', Fmt.rupiah(min));
+      setText('dep-fee-rate', Deposit.pctText());
       setText('deposit-hint', 'Minimal deposit ' + Fmt.rupiah(min) + '. Biaya layanan ' + Deposit.pctText() +
         ' ditambahkan ke total bayar, saldo masuk 100% sesuai nominal deposit.');
     },
@@ -1470,6 +1472,7 @@
       setText('dep-sum-fee', ok ? Fmt.rupiah(fee) : 'Rp -');
       setText('dep-sum-total', ok ? Fmt.rupiah(amount + fee) : 'Rp -');
       setText('dep-sum-credit', ok ? Fmt.rupiah(amount) : 'Rp -');
+      setText('dep-got', ok ? Fmt.rupiah(amount) : 'Rp -');
     },
     quick(btn) {
       const input = byId('deposit-amount');

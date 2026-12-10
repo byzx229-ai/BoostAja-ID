@@ -135,3 +135,21 @@
 .order-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .readout{min-height:48px;display:flex;align-items:center;padding:12px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg-2);font-weight:700;overflow-wrap:anywhere}
 #order-total{color:var(--blue-bright)}
+
+/* ===== Deposit: pilih pembayaran ===== */
+.pay-card{margin-bottom:16px}
+.pay-list{display:grid;gap:10px;margin-top:12px}
+.pay{border-radius:14px;border:1px solid var(--border);background:var(--bg-2);overflow:hidden}
+.pay[open]{border-color:var(--blue-line)}
+.pay__head{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 16px;list-style:none;cursor:pointer;font-weight:600}
+.pay__head::-webkit-details-marker{display:none}
+.pay__name{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.pay__name .icon{width:20px;height:20px;color:var(--blue-bright)}
+.pay__badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--blue) 22%,transparent);color:var(--blue-bright)}
+.pay__badge--off{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.pay__chev{width:18px;height:18px;color:var(--text-soft);transition:transform .2s var(--ease)}
+.pay[open] .pay__chev{transform:rotate(180deg)}
+.pay__body{padding:0 16px 14px;color:var(--text-soft);font-size:13.5px;line-height:1.5}
+.pay__body p{margin:0}
+.pay--off{opacity:.55}
+.pay--off .pay__head{cursor:not-allowed}
