@@ -137,13 +137,29 @@
       </div>
 
       <nav class="sidebar__nav" aria-label="Navigasi dashboard">
-        <a href="#dashboard" class="nav-link" data-nav="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a>
-        <a href="#order" class="nav-link" data-nav="order"><svg class="icon"><use href="#i-cart"/></svg><span>Pesan Layanan</span></a>
-        <a href="#catalog" class="nav-link" data-nav="catalog"><svg class="icon"><use href="#i-grid"/></svg><span>Daftar Layanan</span></a>
-        <a href="#deposit" class="nav-link" data-nav="deposit"><svg class="icon"><use href="#i-wallet"/></svg><span>Deposit</span></a>
-        <a href="#orders" class="nav-link" data-nav="orders"><svg class="icon"><use href="#i-clock"/></svg><span>Riwayat Pesanan</span></a>
-        <a href="#transactions" class="nav-link" data-nav="transactions"><svg class="icon"><use href="#i-file"/></svg><span>Riwayat Transaksi</span></a>
-        <a href="#profile" class="nav-link" data-nav="profile"><svg class="icon"><use href="#i-user"/></svg><span>Profil</span></a>
+        <div class="nav-group">
+          <p class="nav-group__label">Menu</p>
+          <a href="#dashboard" class="nav-link" data-nav="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a>
+          <a href="#profile" class="nav-link" data-nav="profile"><svg class="icon"><use href="#i-user"/></svg><span>Profil</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Pesanan</p>
+          <a href="#order" class="nav-link" data-nav="order"><svg class="icon"><use href="#i-cart"/></svg><span>Buat Pesanan</span></a>
+          <a href="#orders" class="nav-link" data-nav="orders"><svg class="icon"><use href="#i-clock"/></svg><span>Riwayat Pesanan</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Deposit</p>
+          <a href="#deposit" class="nav-link" data-nav="deposit"><svg class="icon"><use href="#i-wallet"/></svg><span>Isi Saldo (Deposit)</span></a>
+          <a href="#transactions" class="nav-link" data-nav="transactions"><svg class="icon"><use href="#i-file"/></svg><span>Riwayat Transaksi</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Layanan</p>
+          <a href="#catalog" class="nav-link" data-nav="catalog"><svg class="icon"><use href="#i-grid"/></svg><span>Daftar Layanan</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-group__label">Bantuan</p>
+          <a href="#order" class="nav-link" data-action="open-refill-terms"><svg class="icon"><use href="#i-info"/></svg><span>Ketentuan Refill</span></a>
+        </div>
         <div class="sidebar__section" data-admin-only hidden>
           <p class="sidebar__label" id="sidebar-panel-label">Panel</p>
           <a href="#admin" class="nav-link" data-nav="admin"><svg class="icon"><use href="#i-shield"/></svg><span>Ringkasan</span></a>

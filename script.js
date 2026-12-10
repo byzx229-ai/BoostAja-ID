@@ -1211,8 +1211,11 @@
       if (p && p.catch) p.catch(() => { if (frame) frame.classList.remove('is-playing'); v.controls = false; });
     },
     openRefillTerms() {
-      const d = byId('acc-refill');
-      if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      const open = () => {
+        const d = byId('acc-refill');
+        if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      };
+      if (location.hash !== '#order') { Router.go('order'); setTimeout(open, 250); } else open();
     },
     onTarget: debounce(() => Order.checkTarget(), 600),
     focusLock() {
@@ -3808,7 +3811,7 @@
     'provider-import-run': () => Admin.providerImportRun(),
     'provider-import-all': () => Admin.providerImportAll(),
     'services-delete-all': () => Admin.deleteAllServices(),
-    'open-refill-terms': (el, e) => { e.preventDefault(); Order.openRefillTerms(); },
+    'open-refill-terms': (el, e) => { e.preventDefault(); Menu.closeSidebar(); Order.openRefillTerms(); },
     'flag-tool': (el, e) => { if (!/^https:/i.test(el.getAttribute('href') || '')) { e.preventDefault(); Toast.info('Alat cek belum tersedia', 'Tautan alat cek Flag of Review belum diatur oleh admin.'); } }
   };
 
