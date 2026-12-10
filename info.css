@@ -153,3 +153,14 @@
 .pay__body p{margin:0}
 .pay--off{opacity:.55}
 .pay--off .pay__head{cursor:not-allowed}
+
+.pay__body{display:grid;gap:8px}
+.pay__body p{margin:0}
+.pay-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pay-opt:disabled{opacity:.55;cursor:not-allowed}
+.pay-opt.is-on{border-color:var(--blue-line);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.pay-opt__dot{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--border-strong,var(--muted))}
+.pay-opt.is-on .pay-opt__dot{border-color:var(--blue-bright);background:radial-gradient(circle,var(--blue-bright) 45%,transparent 50%)}
+.pay-opt__txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pay-opt__txt small{color:var(--muted);font-size:12px;line-height:1.35}
+.pay-opt .pay__badge--off{flex:none}

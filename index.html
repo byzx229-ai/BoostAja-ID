@@ -511,16 +511,40 @@
               <section class="card panel-card pay-card" id="deposit-method-card" aria-labelledby="pay-title">
                 <h3 class="section-title" id="pay-title">1. Pilih Pembayaran</h3>
                 <div class="pay-list">
-                  <details class="pay" open>
+                  <details class="pay" name="pay-method" open>
                     <summary class="pay__head"><span class="pay__name"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>QRIS</span><span class="pay__badge">Dipilih</span><svg class="icon pay__chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-                    <div class="pay__body">
-                      <p>Dynamic QRIS. Bayar dari aplikasi bank atau e-wallet apa pun. Saldo masuk otomatis setelah pembayaran terverifikasi.</p>
+                    <div class="pay__body" role="radiogroup" aria-label="QRIS">
+                      <button type="button" class="pay-opt is-on" role="radio" aria-checked="true"><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>Dynamic QRIS</strong><small>Semua bank dan e-wallet. Saldo masuk otomatis.</small></span></button>
                     </div>
                   </details>
-                  <div class="pay pay--off" aria-disabled="true"><div class="pay__head"><span class="pay__name">Transfer Bank</span><span class="pay__badge pay__badge--off">Segera</span></div></div>
-                  <div class="pay pay--off" aria-disabled="true"><div class="pay__head"><span class="pay__name">Virtual Account</span><span class="pay__badge pay__badge--off">Segera</span></div></div>
-                  <div class="pay pay--off" aria-disabled="true"><div class="pay__head"><span class="pay__name">Convenience Store</span><span class="pay__badge pay__badge--off">Segera</span></div></div>
+                  <details class="pay" name="pay-method">
+                    <summary class="pay__head"><span class="pay__name"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Transfer Bank</span><svg class="icon pay__chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                    <div class="pay__body" role="radiogroup" aria-label="Transfer Bank">
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>BCA</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>BRI</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>BNI</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>Mandiri</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                    </div>
+                  </details>
+                  <details class="pay" name="pay-method">
+                    <summary class="pay__head"><span class="pay__name"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Virtual Account</span><svg class="icon pay__chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                    <div class="pay__body" role="radiogroup" aria-label="Virtual Account">
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>BCA Virtual Account</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>BRI Virtual Account</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>BNI Virtual Account</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>Mandiri Virtual Account</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>Permata Virtual Account</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                    </div>
+                  </details>
+                  <details class="pay" name="pay-method">
+                    <summary class="pay__head"><span class="pay__name"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Convenience Store</span><svg class="icon pay__chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                    <div class="pay__body" role="radiogroup" aria-label="Convenience Store">
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>Alfamart</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                      <button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>Indomaret</strong><small>Segera tersedia</small></span><span class="pay__badge pay__badge--off">Belum aktif</span></button>
+                    </div>
+                  </details>
                 </div>
+                <p class="field__hint">Metode selain QRIS aktif setelah penyedia pembayarannya terhubung.</p>
               </section>
 
               <section class="card panel-card" id="deposit-form-card">
