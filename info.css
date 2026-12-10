@@ -98,3 +98,40 @@
 .ptile__label{font-size:12px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .ptile.is-active{border-color:var(--pc);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 20%,transparent),color-mix(in srgb,var(--pc) 6%,transparent));box-shadow:0 0 0 1px var(--pc) inset,0 6px 18px -8px var(--pc)}
 .ptile.is-empty{opacity:.45}
+
+/* ===== Form pesan: tombol platform (pil), dropdown berpencarian, saldo ===== */
+.platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (min-width:560px){.platform-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (min-width:900px){.platform-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.ptile{flex-direction:row;gap:10px;min-height:46px;padding:10px 12px;justify-content:center}
+.ptile__icon{width:20px;height:20px;flex:none}
+.ptile__label{font-size:13.5px}
+
+.pick-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden}
+.pick{position:relative}
+.pick__btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:12px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg-2);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s var(--ease)}
+.pick__btn:hover:not(:disabled),.pick__btn[aria-expanded="true"]{border-color:var(--blue-line)}
+.pick__btn:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px}
+.pick__btn:disabled{opacity:.55;cursor:not-allowed}
+.pick__btn.is-placeholder .pick__label{color:var(--muted)}
+.pick__label{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.pick__chev{width:18px;height:18px;flex:none;color:var(--text-soft);transition:transform .2s var(--ease)}
+.pick__btn[aria-expanded="true"] .pick__chev{transform:rotate(180deg)}
+.pick__panel,.combo__list{position:absolute;left:0;right:0;z-index:40;margin-top:6px;border-radius:var(--radius);border:1px solid var(--border-strong,var(--border));background:var(--card);box-shadow:0 18px 40px -12px rgba(0,0,0,.65);overflow:hidden}
+.pick__search{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit;outline:none}
+.pick__list,.combo__list{list-style:none;margin:0;padding:6px;max-height:min(46vh,320px);overflow-y:auto;overscroll-behavior:contain}
+.pick__list li,.combo__list li{padding:11px 12px;border-radius:10px;cursor:pointer;line-height:1.35;overflow-wrap:anywhere;font-size:14px}
+.pick__list li:hover,.combo__list li:hover,.pick__list li.is-on{background:color-mix(in srgb,var(--blue) 18%,transparent)}
+.pick__empty,.combo__empty{color:var(--muted);text-align:center;cursor:default!important;padding:22px 12px!important}
+.pick__empty:hover,.combo__empty:hover{background:transparent!important}
+
+.combo{position:relative}
+.combo input{width:100%;box-sizing:border-box;padding-right:44px}
+.combo__icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--text-soft);pointer-events:none}
+.combo__list{top:100%}
+.combo__name{display:block;color:var(--text)}
+.combo__meta{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+
+.order-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.readout{min-height:48px;display:flex;align-items:center;padding:12px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg-2);font-weight:700;overflow-wrap:anywhere}
+#order-total{color:var(--blue-bright)}

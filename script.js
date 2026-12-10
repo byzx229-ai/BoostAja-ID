@@ -880,10 +880,149 @@
     }
   };
 
+
+  /* ===== Dropdown dengan pencarian (Kategori & Layanan) + kotak Cari Layanan ===== */
+  const Pick = {
+    list: [],
+    init() {
+      $$('select[data-pick]').forEach((sel) => {
+        if (sel.dataset.pickReady) return;
+        sel.dataset.pickReady = '1';
+        const wrap = document.createElement('div');
+        wrap.className = 'pick';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pick__btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        const lab = document.createElement('span');
+        lab.className = 'pick__label';
+        btn.appendChild(lab);
+        btn.insertAdjacentHTML('beforeend', '<svg class="icon pick__chev" aria-hidden="true"><use href="#i-chevron"/></svg>');
+        const panel = document.createElement('div');
+        panel.className = 'pick__panel';
+        panel.hidden = true;
+        const q = document.createElement('input');
+        q.type = 'text';
+        q.className = 'pick__search';
+        q.autocomplete = 'off';
+        q.placeholder = sel.dataset.pick || 'Cari...';
+        const ul = document.createElement('ul');
+        ul.className = 'pick__list';
+        ul.setAttribute('role', 'listbox');
+        panel.appendChild(q);
+        panel.appendChild(ul);
+        wrap.appendChild(btn);
+        wrap.appendChild(panel);
+        sel.insertAdjacentElement('afterend', wrap);
+        const o = { sel, wrap, btn, lab, panel, q, ul };
+        Pick.list.push(o);
+        btn.addEventListener('click', () => (panel.hidden ? Pick.open(o) : Pick.close(o)));
+        q.addEventListener('input', () => Pick.render(o));
+        q.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { Pick.close(o); btn.focus(); }
+          if (e.key === 'Enter') { e.preventDefault(); const f = ul.querySelector('li[data-v]'); if (f) Pick.choose(o, f.dataset.v); }
+        });
+        ul.addEventListener('click', (e) => {
+          const li = e.target.closest('li[data-v]');
+          if (li) Pick.choose(o, li.dataset.v);
+        });
+        new MutationObserver(() => Pick.sync(o)).observe(sel, { childList: true, attributes: true, attributeFilter: ['disabled'] });
+        Pick.sync(o);
+      });
+      if (!Pick.bound) {
+        Pick.bound = true;
+        document.addEventListener('click', (e) => {
+          Pick.list.forEach((o) => { if (!o.panel.hidden && !o.wrap.contains(e.target)) Pick.close(o); });
+          const c = byId('order-search-combo');
+          const hit = e.target.closest && e.target.closest('#order-search-list li[data-id]');
+          if (hit) { Combo.pick(hit.dataset.id); return; }
+          if (c && !c.contains(e.target)) Combo.close();
+          else if (e.target.id === 'order-search') Combo.render();
+        });
+      }
+    },
+    open(o) {
+      Pick.list.forEach((x) => { if (x !== o) Pick.close(x); });
+      if (o.sel.disabled) return;
+      o.panel.hidden = false;
+      o.btn.setAttribute('aria-expanded', 'true');
+      o.q.value = '';
+      Pick.render(o);
+      o.q.focus({ preventScroll: true });
+    },
+    close(o) { o.panel.hidden = true; o.btn.setAttribute('aria-expanded', 'false'); },
+    choose(o, v) {
+      o.sel.value = v;
+      o.sel.dispatchEvent(new Event('change', { bubbles: true }));
+      Pick.close(o);
+      Pick.sync(o);
+    },
+    render(o) {
+      const term = o.q.value.trim().toLowerCase();
+      clear(o.ul);
+      let n = 0;
+      Array.from(o.sel.options).forEach((opt) => {
+        if (!opt.value) return;
+        if (term && opt.text.toLowerCase().indexOf(term) === -1) return;
+        if (n >= 200) return;
+        const li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        li.dataset.v = opt.value;
+        li.textContent = opt.text;
+        if (opt.value === o.sel.value) li.classList.add('is-on');
+        o.ul.appendChild(li);
+        n++;
+      });
+      if (!n) { const li = document.createElement('li'); li.className = 'pick__empty'; li.textContent = 'Tidak ada data ditemukan.'; o.ul.appendChild(li); }
+    },
+    sync(o) {
+      const opt = o.sel.options[o.sel.selectedIndex];
+      o.lab.textContent = opt ? opt.text : '';
+      o.btn.classList.toggle('is-placeholder', !o.sel.value);
+      o.btn.disabled = o.sel.disabled;
+      if (!o.panel.hidden) Pick.render(o);
+    },
+    syncAll() { Pick.list.forEach(Pick.sync); }
+  };
+  const Combo = {
+    open() { const l = byId('order-search-list'); if (l) { l.hidden = false; byId('order-search').setAttribute('aria-expanded', 'true'); } },
+    close() { const l = byId('order-search-list'); if (l) { l.hidden = true; byId('order-search').setAttribute('aria-expanded', 'false'); } },
+    render() {
+      const l = byId('order-search-list');
+      const term = val('order-search').trim().toLowerCase();
+      if (!l) return;
+      if (!term) { Combo.close(); return; }
+      clear(l);
+      const hits = State.catalog.items.filter((i) => i.name.toLowerCase().indexOf(term) !== -1 || catLabel(i.category).toLowerCase().indexOf(term) !== -1).slice(0, 30);
+      if (!hits.length) {
+        const li = document.createElement('li'); li.className = 'combo__empty'; li.textContent = 'Tidak ada data ditemukan.'; l.appendChild(li);
+      }
+      hits.forEach((i) => {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        li.dataset.id = i.id;
+        const a = document.createElement('span'); a.className = 'combo__name'; a.textContent = i.name;
+        const b = document.createElement('span'); b.className = 'combo__meta';
+        b.textContent = catLabel(i.category) + (Number.isFinite(i.price) ? ' · ' + Fmt.rupiah(i.price) + ' / 1.000' : '');
+        li.appendChild(a); li.appendChild(b);
+        l.appendChild(li);
+      });
+      Combo.open();
+    },
+    pick(id) {
+      Combo.close();
+      const s = byId('order-search'); if (s) s.value = '';
+      Order.apply(id);
+    }
+  };
+
   const Order = {
     pending: null,
     enter() {
       if (!State.catalog.attempted) Catalog.load();
+      Pick.init();
+      Order.showBalance();
       Order.refreshOptions();
       Order.setupInfo();
       if (Order.pending) { Order.apply(Order.pending); Order.pending = null; }
@@ -922,7 +1061,13 @@
       Platform.sync();
       Order.showInfo();
     },
+    showBalance() {
+      const u = Profile.user();
+      const bal = u.balance === undefined || u.balance === null ? NaN : Number(u.balance);
+      setText('order-saldo', Number.isFinite(bal) ? Fmt.rupiah(bal) : 'Rp -');
+    },
     showInfo() {
+      Pick.syncAll();
       const s = Order.selected();
       const qty = byId('order-quantity');
       show(byId('order-service-info'), Boolean(s));
@@ -986,7 +1131,8 @@
         ['order-category', val('order-category') ? '' : 'Pilih kategori.'],
         ['order-service', s ? '' : 'Pilih layanan.'],
         ['order-target', Check.target(target)],
-        ['order-quantity', qErr]
+        ['order-quantity', qErr],
+        ['order-agree', byId('order-agree') && byId('order-agree').checked ? '' : 'Centang persetujuan sebelum memesan.']
       ]);
       if (!ok) return;
       if (Order.lock.active) { Order.focusLock(); return; }
@@ -1999,6 +2145,7 @@
       setText('user-name', u.name || u.username || (u.email ? u.email.split('@')[0] : 'Pelanggan'));
       const bal = u.balance === undefined || u.balance === null ? NaN : Number(u.balance);
       setText('balance-amount', Fmt.rupiah(bal));
+      if (byId('order-saldo')) Order.showBalance();
       setText('balance-status', Number.isFinite(bal) ? 'Saldo dari server' : State.session ? 'Saldo belum tersedia' : 'Belum terhubung ke server');
       show(byId('connection-banner'), !State.session);
       applyAccess();
@@ -3710,6 +3857,7 @@
     if (t.id) Validate.clear(t.id);
     if (t.id === 'catalog-search') onCatalogSearch(t.value);
     else if (t.id === 'orders-search') onOrdersSearch(t.value);
+    else if (t.id === 'order-search') Combo.render();
     else if (t.id === 'order-quantity') Order.updateTotal();
     else if (t.id === 'order-target') Order.onTarget();
     else if (t.id === 'provider-search') Admin.providerRender();

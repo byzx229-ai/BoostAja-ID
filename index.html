@@ -803,8 +803,17 @@
               <section class="card panel-card">
                 <form id="form-order" novalidate>
                   <div class="field">
+                    <label for="order-search">Cari Layanan</label>
+                    <div class="combo" id="order-search-combo">
+                      <input id="order-search" type="text" autocomplete="off" autocapitalize="none" placeholder="Ketik nama layanan..." role="combobox" aria-expanded="false" aria-controls="order-search-list">
+                      <svg class="icon combo__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                      <ul class="combo__list" id="order-search-list" role="listbox" hidden></ul>
+                    </div>
+                  </div>
+
+                  <div class="field">
                     <label for="order-category">Kategori</label>
-                    <select id="order-category" name="category" required>
+                    <select id="order-category" name="category" class="pick-native" data-pick="Cari kategori..." required>
                       <option value="">Pilih kategori</option>
                     </select>
                     <p class="field__error" data-error-for="order-category"></p>
@@ -812,7 +821,7 @@
 
                   <div class="field">
                     <label for="order-service">Layanan</label>
-                    <select id="order-service" name="service" required disabled>
+                    <select id="order-service" name="service" class="pick-native" data-pick="Cari layanan..." required disabled>
                       <option value="">Pilih kategori terlebih dahulu</option>
                     </select>
                     <p class="field__error" data-error-for="order-service"></p>
@@ -851,14 +860,18 @@
                     <p class="field__error" data-error-for="order-quantity"></p>
                   </div>
 
-                  <div class="order-total">
-                    <span>Total Perkiraan</span>
-                    <strong id="order-total">Rp -</strong>
+                  <div class="order-pair">
+                    <div class="field"><label>Total Harga</label><div class="readout" id="order-total" aria-live="polite">Rp -</div></div>
+                    <div class="field"><label>Saldo</label><div class="readout" id="order-saldo">Rp -</div></div>
                   </div>
-                  <p class="field__hint" id="order-balance-hint">Saldo akan diperiksa oleh server saat pesanan dikirim.</p>
+
+                  <div class="field field--check">
+                    <label class="check"><input type="checkbox" id="order-agree"><span>Saya telah membaca info order dan menyetujui <a href="#order" data-action="open-refill-terms">Syarat &amp; Ketentuan</a></span></label>
+                    <p class="field__error" data-error-for="order-agree"></p>
+                  </div>
 
                   <button type="submit" class="btn btn--primary btn--block btn--lg" id="btn-order-submit">
-                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Lanjutkan Pesanan</span>
+                    <span class="btn__spinner spinner" hidden></span><span class="btn__label">Buat Pesanan</span>
                   </button>
                   <button type="button" class="btn btn--ghost btn--block" data-action="reset-order">Reset Formulir</button>
                 </form>
