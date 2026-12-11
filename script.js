@@ -60,6 +60,8 @@
     monitoring: { title: 'Monitoring Layanan', access: 'auth' },
     tickets: { title: 'Tiket Bantuan', access: 'auth' },
     voucher: { title: 'Tukar Voucher', access: 'auth' },
+    referral: { title: 'Referal', access: 'auth' },
+    'admin-payouts': { title: 'Penarikan Komisi', access: 'auth', admin: true, owner: true },
     'admin-tickets': { title: 'Tiket Pelanggan', access: 'auth', admin: true, perms: ['support.manage'] },
     'admin-vouchers': { title: 'Kelola Voucher', access: 'auth', admin: true, owner: true },
     'admin-blog': { title: 'Kelola Blog', access: 'auth', admin: true, owner: true },
@@ -2061,6 +2063,7 @@
   const Session = {
     set(user) {
       State.session = { user: user };
+      if (window.BoostAjaPages && window.BoostAjaPages.afterLogin) window.BoostAjaPages.afterLogin();
       Profile.render();
       Dashboard.renderSession();
     },
@@ -3978,7 +3981,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = { Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router };

@@ -700,11 +700,172 @@
     add(v.body, s6);
   }
 
+
+  /* ---------------- REFERAL ---------------- */
+  var REF_KEY = 'ba_ref';
+  function refStore(v) { try { if (v) localStorage.setItem(REF_KEY, v); else localStorage.removeItem(REF_KEY); } catch (e) { /* abaikan */ } }
+  function refRead() { try { return localStorage.getItem(REF_KEY) || ''; } catch (e) { return ''; } }
+  function captureRef() {
+    var m = /[?&]ref=([A-Za-z0-9]{8})\b/.exec(location.hash || '') || /[?&]ref=([A-Za-z0-9]{8})\b/.exec(location.search || '');
+    if (m) refStore(m[1].toUpperCase());
+  }
+  captureRef();
+  window.addEventListener('hashchange', captureRef);
+  var REF_MSG = {
+    REFERRAL_INVALID: 'Kode referal tidak ditemukan.', REFERRAL_SELF: 'Kamu tidak bisa memakai kode referalmu sendiri.',
+    REFERRAL_ALREADY: 'Akunmu sudah terhubung dengan kode referal.', REFERRAL_RATE_LIMIT: 'Terlalu banyak percobaan salah. Coba lagi 10 menit lagi.',
+    REFERRAL_TOO_LATE: 'Kode referal hanya bisa dipakai di 7 hari pertama dan sebelum membuat pesanan.'
+  };
+  // Dipanggil setelah login: pasang kode referal dari tautan (sekali).
+  var refBusy = false;
+  function afterLogin() {
+    var c = refRead();
+    if (!c || refBusy || !B().siteRpc) return;
+    refBusy = true;
+    B().siteRpc('apply_referral', { p_code: c }).then(function (r) {
+      refStore('');
+      if (r && r.ok) ok('Kode referal terpasang', 'Pemilik kode akan mendapat komisi dari pesananmu.');
+    }).catch(function () { /* coba lagi pada login berikutnya */ }).then(function () { refBusy = false; });
+  }
+  var PAYOUT_MSG = {
+    PAYOUT_MIN_BALANCE: 'Minimal pencairan ke saldo Rp1.000.', PAYOUT_MIN_EWALLET: 'Minimal penarikan ke e-wallet Rp10.000.',
+    REFERRAL_INSUFFICIENT: 'Saldo komisi tidak cukup.', PAYOUT_METHOD_INVALID: 'Pilih e-wallet yang tersedia.',
+    PAYOUT_NUMBER_INVALID: 'Nomor e-wallet harus 8-16 digit angka.', PAYOUT_NAME_INVALID: 'Nama pemilik akun 2-60 karakter.',
+    PAYOUT_PENDING_LIMIT: 'Masih ada 3 permintaan penarikan yang menunggu. Tunggu diproses dulu.', PAYOUT_FINAL: 'Permintaan ini sudah diproses.'
+  };
+  function perr(e, title) {
+    var m = e && PAYOUT_MSG[e.code];
+    err(m ? { message: m } : e, title);
+  }
+  var PST = { completed: ['Masuk saldo', 'ok'], pending: ['Menunggu', 'warn'], paid: ['Sudah dibayar', 'ok'], rejected: ['Ditolak', 'bad'] };
+  function stat(label, value) {
+    var c = h('div', 'card hl-stat');
+    add(c, h('span', 'muted', label), h('strong', null, value));
+    return c;
+  }
+  function renderReferral(v) {
+    busy(v.body);
+    B().siteRpc('my_referral').then(function (info) {
+      clr(v.body);
+      var link = location.origin + location.pathname + '#register?ref=' + info.code;
+      var share = section('Kode & Tautan Referalmu');
+      add(share, h('p', 'muted', 'Bagikan tautan ini. Setiap kali pesanan temanmu SELESAI, kamu mendapat komisi 1% dari nilai pesanannya, tanpa mengurangi apa pun dari temanmu.'));
+      add(share, h('p', null, 'Kode: ' + info.code), code(link));
+      var g = h('div', 'hl-cards');
+      add(g, stat('Teman terdaftar', String(info.referred_count)), stat('Total komisi', rp(info.total_earned)), stat('Bisa ditarik', rp(info.available)),
+        stat('Menunggu diproses', rp(info.pending)), stat('Sudah ditarik', rp(info.withdrawn)));
+      add(v.body, share, g);
+
+      // pakai kode orang lain
+      if (!info.has_referrer) {
+        var f0 = h('form', 'card hl-card');
+        var ci = input('text', 8, 'Kode referal teman'); ci.style.textTransform = 'uppercase';
+        var cb = btn('Pakai Kode', 'btn--primary'); cb.type = 'submit';
+        add(f0, h('h4', null, 'Punya Kode Referal?'), field('Kode dari temanmu', ci, 'rf-code', 'Hanya bisa dipakai di 7 hari pertama akun dan sebelum kamu membuat pesanan.'), cb);
+        f0.addEventListener('submit', function (e) {
+          e.preventDefault(); cb.disabled = true;
+          B().siteRpc('apply_referral', { p_code: ci.value }).then(function (r) {
+            if (r && r.ok) { ok('Kode terpasang', 'Terima kasih!'); render('referral'); }
+            else err({ message: REF_MSG[r && r.code] || 'Kode tidak bisa dipakai.' }, 'Gagal');
+          }).catch(function (e2) { err(e2, 'Gagal'); }).then(function () { cb.disabled = false; });
+        });
+        add(v.body, f0);
+      }
+
+      // tarik ke saldo
+      var f1 = h('form', 'card hl-card');
+      var a1 = input('number', 0, 'Nominal (Rp)'); a1.min = 1000; a1.step = 1;
+      var b1 = btn('Cairkan ke Saldo Akun', 'btn--primary'); b1.type = 'submit';
+      add(f1, h('h4', null, 'Tukar ke Saldo Akun'), field('Nominal (min Rp1.000)', a1, 'rf-bal', 'Langsung masuk ke saldo akun BoostAja dan bisa dipakai memesan.'), b1);
+      f1.addEventListener('submit', function (e) {
+        e.preventDefault(); b1.disabled = true;
+        B().siteRpc('referral_to_balance', { p_amount: Number(a1.value) }).then(function (r) {
+          ok('Berhasil', rp(r.amount) + ' masuk ke saldo akun.');
+          if (UI().refreshBalance) UI().refreshBalance();
+          render('referral');
+        }).catch(function (e2) { perr(e2, 'Gagal mencairkan'); }).then(function () { b1.disabled = false; });
+      });
+      // tarik ke ewallet
+      var f2 = h('form', 'card hl-card');
+      var m2 = document.createElement('select');
+      [['DANA', 'DANA'], ['OVO', 'OVO'], ['GOPAY', 'GoPay'], ['SHOPEEPAY', 'ShopeePay'], ['LINKAJA', 'LinkAja']].forEach(function (x) { var o = h('option', null, x[1]); o.value = x[0]; m2.appendChild(o); });
+      var n2 = input('text', 20, 'Nomor e-wallet'); n2.setAttribute('inputmode', 'numeric');
+      var p2 = input('text', 60, 'Nama pemilik akun');
+      var a2 = input('number', 0, 'Nominal (Rp)'); a2.min = 10000; a2.step = 1;
+      var b2 = btn('Ajukan Penarikan', 'btn--primary'); b2.type = 'submit';
+      add(f2, h('h4', null, 'Tarik ke E-Wallet'), field('E-wallet', m2, 'rf-ew'), field('Nomor e-wallet', n2, 'rf-num'), field('Nama pemilik akun', p2, 'rf-name'),
+        field('Nominal (min Rp10.000)', a2, 'rf-ewamt', 'Dibayar manual oleh admin ke nomor yang kamu isi. Pastikan nomor benar; kesalahan nomor bukan tanggung jawab kami.'), b2);
+      f2.addEventListener('submit', function (e) {
+        e.preventDefault(); b2.disabled = true;
+        B().siteRpc('referral_request_ewallet', { p_amount: Number(a2.value), p_method: m2.value, p_number: n2.value, p_name: p2.value }).then(function (r) {
+          ok('Permintaan terkirim', rp(r.amount) + ' akan dikirim ke e-walletmu setelah diproses admin.');
+          render('referral');
+        }).catch(function (e2) { perr(e2, 'Gagal mengajukan'); }).then(function () { b2.disabled = false; });
+      });
+      var forms = h('div', 'hl-cards'); add(forms, f1, f2); add(v.body, forms);
+
+      // riwayat
+      var hist = h('div'); add(v.body, h('h4', 'hl-sub', 'Riwayat'), hist); busy(hist);
+      B().siteRpc('my_referral_history').then(function (hd) {
+        clr(hist);
+        var any = false;
+        (hd.payouts || []).forEach(function (p) {
+          any = true;
+          var k = PST[p.status] || [p.status, 'info'];
+          add(hist, add(h('div', 'card hl-row'), add(h('div'), h('strong', null, (p.kind === 'balance' ? 'Ke saldo akun' : 'E-wallet ' + p.method + ' ••' + (p.account_tail || '')) + ' • ' + rp(p.amount)),
+            h('div', 'muted', dt(p.created_at) + (p.note ? ' • ' + p.note : ''))), badge(k[0], k[1])));
+        });
+        (hd.commissions || []).forEach(function (c) {
+          any = true;
+          add(hist, add(h('div', 'card hl-row'), add(h('div'), h('strong', null, 'Komisi dari ' + c.who), h('div', 'muted', dt(c.created_at) + ' • pesanan ' + rp(c.order_total))), badge('+ ' + rp(c.amount), 'ok')));
+        });
+        if (!any) add(hist, empty('Belum ada riwayat', 'Komisi muncul setelah pesanan temanmu selesai.'));
+      }).catch(function (e) { clr(hist); err(e, 'Riwayat gagal dimuat'); });
+    }).catch(function (e) { clr(v.body); err(e, 'Referal gagal dimuat'); });
+  }
+
+  /* ---------------- ADMIN: PENARIKAN KOMISI (Owner) ---------------- */
+  function renderAdminPayouts(v) {
+    clr(v.body);
+    var tabs = h('div', 'hl-actions'), list = h('div', 'hl-list');
+    add(v.body, tabs, list);
+    var cur = window.__poFilter == null ? 'pending' : window.__poFilter;
+    [['pending', 'Menunggu'], ['paid', 'Dibayar'], ['rejected', 'Ditolak'], ['', 'Semua']].forEach(function (f) {
+      add(tabs, btn(f[1], f[0] === cur ? 'btn--primary btn--sm' : 'btn--ghost btn--sm', function () { window.__poFilter = f[0]; render('admin-payouts'); }));
+    });
+    busy(list);
+    B().siteRpc('admin_list_payouts', { p_status: cur || null }).then(function (rows) {
+      clr(list);
+      if (!rows || !rows.length) { add(list, empty('Tidak ada permintaan', 'Permintaan penarikan e-wallet akan tampil di sini.')); return; }
+      rows.forEach(function (r) {
+        var k = PST[r.status] || [r.status, 'info'];
+        var row = h('div', 'card hl-row hl-row--col');
+        add(row, add(h('div', 'hl-row__top'), h('strong', null, rp(r.amount) + ' • ' + r.method), badge(k[0], k[1])));
+        add(row, h('div', null, r.account_number + ' a.n. ' + r.account_name), h('div', 'muted', 'Pelanggan: ' + r.customer + ' • ' + dt(r.created_at) + (r.note ? ' • ' + r.note : '')));
+        if (r.status === 'pending') {
+          var act = h('div', 'hl-actions');
+          var go = function (a) {
+            B().siteRpc('admin_process_payout', { p_id: r.id, p_action: a, p_note: null }).then(function () { ok(a === 'paid' ? 'Ditandai dibayar' : 'Ditolak, komisi dikembalikan'); render('admin-payouts'); })
+              .catch(function (e) { perr(e, 'Gagal'); });
+          };
+          add(act, btn('Sudah Saya Transfer', 'btn--primary btn--sm', function () {
+            var M = UI().Modal;
+            if (M && M.confirm) M.confirm({ title: 'Tandai sudah dibayar?', message: 'Pastikan kamu sudah mentransfer ' + rp(r.amount) + ' ke ' + r.method + ' ' + r.account_number + '. Tindakan ini tidak bisa dibatalkan.', confirmText: 'Sudah Transfer' }).then(function (y) { if (y) go('paid'); });
+            else go('paid');
+          }), btn('Tolak', 'btn--danger-ghost btn--sm', function () { go('rejected'); }));
+          add(row, act);
+        }
+        add(list, row);
+      });
+    }).catch(function (e) { clr(list); err(e, 'Penarikan gagal dimuat'); });
+  }
+
   /* ---------------- DAFTAR HALAMAN ---------------- */
   var PAGES = {
     contact: { t: 'Kontak Kami', s: 'Pilih jalur bantuan yang paling nyaman.', r: renderContact },
     terms: { t: 'Ketentuan Layanan', s: 'Aturan penggunaan BoostAja.ID.', r: renderTerms },
     docs: { t: 'Dokumentasi API', s: 'Pesan layanan dari program kamu sendiri lewat API.', r: renderDocs },
+    referral: { t: 'Referal', s: 'Ajak teman, dapatkan komisi 1% dari pesanan mereka yang selesai.', r: renderReferral },
     faq: { t: 'Pertanyaan Umum', s: 'Jawaban untuk pertanyaan yang sering muncul.', r: renderFaq },
     status: { t: 'Status Pesanan', s: 'Cek status pesanan tanpa perlu masuk.', r: renderStatus },
     updates: { t: 'Pembaruan Layanan', s: 'Perubahan harga dan status layanan terbaru.', r: renderUpdates, refresh: true },
@@ -715,6 +876,7 @@
     'admin-tickets': { t: 'Tiket Pelanggan', s: 'Balas dan tutup tiket bantuan.', r: renderAdminTickets, refresh: true },
     'admin-vouchers': { t: 'Kelola Voucher', s: 'Buat dan atur voucher saldo (Owner).', r: renderAdminVouchers },
     'admin-site': { t: 'Pengaturan Situs', s: 'Atur info kontak yang tampil di website (Owner).', r: renderAdminSite },
+    'admin-payouts': { t: 'Penarikan Komisi', s: 'Proses permintaan penarikan komisi e-wallet (Owner).', r: renderAdminPayouts },
     'admin-blog': { t: 'Kelola Blog', s: 'Tulis dan terbitkan artikel (Owner).', r: renderAdminBlog }
   };
   function render(name) {
@@ -735,5 +897,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
-  window.BoostAjaPages = { names: Object.keys(PAGES), enter: render };
+  window.BoostAjaPages = { names: Object.keys(PAGES), enter: render, afterLogin: afterLogin };
 })();
