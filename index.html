@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="tema.css">
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="info.css">
+  <link rel="stylesheet" href="halaman.css">
 </head>
 <body data-layout="public">
 
@@ -151,14 +152,23 @@
           <p class="nav-group__label">Deposit</p>
           <a href="#deposit" class="nav-link" data-nav="deposit"><svg class="icon"><use href="#i-wallet"/></svg><span>Isi Saldo (Deposit)</span></a>
           <a href="#transactions" class="nav-link" data-nav="transactions"><svg class="icon"><use href="#i-file"/></svg><span>Riwayat Transaksi</span></a>
+          <a href="#voucher" class="nav-link" data-nav="voucher"><svg class="icon"><use href="#i-wallet"/></svg><span>Tukar Voucher</span></a>
         </div>
         <div class="nav-group">
           <p class="nav-group__label">Layanan</p>
           <a href="#catalog" class="nav-link" data-nav="catalog"><svg class="icon"><use href="#i-grid"/></svg><span>Daftar Layanan</span></a>
+          <a href="#updates" class="nav-link" data-nav="updates"><svg class="icon"><use href="#i-refresh"/></svg><span>Pembaruan</span></a>
+          <a href="#monitoring" class="nav-link" data-nav="monitoring"><svg class="icon"><use href="#i-clock"/></svg><span>Monitoring</span></a>
         </div>
         <div class="nav-group">
           <p class="nav-group__label">Bantuan</p>
           <a href="#order" class="nav-link" data-action="open-refill-terms"><svg class="icon"><use href="#i-info"/></svg><span>Ketentuan Refill</span></a>
+          <a href="#tickets" class="nav-link" data-nav="tickets"><svg class="icon"><use href="#i-chat"/></svg><span>Tiket Bantuan</span></a>
+          <a href="#blog" class="nav-link" data-nav="blog"><svg class="icon"><use href="#i-file"/></svg><span>Blog</span></a>
+          <a href="#status" class="nav-link" data-nav="status"><svg class="icon"><use href="#i-info"/></svg><span>Status Pesanan</span></a>
+          <a href="#contact" class="nav-link" data-nav="contact"><svg class="icon"><use href="#i-chat"/></svg><span>Kontak Kami</span></a>
+          <a href="#faq" class="nav-link" data-nav="faq"><svg class="icon"><use href="#i-info"/></svg><span>Pertanyaan Umum</span></a>
+          <a href="#terms" class="nav-link" data-nav="terms"><svg class="icon"><use href="#i-file"/></svg><span>Ketentuan Layanan</span></a>
         </div>
         <div class="sidebar__section" data-admin-only hidden>
           <p class="sidebar__label" id="sidebar-panel-label">Panel</p>
@@ -170,6 +180,9 @@
           <a href="#admin-customers" class="nav-link" data-nav="admin-customers" data-perm="customers.list" hidden><svg class="icon"><use href="#i-user"/></svg><span>Manajemen Pelanggan</span></a>
           <a href="#admin-staff" class="nav-link" data-nav="admin-staff" data-owner-only hidden><svg class="icon"><use href="#i-shield"/></svg><span>Manajemen Staff</span></a>
           <a href="#admin-activity" class="nav-link" data-nav="admin-activity"><svg class="icon"><use href="#i-file"/></svg><span>Aktivitas</span></a>
+          <a href="#admin-tickets" class="nav-link" data-nav="admin-tickets" data-perm="support.manage" hidden><svg class="icon"><use href="#i-chat"/></svg><span>Tiket Pelanggan</span></a>
+          <a href="#admin-vouchers" class="nav-link" data-nav="admin-vouchers" data-owner-only hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Kelola Voucher</span></a>
+          <a href="#admin-blog" class="nav-link" data-nav="admin-blog" data-owner-only hidden><svg class="icon"><use href="#i-file"/></svg><span>Kelola Blog</span></a>
         </div>
       </nav>
 
@@ -1757,6 +1770,11 @@
           </div>
           <div class="site-footer__links">
             <a href="#catalog" data-nav="catalog">Katalog</a>
+            <a href="#blog" data-nav="blog">Blog</a>
+            <a href="#faq" data-nav="faq">FAQ</a>
+            <a href="#status" data-nav="status">Status Pesanan</a>
+            <a href="#contact" data-nav="contact">Kontak</a>
+            <a href="#terms" data-nav="terms">Ketentuan</a>
             <a href="#login" data-nav="login">Masuk</a>
             <a href="#register" data-nav="register">Daftar</a>
             <a href="https://wa.me/6289674334587" target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -1920,6 +1938,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
   <script src="supabase.js" defer></script>
+  <script src="halaman.js" defer></script>
   <script src="script.js" defer></script>
   <script src="tema.js" defer></script>
 </body>

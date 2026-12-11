@@ -199,6 +199,18 @@
   }
 
   var RPC_MESSAGES = {
+    SUBJECT_INVALID: 'Subjek harus 3-120 karakter.',
+    MESSAGE_INVALID: 'Pesan harus 1-2000 karakter.',
+    VALUE_INVALID: 'Ada isian yang tidak valid.',
+    TICKET_LIMIT: 'Anda masih punya 5 tiket terbuka. Tutup salah satu dulu.',
+    TICKET_CLOSED: 'Tiket ini sudah ditutup.',
+    TICKET_FULL: 'Percakapan tiket sudah penuh. Buat tiket baru.',
+    VOUCHER_AMOUNT_INVALID: 'Nominal voucher 1.000 sampai 5.000.000.',
+    VOUCHER_USES_INVALID: 'Batas pemakaian 1 sampai 100.000.',
+    VOUCHER_EXPIRY_INVALID: 'Tanggal kedaluwarsa harus di masa depan.',
+    VOUCHER_CODE_INVALID: 'Kode voucher: 4-32 karakter huruf besar, angka, - atau _.',
+    VOUCHER_CODE_TAKEN: 'Kode voucher sudah dipakai.',
+    TITLE_INVALID: 'Judul harus 3-140 karakter.',
     SELF_NOT_ALLOWED: 'Tindakan ini tidak boleh dilakukan pada akun Anda sendiri.',
     OWNER_PROTECTED: 'Akun Owner dilindungi dan tidak dapat diubah.',
     NOT_STAFF: 'Akun ini bukan Staff.',
@@ -752,6 +764,32 @@
     },
     async adminSetAccountStatus(p) {
       return callAdminUsers({ action: 'set_account_status', user_id: p.id, status: p.status });
+    },
+    /* ----- Halaman tambahan: tiket, voucher, pembaruan, monitoring, blog, status publik ----- */
+    async siteRpc(name, args) {
+      var r = await sb.rpc(name, args || {});
+      if (r.error) throw fromAdminError(r.error);
+      return r.data;
+    },
+    async siteMyTickets() {
+      var r = await sb.from('tickets').select('id, department, subject, status, created_at, updated_at').order('updated_at', { ascending: false }).limit(100);
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || [];
+    },
+    async siteTicketMessages(id) {
+      var r = await sb.from('ticket_messages').select('id, is_staff, body, created_at').eq('ticket_id', id).order('created_at', { ascending: true }).limit(200);
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || [];
+    },
+    async siteBlogList() {
+      var r = await sb.from('blog_posts').select('id, slug, title, excerpt, category, is_published, published_at, created_at').order('created_at', { ascending: false }).limit(100);
+      if (r.error) throw fromAdminError(r.error);
+      return r.data || [];
+    },
+    async siteBlogGet(slug) {
+      var r = await sb.from('blog_posts').select('id, slug, title, excerpt, body, category, is_published, published_at').eq('slug', slug).maybeSingle();
+      if (r.error) throw fromAdminError(r.error);
+      return r.data;
     },
     async ownerDeleteAllServices() {
       var r = await sb.rpc('owner_delete_all_services');

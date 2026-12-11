@@ -50,6 +50,18 @@
     'admin-guard': { title: 'Anti Double Order', access: 'auth', admin: true, perms: ['orders.locks'] },
     'admin-staff': { title: 'Manajemen Staff', access: 'auth', admin: true, owner: true },
     'admin-activity': { title: 'Aktivitas', access: 'auth', admin: true },
+    contact: { title: 'Kontak Kami', access: 'mixed' },
+    terms: { title: 'Ketentuan Layanan', access: 'mixed' },
+    faq: { title: 'Pertanyaan Umum', access: 'mixed' },
+    status: { title: 'Status Pesanan', access: 'mixed' },
+    blog: { title: 'Blog', access: 'mixed' },
+    updates: { title: 'Pembaruan Layanan', access: 'auth' },
+    monitoring: { title: 'Monitoring Layanan', access: 'auth' },
+    tickets: { title: 'Tiket Bantuan', access: 'auth' },
+    voucher: { title: 'Tukar Voucher', access: 'auth' },
+    'admin-tickets': { title: 'Tiket Pelanggan', access: 'auth', admin: true, perms: ['support.manage'] },
+    'admin-vouchers': { title: 'Kelola Voucher', access: 'auth', admin: true, owner: true },
+    'admin-blog': { title: 'Kelola Blog', access: 'auth', admin: true, owner: true },
     notfound: { title: 'Tidak Ditemukan', access: 'any' }
   };
 
@@ -3741,6 +3753,11 @@
     'admin-staff': () => Admin.enterStaff(),
     'admin-activity': () => Admin.enterActivity()
   };
+  // Halaman tambahan dikerjakan modul halaman.js
+  ['contact', 'terms', 'faq', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'admin-tickets', 'admin-vouchers', 'admin-blog'].forEach((n) => {
+    Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
+  });
+  window.BoostAjaUI = { Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router };
   
   /* ===== 22. EVENT ===== */
   function togglePassword(btn) {

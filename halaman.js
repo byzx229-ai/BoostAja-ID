@@ -1,0 +1,579 @@
+/* BoostAja.ID - halaman tambahan: Kontak, Ketentuan, FAQ, Status Pesanan, Pembaruan, Monitoring,
+   Blog, Tiket, Voucher + panel admin (Tiket, Voucher, Blog).
+   Semua data dari database lewat RPC/RLS. Teks dari pengguna SELALU dipasang dengan textContent (tanpa HTML). */
+(function () {
+  'use strict';
+
+  var WA = 'https://wa.me/6289674334587';
+  var UI = function () { return window.BoostAjaUI || {}; };
+  var B = function () { return window.BoostAjaBackend || {}; };
+
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function add(parent) {
+    for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]);
+    return parent;
+  }
+  function clr(e) { while (e && e.firstChild) e.removeChild(e.firstChild); }
+  function rp(n) { return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0)); }
+  function dt(v) {
+    if (!v) return '-';
+    var d = new Date(v);
+    return isNaN(d) ? '-' : d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function dur(sec) {
+    sec = Number(sec);
+    if (!isFinite(sec) || sec <= 0) return '-';
+    if (sec < 90) return Math.round(sec) + ' detik';
+    if (sec < 5400) return Math.round(sec / 60) + ' menit';
+    if (sec < 172800) return Math.round(sec / 3600) + ' jam';
+    return Math.round(sec / 86400) + ' hari';
+  }
+  function err(e, title) {
+    var u = UI();
+    if (u.Toast) u.Toast.error(title || 'Gagal', (e && e.message) || 'Coba lagi.');
+  }
+  function ok(t, m) { var u = UI(); if (u.Toast) u.Toast.success(t, m); }
+  function field(label, control, id, hint) {
+    var f = h('div', 'field');
+    var l = h('label', null, label);
+    if (id) { l.setAttribute('for', id); control.id = id; }
+    add(f, l, control);
+    if (hint) add(f, h('small', 'muted', hint));
+    return f;
+  }
+  function input(type, max, ph) {
+    var i = document.createElement('input');
+    i.type = type;
+    if (max) i.maxLength = max;
+    if (ph) i.placeholder = ph;
+    i.autocomplete = 'off';
+    return i;
+  }
+  function area(max, rows, ph) {
+    var t = document.createElement('textarea');
+    t.maxLength = max; t.rows = rows || 5;
+    if (ph) t.placeholder = ph;
+    return t;
+  }
+  function btn(text, cls, fn) {
+    var b = h('button', 'btn ' + (cls || 'btn--primary'), text);
+    b.type = 'button';
+    if (fn) b.addEventListener('click', fn);
+    return b;
+  }
+  function badge(text, kind) { return h('span', 'hl-badge hl-badge--' + (kind || 'info'), text); }
+  function empty(title, text) {
+    var d = h('div', 'empty-state');
+    add(d, h('h4', null, title), h('p', null, text));
+    return d;
+  }
+  function busy(root, text) { clr(root); add(root, h('p', 'muted hl-loading', text || 'Memuat...')); }
+  function sub() { return (location.hash || '').replace(/^#/, '').split('/').slice(1).join('/').split('?')[0]; }
+
+  var views = {};
+  function makeView(name, title, subtitle, withRefresh) {
+    var sec = h('section', 'view');
+    sec.id = 'view-' + name;
+    sec.dataset.view = name;
+    sec.hidden = true;
+    var page = h('div', 'page container-app hl-page');
+    var head = h('div', 'page__head');
+    var left = h('div');
+    add(left, h('h2', 'page__title', title), h('p', 'page__sub', subtitle));
+    add(head, left);
+    if (withRefresh) add(head, btn('Muat Ulang', 'btn--ghost btn--sm', function () { render(name); }));
+    var body = h('div', 'hl-body');
+    add(page, head, body);
+    sec.appendChild(page);
+    views[name] = { sec: sec, body: body, sub: left.querySelector('.page__sub'), title: left.querySelector('.page__title') };
+    return views[name];
+  }
+
+  /* ---------------- TEKS STATIS ---------------- */
+  var FAQ = [
+    ['Berapa lama pesanan diproses?', 'Pesanan diteruskan ke sistem begitu dibuat. Waktu selesai berbeda tiap layanan; perkiraan rata-rata bisa dilihat di halaman Monitoring.'],
+    ['Apa arti status pesanan?', 'Menunggu: baru dibuat. Diproses / In Progress: sedang dikerjakan. Selesai: tuntas. Partial: sebagian terkirim, sisa saldo otomatis dikembalikan. Gagal/Dibatalkan: saldo otomatis dikembalikan.'],
+    ['Apakah saldo dikembalikan jika pesanan gagal?', 'Ya. Pesanan yang gagal, dibatalkan, atau partial dikembalikan otomatis ke saldo sesuai bagian yang tidak terkirim. Tidak perlu mengajukan apa pun.'],
+    ['Kenapa tidak boleh order link yang sama berulang kali?', 'Sistem anti double order menahan pesanan ke target yang sama selama pesanan sebelumnya belum selesai, agar jumlah tidak berlipat dan garansi tidak hangus.'],
+    ['Bagaimana cara isi saldo?', 'Buka menu Deposit, masukkan nominal (minimal Rp1.000), lalu bayar lewat QRIS. Ada biaya layanan 0,7% yang ditambahkan ke tagihan. Saldo masuk otomatis setelah pembayaran terkonfirmasi, hanya sekali per pembayaran.'],
+    ['Apa itu refill?', 'Pengisian ulang jika jumlah turun pada layanan yang bergaransi. Syarat lengkap ada di halaman Buat Pesanan bagian Ketentuan Refill.'],
+    ['Bagaimana cara memakai voucher?', 'Buka menu Tukar Voucher, masukkan kode, lalu tekan Tukar. Nominal langsung masuk ke saldo. Satu voucher hanya bisa dipakai sekali per akun.'],
+    ['Saya salah memasukkan link/username, bagaimana?', 'Pesanan yang sudah berjalan tidak bisa diubah. Pastikan target benar dan akun tidak private sebelum memesan. Jika ragu, hubungi kami lewat tiket sebelum memesan.'],
+    ['Saya butuh bantuan, ke mana?', 'Buat tiket di menu Tiket Bantuan, atau chat WhatsApp kami. Sertakan Order ID agar cepat dibantu.']
+  ];
+  var TERMS = [
+    ['Penggunaan layanan', 'BoostAja.ID menyediakan layanan pemasaran media sosial. Dengan memesan, kamu menyatakan bertanggung jawab atas target yang dimasukkan dan setuju mengikuti ketentuan ini.'],
+    ['Target pesanan', 'Pastikan link atau username benar dan akun tidak diprivat selama pesanan berjalan. Kesalahan target dari pihak pelanggan tidak bisa dikembalikan jika pesanan sudah diproses.'],
+    ['Saldo dan deposit', 'Saldo dipakai untuk membeli layanan dan tidak dapat diuangkan kembali. Deposit minimal Rp1.000 dengan biaya layanan 0,7% yang ditambahkan ke tagihan. Saldo bertambah hanya setelah pembayaran terkonfirmasi.'],
+    ['Pengembalian dana', 'Pesanan gagal, dibatalkan, atau partial dikembalikan otomatis ke saldo sesuai bagian yang tidak terkirim.'],
+    ['Anti double order', 'Satu target tidak bisa dipesan lagi pada layanan yang sama selama pesanan sebelumnya belum selesai. Jangan membuat pesanan ganda lewat jalur lain karena dapat menghanguskan garansi.'],
+    ['Refill dan garansi', 'Garansi hanya berlaku pada layanan yang mencantumkannya, selama masa garansi, dan mengikuti Ketentuan Refill di halaman Buat Pesanan. Layanan berlabel No Refill tidak bergaransi.'],
+    ['Hasil layanan', 'Kecepatan dan kestabilan dapat berubah mengikuti kebijakan platform. Kami tidak menjamin hasil yang bergantung pada pihak ketiga di luar kendali kami.'],
+    ['Akun dan keamanan', 'Jaga kerahasiaan password. Kami dapat menonaktifkan akun yang menyalahgunakan layanan, mencoba curang pada voucher/deposit, atau melanggar hukum.'],
+    ['Perubahan ketentuan', 'Ketentuan dan harga dapat berubah sewaktu-waktu. Perubahan harga layanan tampil di halaman Pembaruan.']
+  ];
+
+  /* ---------------- HALAMAN PUBLIK ---------------- */
+  function renderContact(v) {
+    clr(v.body);
+    var g = h('div', 'hl-cards');
+    function card(title, text, linkText, href, internal) {
+      var c = h('div', 'card hl-card');
+      add(c, h('h4', null, title), h('p', 'muted', text));
+      var a = h('a', 'btn btn--ghost btn--sm', linkText);
+      a.href = href;
+      if (!internal) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      add(c, a);
+      return c;
+    }
+    add(g,
+      card('Tiket Bantuan', 'Cara paling rapi untuk pertanyaan pesanan atau deposit. Masuk dulu untuk membuat tiket.', 'Buka Tiket', '#tickets', true),
+      card('WhatsApp', 'Chat langsung dengan admin pada jam kerja.', 'Chat WhatsApp', WA),
+      card('Instagram', 'Info terbaru dan pengumuman.', 'Buka Instagram', 'https://instagram.com/boostaja.id'));
+    add(v.body, g);
+  }
+  function renderTerms(v) {
+    clr(v.body);
+    var c = h('div', 'card hl-prose');
+    TERMS.forEach(function (t, i) { add(c, h('h4', null, (i + 1) + '. ' + t[0]), h('p', null, t[1])); });
+    add(v.body, c);
+  }
+  function renderFaq(v) {
+    clr(v.body);
+    FAQ.forEach(function (q) {
+      var d = h('details', 'acc hl-faq');
+      var s = h('summary'); add(s, h('span', 'acc__title', q[0]));
+      add(d, s, add(h('div', 'acc__body'), h('p', null, q[1])));
+      add(v.body, d);
+    });
+  }
+  var STATUS_ID = { pending: 'Menunggu', processing: 'Diproses', in_progress: 'In Progress', completed: 'Selesai', partial: 'Partial', failed: 'Gagal', cancelled: 'Dibatalkan', canceled: 'Dibatalkan' };
+  function statusKind(s) { return s === 'completed' ? 'ok' : (s === 'failed' || s === 'cancelled' || s === 'canceled') ? 'bad' : s === 'partial' ? 'warn' : 'info'; }
+  function renderStatus(v) {
+    clr(v.body);
+    var form = h('form', 'card hl-card');
+    var inp = input('text', 40, 'Tempel Order ID (contoh: 1a2b3c4d-....)');
+    inp.setAttribute('inputmode', 'text');
+    var out = h('div', 'hl-result');
+    var sbtn = btn('Cek Status', 'btn--primary'); sbtn.type = 'submit';
+    add(form, field('Order ID', inp, 'status-id', 'Order ID ada di Riwayat Pesanan. Hanya status yang ditampilkan, bukan data akun.'), sbtn, out);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var id = inp.value.trim();
+      if (!id) { err({ message: 'Isi Order ID dulu.' }, 'Belum diisi'); return; }
+      busy(out, 'Memeriksa...');
+      B().siteRpc('public_order_status', { p_id: id }).then(function (r) {
+        clr(out);
+        if (!r || !r.found) { add(out, empty('Tidak ditemukan', 'Order ID tidak cocok dengan pesanan mana pun. Periksa lagi penulisannya.')); return; }
+        var t = h('div', 'hl-kv');
+        function row(k, val) { add(t, add(h('div', 'hl-kv__row'), h('span', 'muted', k), typeof val === 'string' ? h('strong', null, val) : val)); }
+        row('Layanan', r.service || '-');
+        row('Status', badge(STATUS_ID[r.status] || r.status, statusKind(r.status)));
+        row('Jumlah', new Intl.NumberFormat('id-ID').format(r.quantity || 0));
+        if (r.remains != null) row('Sisa', new Intl.NumberFormat('id-ID').format(r.remains));
+        row('Dibuat', dt(r.created_at));
+        if (r.completed_at) row('Selesai', dt(r.completed_at));
+        add(out, t);
+      }).catch(function (e2) { clr(out); err(e2, 'Cek status gagal'); });
+    });
+    add(v.body, form);
+  }
+
+  /* ---------------- BLOG ---------------- */
+  function renderBody(parent, text) {
+    String(text || '').split(/\n{2,}/).forEach(function (blk) {
+      blk = blk.trim();
+      if (!blk) return;
+      if (/^##\s+/.test(blk)) add(parent, h('h3', null, blk.replace(/^##\s+/, '')));
+      else add(parent, h('p', null, blk));
+    });
+  }
+  function renderBlog(v) {
+    var slug = sub();
+    busy(v.body);
+    if (slug) {
+      B().siteBlogGet(decodeURIComponent(slug)).then(function (p) {
+        clr(v.body);
+        v.title.textContent = p ? p.title : 'Artikel';
+        if (!p) { add(v.body, empty('Artikel tidak ditemukan', 'Artikel sudah dihapus atau belum diterbitkan.')); }
+        else {
+          var c = h('article', 'card hl-prose');
+          add(c, add(h('p', 'muted'), badge(p.category, 'info'), document.createTextNode(' ' + dt(p.published_at))));
+          renderBody(c, p.body);
+          add(v.body, c);
+        }
+        var back = h('a', 'btn btn--ghost btn--sm', 'Kembali ke Blog'); back.href = '#blog';
+        add(v.body, back);
+      }).catch(function (e) { clr(v.body); err(e, 'Artikel gagal dimuat'); });
+      return;
+    }
+    v.title.textContent = 'Blog';
+    B().siteBlogList().then(function (list) {
+      clr(v.body);
+      list = list.filter(function (p) { return p.is_published; });
+      if (!list.length) { add(v.body, empty('Belum ada artikel', 'Artikel akan muncul di sini setelah diterbitkan.')); return; }
+      var g = h('div', 'hl-cards');
+      list.forEach(function (p) {
+        var c = h('a', 'card hl-card hl-link');
+        c.href = '#blog/' + encodeURIComponent(p.slug);
+        add(c, badge(p.category, 'info'), h('h4', null, p.title), h('p', 'muted', p.excerpt || ''), h('small', 'muted', dt(p.published_at)));
+        add(g, c);
+      });
+      add(v.body, g);
+    }).catch(function (e) { clr(v.body); err(e, 'Blog gagal dimuat'); });
+  }
+
+  /* ---------------- PEMBARUAN & MONITORING ---------------- */
+  var UPD = { price_up: ['Harga naik', 'bad'], price_down: ['Harga turun', 'ok'], activated: ['Diaktifkan', 'ok'], deactivated: ['Dinonaktifkan', 'warn'] };
+  function renderUpdates(v) {
+    busy(v.body);
+    B().siteRpc('list_service_updates', { p_limit: 100 }).then(function (rows) {
+      clr(v.body);
+      if (!rows || !rows.length) { add(v.body, empty('Belum ada pembaruan', 'Perubahan harga dan status layanan akan tercatat di sini.')); return; }
+      var l = h('div', 'hl-list');
+      rows.forEach(function (r) {
+        var k = UPD[r.kind] || [r.kind, 'info'];
+        var row = h('div', 'card hl-row');
+        var info = h('div');
+        add(info, h('strong', null, r.service_name));
+        var line = dt(r.created_at);
+        if (r.kind === 'price_up' || r.kind === 'price_down') line += ' • ' + rp(r.old_value) + ' → ' + rp(r.new_value) + ' /1000';
+        add(info, h('div', 'muted', line));
+        add(row, info, badge(k[0], k[1]));
+        add(l, row);
+      });
+      add(v.body, l);
+    }).catch(function (e) { clr(v.body); err(e, 'Pembaruan gagal dimuat'); });
+  }
+  function renderMonitoring(v) {
+    busy(v.body);
+    B().siteRpc('service_monitoring', { p_days: 7 }).then(function (rows) {
+      clr(v.body);
+      if (!rows || !rows.length) { add(v.body, empty('Belum ada data', 'Data muncul setelah ada pesanan dalam 7 hari terakhir.')); return; }
+      var l = h('div', 'hl-list');
+      rows.forEach(function (r) {
+        var done = Number(r.completed) || 0, tot = Number(r.orders) || 0;
+        var pct = tot ? Math.round(done * 100 / tot) : 0;
+        var row = h('div', 'card hl-row hl-row--col');
+        add(row, add(h('div', 'hl-row__top'), h('strong', null, r.name), badge(r.is_active ? 'Aktif' : 'Nonaktif', r.is_active ? 'ok' : 'warn')));
+        add(row, h('div', 'muted', tot + ' pesanan • ' + pct + '% selesai • ' + (r.partial || 0) + ' partial • ' + (r.failed || 0) + ' gagal • rata-rata ' + dur(r.avg_seconds)));
+        var bar = h('div', 'hl-bar'), fill = h('span'); fill.style.width = pct + '%';
+        add(bar, fill); add(row, bar);
+        add(l, row);
+      });
+      add(v.body, l);
+    }).catch(function (e) { clr(v.body); err(e, 'Monitoring gagal dimuat'); });
+  }
+
+  /* ---------------- VOUCHER ---------------- */
+  var VMSG = {
+    VOUCHER_INVALID: 'Kode voucher tidak ditemukan.', VOUCHER_INACTIVE: 'Voucher ini sudah dinonaktifkan.',
+    VOUCHER_EXPIRED: 'Voucher sudah kedaluwarsa.', VOUCHER_EXHAUSTED: 'Kuota voucher sudah habis.',
+    VOUCHER_USED: 'Kamu sudah pernah memakai voucher ini.', VOUCHER_RATE_LIMIT: 'Terlalu banyak percobaan salah. Coba lagi 10 menit lagi.'
+  };
+  function renderVoucher(v) {
+    clr(v.body);
+    var form = h('form', 'card hl-card');
+    var code = input('text', 32, 'Masukkan kode voucher');
+    code.style.textTransform = 'uppercase';
+    var go = btn('Tukar', 'btn--primary'); go.type = 'submit';
+    add(form, field('Kode Voucher', code, 'voucher-code'), go);
+    var hist = h('div', 'hl-hist');
+    add(v.body, form, h('h4', 'hl-sub', 'Riwayat Penukaran'), hist);
+    function loadHist() {
+      busy(hist);
+      B().siteRpc('my_voucher_history').then(function (rows) {
+        clr(hist);
+        if (!rows || !rows.length) { add(hist, empty('Belum ada penukaran', 'Voucher yang kamu tukar akan tercatat di sini.')); return; }
+        rows.forEach(function (r) {
+          add(hist, add(h('div', 'card hl-row'), add(h('div'), h('strong', null, r.code), h('div', 'muted', dt(r.created_at))), badge('+ ' + rp(r.amount), 'ok')));
+        });
+      }).catch(function (e) { clr(hist); err(e, 'Riwayat gagal dimuat'); });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = code.value.trim();
+      if (!c) { err({ message: 'Isi kode voucher dulu.' }, 'Belum diisi'); return; }
+      go.disabled = true;
+      B().siteRpc('redeem_voucher', { p_code: c }).then(function (r) {
+        if (r && r.ok) {
+          ok('Voucher berhasil', rp(r.amount) + ' masuk ke saldo.');
+          code.value = '';
+          if (UI().refreshBalance) UI().refreshBalance();
+          loadHist();
+        } else err({ message: VMSG[r && r.code] || 'Voucher tidak bisa dipakai.' }, 'Voucher gagal');
+      }).catch(function (e2) { err(e2, 'Voucher gagal'); }).then(function () { go.disabled = false; });
+    });
+    loadHist();
+  }
+
+  /* ---------------- TIKET (pelanggan) ---------------- */
+  var DEPT = { pesanan: 'Pesanan', deposit: 'Deposit', akun: 'Akun', lainnya: 'Lainnya' };
+  var TST = { open: ['Menunggu balasan', 'warn'], answered: ['Sudah dibalas', 'ok'], closed: ['Ditutup', 'info'] };
+  function thread(root, id, isAdmin, onChange) {
+    busy(root);
+    B().siteTicketMessages(id).then(function (msgs) {
+      clr(root);
+      var box = h('div', 'hl-thread');
+      msgs.forEach(function (m) {
+        var b = h('div', 'hl-msg' + (m.is_staff ? ' hl-msg--staff' : ''));
+        add(b, h('small', 'muted', (m.is_staff ? 'Admin' : isAdmin ? 'Pelanggan' : 'Kamu') + ' • ' + dt(m.created_at)), h('p', null, m.body));
+        add(box, b);
+      });
+      add(root, box);
+    }).catch(function (e) { clr(root); err(e, 'Percakapan gagal dimuat'); });
+  }
+  function renderTickets(v) {
+    var id = sub();
+    clr(v.body);
+    if (id) { renderTicketDetail(v, id); return; }
+    v.title.textContent = 'Tiket Bantuan';
+    var form = h('form', 'card hl-card');
+    var dep = document.createElement('select');
+    Object.keys(DEPT).forEach(function (k) { var o = h('option', null, DEPT[k]); o.value = k; dep.appendChild(o); });
+    var subj = input('text', 120, 'Ringkas masalahmu');
+    var msg = area(2000, 5, 'Jelaskan masalahmu. Sertakan Order ID bila terkait pesanan.');
+    var go = btn('Kirim Tiket', 'btn--primary'); go.type = 'submit';
+    add(form, h('h4', null, 'Buat Tiket Baru'), field('Departemen', dep, 'tk-dep'), field('Subjek', subj, 'tk-subj'), field('Pesan', msg, 'tk-msg'), go);
+    var list = h('div', 'hl-list');
+    add(v.body, form, h('h4', 'hl-sub', 'Tiket Saya'), list);
+    function load() {
+      busy(list);
+      B().siteMyTickets().then(function (rows) {
+        clr(list);
+        if (!rows.length) { add(list, empty('Belum ada tiket', 'Tiket yang kamu buat akan tampil di sini.')); return; }
+        rows.forEach(function (t) {
+          var k = TST[t.status] || [t.status, 'info'];
+          var a = h('a', 'card hl-row hl-link'); a.href = '#tickets/' + t.id;
+          add(a, add(h('div'), h('strong', null, t.subject), h('div', 'muted', (DEPT[t.department] || t.department) + ' • ' + dt(t.updated_at))), badge(k[0], k[1]));
+          add(list, a);
+        });
+      }).catch(function (e) { clr(list); err(e, 'Tiket gagal dimuat'); });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      go.disabled = true;
+      B().siteRpc('create_ticket', { p_department: dep.value, p_subject: subj.value, p_body: msg.value }).then(function (tid) {
+        ok('Tiket terkirim', 'Kami akan membalas secepatnya.');
+        subj.value = ''; msg.value = '';
+        location.hash = 'tickets/' + tid;
+      }).catch(function (e2) { err(e2, 'Tiket gagal dikirim'); }).then(function () { go.disabled = false; });
+    });
+    load();
+  }
+  function renderTicketDetail(v, id) {
+    v.title.textContent = 'Detail Tiket';
+    var head = h('div'), conv = h('div'), reply = h('form', 'card hl-card');
+    var back = h('a', 'btn btn--ghost btn--sm', 'Kembali ke Tiket'); back.href = '#tickets';
+    add(v.body, back, head, conv, reply);
+    var msg = area(2000, 4, 'Tulis balasan...');
+    var go = btn('Kirim Balasan', 'btn--primary'); go.type = 'submit';
+    var close = btn('Tutup Tiket', 'btn--ghost btn--sm');
+    add(reply, field('Balasan', msg, 'tk-reply'), go, close);
+    function load() {
+      B().siteMyTickets().then(function (rows) {
+        var t = rows.filter(function (x) { return x.id === id; })[0];
+        clr(head);
+        if (!t) { add(head, empty('Tiket tidak ditemukan', 'Tiket tidak ada atau bukan milikmu.')); reply.hidden = true; return; }
+        var k = TST[t.status] || [t.status, 'info'];
+        add(head, add(h('div', 'card hl-row'), add(h('div'), h('strong', null, t.subject), h('div', 'muted', (DEPT[t.department] || t.department) + ' • ' + dt(t.created_at))), badge(k[0], k[1])));
+        reply.hidden = t.status === 'closed';
+        thread(conv, id, false);
+      }).catch(function (e) { err(e, 'Tiket gagal dimuat'); });
+    }
+    reply.addEventListener('submit', function (e) {
+      e.preventDefault(); go.disabled = true;
+      B().siteRpc('reply_ticket', { p_id: id, p_body: msg.value }).then(function () { msg.value = ''; load(); })
+        .catch(function (e2) { err(e2, 'Balasan gagal'); }).then(function () { go.disabled = false; });
+    });
+    close.addEventListener('click', function () {
+      B().siteRpc('close_ticket', { p_id: id }).then(function () { ok('Tiket ditutup'); load(); }).catch(function (e2) { err(e2, 'Gagal menutup'); });
+    });
+    load();
+  }
+
+  /* ---------------- ADMIN: TIKET ---------------- */
+  function renderAdminTickets(v) {
+    var id = sub();
+    clr(v.body);
+    if (id) { renderAdminTicketDetail(v, id); return; }
+    v.title.textContent = 'Tiket Pelanggan';
+    var list = h('div', 'hl-list');
+    add(v.body, list);
+    busy(list);
+    B().siteRpc('admin_list_tickets', { p_limit: 100 }).then(function (rows) {
+      clr(list);
+      if (!rows || !rows.length) { add(list, empty('Belum ada tiket', 'Tiket dari pelanggan akan tampil di sini.')); return; }
+      rows.forEach(function (t) {
+        var k = TST[t.status] || [t.status, 'info'];
+        var a = h('a', 'card hl-row hl-link'); a.href = '#admin-tickets/' + t.id;
+        add(a, add(h('div'), h('strong', null, t.subject), h('div', 'muted', t.customer + ' • ' + (DEPT[t.department] || t.department) + ' • ' + dt(t.updated_at))), badge(k[0], k[1]));
+        add(list, a);
+      });
+    }).catch(function (e) { clr(list); err(e, 'Tiket gagal dimuat'); });
+  }
+  function renderAdminTicketDetail(v, id) {
+    v.title.textContent = 'Balas Tiket';
+    var back = h('a', 'btn btn--ghost btn--sm', 'Kembali'); back.href = '#admin-tickets';
+    var conv = h('div'), reply = h('form', 'card hl-card');
+    var msg = area(2000, 4, 'Tulis balasan untuk pelanggan...');
+    var go = btn('Kirim Balasan', 'btn--primary'); go.type = 'submit';
+    var close = btn('Tutup Tiket', 'btn--ghost btn--sm');
+    add(reply, field('Balasan', msg, 'atk-reply'), go, close);
+    add(v.body, back, conv, reply);
+    function load() { thread(conv, id, true); }
+    reply.addEventListener('submit', function (e) {
+      e.preventDefault(); go.disabled = true;
+      B().siteRpc('admin_reply_ticket', { p_id: id, p_body: msg.value }).then(function () { msg.value = ''; ok('Balasan terkirim'); load(); })
+        .catch(function (e2) { err(e2, 'Balasan gagal'); }).then(function () { go.disabled = false; });
+    });
+    close.addEventListener('click', function () {
+      B().siteRpc('close_ticket', { p_id: id }).then(function () { ok('Tiket ditutup'); location.hash = 'admin-tickets'; }).catch(function (e2) { err(e2, 'Gagal menutup'); });
+    });
+    load();
+  }
+
+  /* ---------------- ADMIN: VOUCHER (Owner) ---------------- */
+  function renderAdminVouchers(v) {
+    clr(v.body);
+    var form = h('form', 'card hl-card');
+    var code = input('text', 32, 'Kosongkan = kode acak');
+    code.style.textTransform = 'uppercase';
+    var amt = input('number', 0); amt.min = 1000; amt.max = 5000000; amt.step = 1000; amt.placeholder = 'Nominal (Rp)';
+    var uses = input('number', 0); uses.min = 1; uses.max = 100000; uses.value = 1;
+    var exp = input('date', 0);
+    var note = input('text', 200, 'Catatan internal (opsional)');
+    var go = btn('Buat Voucher', 'btn--primary'); go.type = 'submit';
+    add(form, h('h4', null, 'Buat Voucher'), field('Kode', code, 'av-code'), field('Nominal (Rp)', amt, 'av-amt', 'Minimal Rp1.000, maksimal Rp5.000.000. Nominal ini masuk ke saldo penukar.'),
+      field('Batas pemakaian (jumlah akun)', uses, 'av-uses'), field('Kedaluwarsa (opsional)', exp, 'av-exp'), field('Catatan', note, 'av-note'), go);
+    var list = h('div', 'hl-list');
+    add(v.body, form, h('h4', 'hl-sub', 'Daftar Voucher'), list);
+    function load() {
+      busy(list);
+      B().siteRpc('admin_list_vouchers').then(function (rows) {
+        clr(list);
+        if (!rows || !rows.length) { add(list, empty('Belum ada voucher', 'Voucher yang kamu buat tampil di sini.')); return; }
+        rows.forEach(function (r) {
+          var expired = r.expires_at && new Date(r.expires_at) <= new Date();
+          var live = r.is_active && !expired && r.used_count < r.max_uses;
+          var row = h('div', 'card hl-row');
+          var info = h('div');
+          add(info, h('strong', null, r.code + ' • ' + rp(r.amount)),
+            h('div', 'muted', 'Terpakai ' + r.used_count + '/' + r.max_uses + (r.expires_at ? ' • s/d ' + dt(r.expires_at) : '') + (r.note ? ' • ' + r.note : '')));
+          var side = h('div', 'hl-actions');
+          add(side, badge(live ? 'Aktif' : r.is_active ? 'Habis/Expired' : 'Nonaktif', live ? 'ok' : 'warn'),
+            btn(r.is_active ? 'Nonaktifkan' : 'Aktifkan', 'btn--ghost btn--sm', function () {
+              B().siteRpc('admin_set_voucher_active', { p_id: r.id, p_active: !r.is_active }).then(load).catch(function (e) { err(e, 'Gagal'); });
+            }));
+          add(row, info, side);
+          add(list, row);
+        });
+      }).catch(function (e) { clr(list); err(e, 'Voucher gagal dimuat'); });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); go.disabled = true;
+      var expIso = exp.value ? new Date(exp.value + 'T23:59:59').toISOString() : null;
+      B().siteRpc('admin_create_voucher', { p_code: code.value, p_amount: Number(amt.value), p_max_uses: Number(uses.value), p_expires_at: expIso, p_note: note.value })
+        .then(function (r) { ok('Voucher dibuat', 'Kode: ' + r.code); code.value = ''; note.value = ''; load(); })
+        .catch(function (e2) { err(e2, 'Voucher gagal dibuat'); }).then(function () { go.disabled = false; });
+    });
+    load();
+  }
+
+  /* ---------------- ADMIN: BLOG (Owner) ---------------- */
+  function renderAdminBlog(v) {
+    clr(v.body);
+    var editId = null;
+    var form = h('form', 'card hl-card');
+    var title = input('text', 140, 'Judul artikel');
+    var cat = input('text', 40, 'Kategori, mis. Tips'); cat.value = 'Umum';
+    var exc = input('text', 300, 'Ringkasan singkat');
+    var body = area(20000, 10, 'Isi artikel. Pisahkan paragraf dengan baris kosong. Awali baris dengan ## untuk subjudul.');
+    var pub = document.createElement('input'); pub.type = 'checkbox'; pub.id = 'ab-pub';
+    var pubWrap = h('div', 'field field--check'); var pl = h('label', null, ' Terbitkan sekarang'); pl.setAttribute('for', 'ab-pub');
+    pl.insertBefore(pub, pl.firstChild); add(pubWrap, pl);
+    var go = btn('Simpan Artikel', 'btn--primary'); go.type = 'submit';
+    var cancel = btn('Batal Edit', 'btn--ghost btn--sm'); cancel.hidden = true;
+    var formTitle = h('h4', null, 'Tulis Artikel');
+    add(form, formTitle, field('Judul', title, 'ab-title'), field('Kategori', cat, 'ab-cat'), field('Ringkasan', exc, 'ab-exc'), field('Isi', body, 'ab-body'), pubWrap, go, cancel);
+    var list = h('div', 'hl-list');
+    add(v.body, form, h('h4', 'hl-sub', 'Daftar Artikel'), list);
+    function reset() { editId = null; title.value = ''; exc.value = ''; body.value = ''; cat.value = 'Umum'; pub.checked = false; cancel.hidden = true; formTitle.textContent = 'Tulis Artikel'; }
+    cancel.addEventListener('click', reset);
+    function load() {
+      busy(list);
+      B().siteBlogList().then(function (rows) {
+        clr(list);
+        if (!rows.length) { add(list, empty('Belum ada artikel', 'Artikel yang kamu tulis tampil di sini.')); return; }
+        rows.forEach(function (p) {
+          var row = h('div', 'card hl-row');
+          add(row, add(h('div'), h('strong', null, p.title), h('div', 'muted', p.category + ' • ' + dt(p.created_at))));
+          var side = h('div', 'hl-actions');
+          add(side, badge(p.is_published ? 'Terbit' : 'Draf', p.is_published ? 'ok' : 'warn'),
+            btn('Edit', 'btn--ghost btn--sm', function () {
+              B().siteBlogGet(p.slug).then(function (full) {
+                if (!full) return;
+                editId = full.id; title.value = full.title; cat.value = full.category; exc.value = full.excerpt; body.value = full.body; pub.checked = full.is_published;
+                cancel.hidden = false; formTitle.textContent = 'Edit Artikel'; window.scrollTo(0, 0);
+              }).catch(function (e) { err(e, 'Gagal memuat'); });
+            }),
+            btn('Hapus', 'btn--danger-ghost btn--sm', function () {
+              var M = UI().Modal;
+              var run = function () { B().siteRpc('admin_delete_blog', { p_id: p.id }).then(function () { ok('Artikel dihapus'); if (editId === p.id) reset(); load(); }).catch(function (e) { err(e, 'Gagal menghapus'); }); };
+              if (M && M.confirm) M.confirm({ title: 'Hapus artikel?', message: p.title, confirmText: 'Hapus' }).then(function (y) { if (y) run(); });
+              else run();
+            }));
+          add(row, side);
+          add(list, row);
+        });
+      }).catch(function (e) { clr(list); err(e, 'Artikel gagal dimuat'); });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); go.disabled = true;
+      B().siteRpc('admin_save_blog', { p_id: editId, p_title: title.value, p_excerpt: exc.value, p_body: body.value, p_category: cat.value, p_publish: pub.checked })
+        .then(function () { ok('Artikel disimpan'); reset(); load(); })
+        .catch(function (e2) { err(e2, 'Artikel gagal disimpan'); }).then(function () { go.disabled = false; });
+    });
+    load();
+  }
+
+  /* ---------------- DAFTAR HALAMAN ---------------- */
+  var PAGES = {
+    contact: { t: 'Kontak Kami', s: 'Pilih jalur bantuan yang paling nyaman.', r: renderContact },
+    terms: { t: 'Ketentuan Layanan', s: 'Aturan penggunaan BoostAja.ID.', r: renderTerms },
+    faq: { t: 'Pertanyaan Umum', s: 'Jawaban untuk pertanyaan yang sering muncul.', r: renderFaq },
+    status: { t: 'Status Pesanan', s: 'Cek status pesanan tanpa perlu masuk.', r: renderStatus },
+    updates: { t: 'Pembaruan Layanan', s: 'Perubahan harga dan status layanan terbaru.', r: renderUpdates, refresh: true },
+    monitoring: { t: 'Monitoring Layanan', s: 'Performa layanan dari pesanan 7 hari terakhir.', r: renderMonitoring, refresh: true },
+    blog: { t: 'Blog', s: 'Tips dan informasi seputar media sosial.', r: renderBlog },
+    tickets: { t: 'Tiket Bantuan', s: 'Hubungi tim kami dan pantau balasannya.', r: renderTickets },
+    voucher: { t: 'Tukar Voucher', s: 'Masukkan kode voucher untuk menambah saldo.', r: renderVoucher },
+    'admin-tickets': { t: 'Tiket Pelanggan', s: 'Balas dan tutup tiket bantuan.', r: renderAdminTickets, refresh: true },
+    'admin-vouchers': { t: 'Kelola Voucher', s: 'Buat dan atur voucher saldo (Owner).', r: renderAdminVouchers },
+    'admin-blog': { t: 'Kelola Blog', s: 'Tulis dan terbitkan artikel (Owner).', r: renderAdminBlog }
+  };
+  function render(name) {
+    var v = views[name], p = PAGES[name];
+    if (!v || !p) return;
+    v.title.textContent = p.t;
+    p.r(v);
+  }
+
+  function init() {
+    var main = document.querySelector('main') || document.body;
+    var anchor = document.getElementById('view-notfound');
+    Object.keys(PAGES).forEach(function (n) {
+      var p = PAGES[n];
+      var v = makeView(n, p.t, p.s, p.refresh);
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(v.sec, anchor); else main.appendChild(v.sec);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  window.BoostAjaPages = { names: Object.keys(PAGES), enter: render };
+})();
