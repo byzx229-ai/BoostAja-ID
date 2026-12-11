@@ -781,6 +781,12 @@
       if (r.error) throw fromAdminError(r.error);
       return r.data || [];
     },
+    async siteSettings() {
+      var r = await sb.from('site_settings').select('key, value').limit(20);
+      if (r.error) throw fromAdminError(r.error);
+      var o = {}; (r.data || []).forEach(function (x) { o[x.key] = x.value; });
+      return o;
+    },
     async siteBlogList() {
       var r = await sb.from('blog_posts').select('id, slug, title, excerpt, category, is_published, published_at, created_at').order('created_at', { ascending: false }).limit(100);
       if (r.error) throw fromAdminError(r.error);

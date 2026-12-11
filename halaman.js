@@ -120,22 +120,29 @@
 
   /* ---------------- HALAMAN PUBLIK ---------------- */
   function renderContact(v) {
-    clr(v.body);
-    var g = h('div', 'hl-cards');
-    function card(title, text, linkText, href, internal) {
-      var c = h('div', 'card hl-card');
-      add(c, h('h4', null, title), h('p', 'muted', text));
-      var a = h('a', 'btn btn--ghost btn--sm', linkText);
-      a.href = href;
-      if (!internal) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-      add(c, a);
-      return c;
-    }
-    add(g,
-      card('Tiket Bantuan', 'Cara paling rapi untuk pertanyaan pesanan atau deposit. Masuk dulu untuk membuat tiket.', 'Buka Tiket', '#tickets', true),
-      card('WhatsApp', 'Chat langsung dengan admin pada jam kerja.', 'Chat WhatsApp', WA),
-      card('Instagram', 'Info terbaru dan pengumuman.', 'Buka Instagram', 'https://instagram.com/boostaja.id'));
-    add(v.body, g);
+    busy(v.body);
+    B().siteSettings().then(function (c) {
+      clr(v.body);
+      var g = h('div', 'hl-cards');
+      function card(title, text, linkText, href, internal) {
+        var d = h('div', 'card hl-card');
+        add(d, h('h4', null, title), h('p', 'muted', text));
+        if (href) {
+          var a = h('a', 'btn btn--ghost btn--sm', linkText);
+          a.href = href;
+          if (!internal) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+          add(d, a);
+        }
+        return d;
+      }
+      add(g, card('Tiket Bantuan', 'Cara paling rapi untuk pertanyaan pesanan atau deposit. Masuk dulu untuk membuat tiket.', 'Buka Tiket', '#tickets', true));
+      if (c.contact_whatsapp) add(g, card('WhatsApp', 'Chat langsung dengan admin. +' + c.contact_whatsapp, 'Chat WhatsApp', 'https://wa.me/' + encodeURIComponent(c.contact_whatsapp)));
+      if (c.contact_telegram) add(g, card('Telegram', '@' + c.contact_telegram, 'Buka Telegram', 'https://t.me/' + encodeURIComponent(c.contact_telegram)));
+      if (c.contact_instagram) add(g, card('Instagram', '@' + c.contact_instagram, 'Buka Instagram', 'https://instagram.com/' + encodeURIComponent(c.contact_instagram)));
+      if (c.contact_email) add(g, card('Email', c.contact_email, 'Kirim Email', 'mailto:' + c.contact_email));
+      if (c.contact_address) add(g, card('Alamat', c.contact_address));
+      add(v.body, g);
+    }).catch(function (e) { clr(v.body); err(e, 'Kontak gagal dimuat'); });
   }
   function renderTerms(v) {
     clr(v.body);
@@ -403,10 +410,15 @@
     clr(v.body);
     if (id) { renderAdminTicketDetail(v, id); return; }
     v.title.textContent = 'Tiket Pelanggan';
+    var tabs = h('div', 'hl-actions');
     var list = h('div', 'hl-list');
-    add(v.body, list);
+    add(v.body, tabs, list);
+    var cur = window.__tkFilter || 'open';
+    [['open', 'Menunggu balasan'], ['answered', 'Sudah dibalas'], ['closed', 'Ditutup'], ['', 'Semua']].forEach(function (f) {
+      add(tabs, btn(f[1], f[0] === cur ? 'btn--primary btn--sm' : 'btn--ghost btn--sm', function () { window.__tkFilter = f[0]; render('admin-tickets'); }));
+    });
     busy(list);
-    B().siteRpc('admin_list_tickets', { p_limit: 100 }).then(function (rows) {
+    B().siteRpc('admin_list_tickets', { p_status: cur || null, p_limit: 100 }).then(function (rows) {
       clr(list);
       if (!rows || !rows.length) { add(list, empty('Belum ada tiket', 'Tiket dari pelanggan akan tampil di sini.')); return; }
       rows.forEach(function (t) {
@@ -542,6 +554,28 @@
     load();
   }
 
+  /* ---------------- ADMIN: PENGATURAN SITUS (Owner) ---------------- */
+  var SET_FIELDS = [['contact_whatsapp', 'WhatsApp (angka saja, mis. 6289674334587)'], ['contact_telegram', 'Username Telegram (tanpa @)'],
+    ['contact_instagram', 'Username Instagram (tanpa @)'], ['contact_email', 'Email'], ['contact_address', 'Alamat']];
+  function renderAdminSite(v) {
+    busy(v.body);
+    B().siteSettings().then(function (c) {
+      clr(v.body);
+      var form = h('form', 'card hl-card');
+      var inputs = {};
+      add(form, h('p', 'muted', 'Isi hanya yang ingin ditampilkan di halaman Kontak Kami. Kolom kosong disembunyikan.'));
+      SET_FIELDS.forEach(function (f) { var i = input('text', 300); i.value = c[f[0]] || ''; inputs[f[0]] = i; add(form, field(f[1], i, 'st-' + f[0])); });
+      var go = btn('Simpan', 'btn--primary'); go.type = 'submit'; add(form, go);
+      form.addEventListener('submit', function (e) {
+        e.preventDefault(); go.disabled = true;
+        var o = {}; SET_FIELDS.forEach(function (f) { o[f[0]] = inputs[f[0]].value; });
+        B().siteRpc('admin_save_site_settings', { p_values: o }).then(function () { ok('Tersimpan', 'Halaman Kontak Kami diperbarui.'); })
+          .catch(function (e2) { err(e2, 'Gagal menyimpan'); }).then(function () { go.disabled = false; });
+      });
+      add(v.body, form);
+    }).catch(function (e) { clr(v.body); err(e, 'Pengaturan gagal dimuat'); });
+  }
+
   /* ---------------- DAFTAR HALAMAN ---------------- */
   var PAGES = {
     contact: { t: 'Kontak Kami', s: 'Pilih jalur bantuan yang paling nyaman.', r: renderContact },
@@ -555,6 +589,7 @@
     voucher: { t: 'Tukar Voucher', s: 'Masukkan kode voucher untuk menambah saldo.', r: renderVoucher },
     'admin-tickets': { t: 'Tiket Pelanggan', s: 'Balas dan tutup tiket bantuan.', r: renderAdminTickets, refresh: true },
     'admin-vouchers': { t: 'Kelola Voucher', s: 'Buat dan atur voucher saldo (Owner).', r: renderAdminVouchers },
+    'admin-site': { t: 'Pengaturan Situs', s: 'Atur info kontak yang tampil di website (Owner).', r: renderAdminSite },
     'admin-blog': { t: 'Kelola Blog', s: 'Tulis dan terbitkan artikel (Owner).', r: renderAdminBlog }
   };
   function render(name) {

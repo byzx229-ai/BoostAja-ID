@@ -62,6 +62,7 @@
     'admin-tickets': { title: 'Tiket Pelanggan', access: 'auth', admin: true, perms: ['support.manage'] },
     'admin-vouchers': { title: 'Kelola Voucher', access: 'auth', admin: true, owner: true },
     'admin-blog': { title: 'Kelola Blog', access: 'auth', admin: true, owner: true },
+    'admin-site': { title: 'Pengaturan Situs', access: 'auth', admin: true, owner: true },
     notfound: { title: 'Tidak Ditemukan', access: 'any' }
   };
 
@@ -3754,7 +3755,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'admin-tickets', 'admin-vouchers', 'admin-blog'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = { Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router };
