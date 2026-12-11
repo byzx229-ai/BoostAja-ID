@@ -202,3 +202,10 @@
 .mass-result { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(240,68,82,.1); border: 1px solid rgba(240,68,82,.4); color: #F5F7FF; font-size: 13px; }
 .mass-result p { margin: 0 0 4px; }
 #order-mass { width: 100%; font-family: inherit; }
+.field__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.field__row label { margin: 0; }
+.fav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #252F42; background: #0D1220; color: #929DB2; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.fav-btn:disabled { opacity: .45; cursor: not-allowed; }
+.fav-btn .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.fav-btn.is-on { color: #FF8A24; border-color: #FF8A24; }
+.fav-btn.is-on .icon { fill: #FF8A24; }

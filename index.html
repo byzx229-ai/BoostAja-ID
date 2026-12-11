@@ -41,11 +41,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261211b">
-  <link rel="stylesheet" href="tema.css?v=20261211b">
-  <link rel="stylesheet" href="admin.css?v=20261211b">
-  <link rel="stylesheet" href="info.css?v=20261211b">
-  <link rel="stylesheet" href="halaman.css?v=20261211b">
+  <link rel="stylesheet" href="style.css?v=20261211c">
+  <link rel="stylesheet" href="tema.css?v=20261211c">
+  <link rel="stylesheet" href="admin.css?v=20261211c">
+  <link rel="stylesheet" href="info.css?v=20261211c">
+  <link rel="stylesheet" href="halaman.css?v=20261211c">
 </head>
 <body data-layout="public">
 
@@ -883,29 +883,27 @@
                     </div>
                   </div>
 
-                  <div class="field">
-                    <label>Kategori &amp; Layanan <small class="muted">(termurah di paling atas)</small></label>
-                    <div class="folders" id="folder-box" aria-live="polite"></div>
-                    <div class="folders" id="fav-box" hidden></div>
-                    <p class="field__error" data-error-for="order-category"></p>
-                    <p class="field__error" data-error-for="order-service"></p>
-                  </div>
-                  <div class="order-hidden-selects" hidden>
-                  <div class="field">
-                    <label for="order-category">Kategori</label>
-                    <select id="order-category" name="category" class="pick-native" data-pick="Cari kategori..." required>
-                      <option value="">Pilih kategori</option>
-                    </select>
-                  </div>
+                  <div id="cat-fields">
+                    <div class="field">
+                      <label for="order-category">Kategori</label>
+                      <select id="order-category" name="category" class="pick-native" data-pick="Cari kategori, mis. tiktok view..." required>
+                        <option value="">Pilih kategori</option>
+                      </select>
+                      <p class="field__error" data-error-for="order-category"></p>
+                    </div>
 
-                  <div class="field">
-                    <label for="order-service">Layanan</label>
-                    <select id="order-service" name="service" class="pick-native" data-pick="Cari layanan..." required disabled>
-                      <option value="">Pilih kategori terlebih dahulu</option>
-                    </select>
+                    <div class="field">
+                      <div class="field__row">
+                        <label for="order-service">Layanan <small class="muted">(termurah di atas)</small></label>
+                        <button type="button" class="fav-btn" id="order-fav-btn" aria-pressed="false" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>Favorit</span></button>
+                      </div>
+                      <select id="order-service" name="service" class="pick-native" data-pick="Cari layanan..." required disabled>
+                        <option value="">Pilih kategori terlebih dahulu</option>
+                      </select>
+                      <p class="field__error" data-error-for="order-service"></p>
+                    </div>
                   </div>
-
-                  </div>
+                  <div class="folders" id="fav-box" hidden></div>
 
                   <div class="service-info" id="order-service-info" hidden>
                     <p class="service-info__desc" id="order-service-desc"></p>
@@ -1953,9 +1951,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-  <script src="supabase.js?v=20261211b" defer></script>
-  <script src="halaman.js?v=20261211b" defer></script>
-  <script src="script.js?v=20261211b" defer></script>
-  <script src="tema.js?v=20261211b" defer></script>
+  <script src="supabase.js?v=20261211c" defer></script>
+  <script src="halaman.js?v=20261211c" defer></script>
+  <script src="script.js?v=20261211c" defer></script>
+  <script src="tema.js?v=20261211c" defer></script>
 </body>
 </html>

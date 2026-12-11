@@ -828,6 +828,7 @@
   const FOLDER_ICON = '<svg class="icon folder__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   const STAR_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
 
+  const catOf = (key) => String(key || '').split('|')[0];
   const Fav = {
     ids: new Set(),
     async load() {
@@ -836,7 +837,7 @@
         const r = await Api.favList();
         Fav.ids = new Set((Array.isArray(r) ? r : []).map(String));
       } catch (_) { /* favorit hanya tambahan; abaikan jika gagal */ }
-      Folder.render();
+      Order.syncStar();
       Fav.render();
     },
     async toggle(id) {
@@ -845,7 +846,7 @@
       try {
         if (on) { await Api.favRemove({ id: id }); Fav.ids.delete(id); }
         else { await Api.favAdd({ id: id }); Fav.ids.add(id); }
-        Folder.render();
+        Order.syncStar();
         Fav.render();
         Toast.success(on ? 'Dihapus dari favorit' : 'Ditambahkan ke favorit', '');
       } catch (err) { submitError(err, 'Favorit'); }
@@ -910,43 +911,7 @@
       li.appendChild(main); li.appendChild(star);
       return li;
     },
-    render() {
-      const box = byId('folder-box');
-      if (!box) return;
-      Folder.init();
-      clear(box);
-      const groups = Folder.groups();
-      if (!groups.length) {
-        const p = document.createElement('p');
-        p.className = 'folders__empty';
-        p.textContent = State.catalog.items.length ? 'Belum ada layanan untuk sosial media ini.' : 'Layanan belum dimuat.';
-        box.appendChild(p);
-        return;
-      }
-      groups.forEach((g) => {
-        const open = Folder.open === g.key;
-        const d = document.createElement('div');
-        d.className = 'folder' + (open ? ' is-open' : '');
-        const head = document.createElement('button');
-        head.type = 'button';
-        head.className = 'folder__head';
-        head.dataset.folder = g.key;
-        head.setAttribute('aria-expanded', open ? 'true' : 'false');
-        head.insertAdjacentHTML('beforeend', FOLDER_ICON);
-        const t = document.createElement('span'); t.className = 'folder__title'; t.textContent = catLabel(g.cat) + ' ' + g.type;
-        const c = document.createElement('span'); c.className = 'folder__count'; c.textContent = String(g.items.length);
-        head.appendChild(t); head.appendChild(c);
-        head.insertAdjacentHTML('beforeend', '<svg class="icon folder__chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>');
-        d.appendChild(head);
-        if (open) {
-          const ul = document.createElement('ul');
-          ul.className = 'folder__list';
-          g.items.slice(0, 300).forEach((i) => ul.appendChild(Folder.item(i)));
-          d.appendChild(ul);
-        }
-        box.appendChild(d);
-      });
-    },
+    render() { /* kategori kini berupa dropdown pencarian (Order.refreshOptions) */ },
     init() {
       if (Folder.ready) return;
       const handle = (e) => {
@@ -957,11 +922,12 @@
         const head = e.target.closest('.folder__head');
         if (head) { Folder.open = Folder.open === head.dataset.folder ? null : head.dataset.folder; Folder.render(); }
       };
-      const fb = byId('folder-box'), fv = byId('fav-box');
-      if (!fb || !fv) return;
+      const fv = byId('fav-box');
+      if (!fv) return;
       Folder.ready = true;
-      fb.addEventListener('click', handle);
       fv.addEventListener('click', handle);
+      const fb = byId('order-fav-btn');
+      if (fb) fb.addEventListener('click', () => { const id = val('order-service'); if (id) Fav.toggle(id); });
       $$('input[name="order-mode"]').forEach((r) => r.addEventListener('change', () => Order.setMode(r.value)));
       const m = byId('order-mass');
       if (m) m.addEventListener('input', () => Order.updateTotal());
@@ -1025,12 +991,11 @@
       if (!p) return;
       if (key !== 'all' && !Platform.cats(p).length) { Toast.info(p.label, 'Belum ada layanan untuk ' + p.label + '.'); return; }
       Platform.active = key;
-      Folder.open = null;
-      Folder.render();
       Platform.mark();
+      Order.refreshOptions();
     },
     sync() {
-      const cat = val('order-category');
+      const cat = catOf(val('order-category'));
       if (cat) {
         const hit = PLATFORMS.find((p) => p.key !== 'all' && p.key !== 'lainnya' && Platform.owns(p, cat));
         Platform.active = hit ? hit.key : 'lainnya';
@@ -1118,12 +1083,13 @@
       Pick.sync(o);
     },
     render(o) {
-      const term = o.q.value.trim().toLowerCase();
+      const words = o.q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       clear(o.ul);
       let n = 0;
       Array.from(o.sel.options).forEach((opt) => {
         if (!opt.value) return;
-        if (term && opt.text.toLowerCase().indexOf(term) === -1) return;
+        const low = opt.text.toLowerCase();
+        if (words.some((w) => low.indexOf(w) === -1)) return;
         if (n >= 200) return;
         const li = document.createElement('li');
         li.setAttribute('role', 'option');
@@ -1197,11 +1163,11 @@
       const sel = byId('order-category');
       if (!sel) return;
       const keep = sel.value;
-      const cats = Array.from(new Set(State.catalog.items.map((i) => i.category)));
+      const groups = Folder.groups();
       clear(sel);
-      sel.add(new Option(cats.length ? 'Pilih kategori' : 'Katalog belum dimuat', ''));
-      cats.forEach((c) => sel.add(new Option(catLabel(c), c)));
-      sel.value = cats.indexOf(keep) !== -1 ? keep : '';
+      sel.add(new Option(State.catalog.items.length ? 'Pilih kategori' : 'Katalog belum dimuat', ''));
+      groups.forEach((g) => sel.add(new Option(catLabel(g.cat) + ' ' + g.type, g.key)));
+      sel.value = groups.some((g) => g.key === keep) ? keep : '';
       Platform.render();
       Order.fillServices();
     },
@@ -1210,7 +1176,7 @@
       if (!svc) return;
       const keep = svc.value;
       const cat = val('order-category');
-      const items = State.catalog.items.filter((i) => i.category === cat).sort(byPrice);
+      const items = State.catalog.items.filter((i) => i.category + '|' + svcType(i.name) === cat).sort(byPrice);
       clear(svc);
       svc.add(new Option(!cat ? 'Pilih kategori terlebih dahulu' : items.length ? 'Pilih layanan' : 'Tidak ada layanan', ''));
       items.forEach((i) => {
@@ -1221,7 +1187,15 @@
       svc.value = items.some((i) => i.id === keep) ? keep : '';
       Platform.sync();
       Order.showInfo();
-      Folder.render();
+    },
+    syncStar() {
+      const b = byId('order-fav-btn');
+      if (!b) return;
+      const id = val('order-service');
+      const on = Boolean(id) && Fav.ids.has(id);
+      b.disabled = !id;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     },
     showBalance() {
       const u = Profile.user();
@@ -1230,6 +1204,7 @@
     },
     showInfo() {
       Pick.syncAll();
+      Order.syncStar();
       const s = Order.selected();
       const qty = byId('order-quantity');
       show(byId('order-service-info'), Boolean(s));
@@ -1270,12 +1245,13 @@
     apply(id) {
       const item = State.catalog.items.find((i) => i.id === id);
       if (!item) return;
-      byId('order-category').value = item.category;
+      const key = item.category + '|' + svcType(item.name);
+      const csel = byId('order-category');
+      if (!Array.from(csel.options).some((o) => o.value === key)) { Platform.active = 'all'; Order.refreshOptions(); }
+      csel.value = key;
       Order.fillServices();
       byId('order-service').value = item.id;
-      Folder.open = item.category + '|' + svcType(item.name);
       Order.showInfo();
-      Folder.render();
       Fav.render();
       const t = byId('order-target');
       if (t) t.focus({ preventScroll: true });
@@ -1287,7 +1263,6 @@
       Validate.clearForm(f);
       Order.clearLock();
       Platform.active = 'all';
-      Folder.open = null;
       Order.setMode('tunggal');
       const mr = byId('order-mass-result'); if (mr) { mr.hidden = true; clear(mr); }
       Order.refreshOptions();
@@ -1296,7 +1271,7 @@
     setMode(m) {
       Order.mode = m;
       $$('input[name="order-mode"]').forEach((r) => { r.checked = r.value === m; });
-      show(byId('folder-box'), m !== 'favorit');
+      show(byId('cat-fields'), m !== 'favorit');
       show(byId('fav-box'), m === 'favorit');
       show(byId('single-fields'), m !== 'massal');
       show(byId('mass-field'), m === 'massal');
