@@ -79,10 +79,21 @@
     var card = make('section', 'order-card');
     card.setAttribute('aria-labelledby', 'order-card-title');
     card.appendChild(make('div', 'order-card__head', icon('i-cart') + '<h3 id="order-card-title">Pesan Layanan</h3>'));
-    card.appendChild(make('div', 'order-tabs',
-      '<span class="order-tab is-active"><i></i>Pesanan Tunggal</span>' +
-      '<span class="order-tab is-disabled"><i></i>Pesanan Massal <em>Segera</em></span>' +
-      '<span class="order-tab is-disabled"><i></i>Layanan Favorit <em>Segera</em></span>'));
+    var tabs = make('div', 'order-tabs');
+    [['tunggal', 'Pesanan Tunggal'], ['massal', 'Pesanan Massal'], ['favorit', 'Layanan Favorit']].forEach(function (m, i) {
+      var t = make('button', 'order-tab' + (i === 0 ? ' is-active' : ''), '<i></i><span></span>');
+      t.type = 'button';
+      t.lastChild.textContent = m[1];
+      t.addEventListener('click', function () {
+        location.hash = 'order';
+        setTimeout(function () {
+          var r = document.querySelector('input[name="order-mode"][value="' + m[0] + '"]');
+          if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+        }, 350);
+      });
+      tabs.appendChild(t);
+    });
+    card.appendChild(tabs);
 
     var grid = make('div', 'cat-grid');
     CATS.forEach(function (c) {
