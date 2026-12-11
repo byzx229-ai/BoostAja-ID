@@ -424,8 +424,10 @@
     },
 
     async orders() {
+      var me = await currentAuthUser();
       var r = await sb.from('orders')
         .select('id, target_url, quantity, total_price, status, created_at, refunded_amount, refill_status, remains, services(name)')
+        .eq('user_id', me.id)
         .order('created_at', { ascending: false }).limit(200);
       if (r.error) throw fromDbError(r.error);
       return (r.data || []).map(function (o) {
@@ -444,8 +446,10 @@
     },
 
     async transactions() {
+      var me = await currentAuthUser();
       var r = await sb.from('wallet_transactions')
         .select('id, transaction_type, amount, status, description, created_at')
+        .eq('user_id', me.id)
         .order('created_at', { ascending: false }).limit(200);
       if (r.error) throw fromDbError(r.error);
       var TYPE_MAP = { credit: 'deposit', debit: 'order', refund: 'refund' };
@@ -458,8 +462,10 @@
     },
 
     async deposits() {
+      var me = await currentAuthUser();
       var r = await sb.from('deposits')
         .select('id, amount, fee_amount, payable_amount, payment_method, status, qr_string, qr_url, expires_at, created_at, paid_at')
+        .eq('user_id', me.id)
         .order('created_at', { ascending: false }).limit(50);
       if (r.error) throw fromDbError(r.error);
       return (r.data || []).map(function (d) {
@@ -475,7 +481,7 @@
     async depositRow(p) {
       var r = await sb.from('deposits')
         .select('id, amount, fee_amount, payable_amount, payment_method, status, qr_string, qr_url, expires_at, created_at, paid_at')
-        .eq('id', String(p && p.id || '')).maybeSingle();
+        .eq('id', String(p && p.id || '')).eq('user_id', (await currentAuthUser()).id).maybeSingle();
       if (r.error) throw fromDbError(r.error);
       return r.data || null;
     },
