@@ -35,3 +35,13 @@
 .hl-msg p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .hl-loading { padding: 12px 0; }
 .hl-card textarea, .hl-card select, .hl-card input { width: 100%; }
+.hl-code { position: relative; margin: 8px 0 12px; }
+.hl-code pre { margin: 0; padding: 14px; padding-top: 44px; background: #080B12; border: 1px solid #252F42; border-radius: 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; color: #F5F7FF; }
+.hl-code .btn { position: absolute; top: 8px; right: 8px; }
+.hl-params { display: grid; gap: 6px; margin: 8px 0 12px; }
+.hl-params__row { display: grid; grid-template-columns: minmax(110px, 160px) 70px 1fr; gap: 8px; align-items: baseline; padding: 8px 10px; border-radius: 10px; background: #0D1220; border: 1px solid #252F42; font-size: 13px; }
+.hl-params__row code { color: #4388FF; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .hl-params__row { grid-template-columns: 1fr; gap: 2px; } }
+.hl-body { grid-template-columns: minmax(0, 1fr); }
+.hl-body > * { min-width: 0; }
+.hl-code { min-width: 0; max-width: 100%; }

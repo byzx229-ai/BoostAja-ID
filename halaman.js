@@ -576,10 +576,135 @@
     }).catch(function (e) { clr(v.body); err(e, 'Pengaturan gagal dimuat'); });
   }
 
+
+  /* ---------------- DOKUMENTASI API ---------------- */
+  var API_URL = 'https://jsdzluohrqamadoyzszy.supabase.co/functions/v1/api-v1';
+  function code(text) {
+    var wrap = h('div', 'hl-code');
+    var pre = h('pre'); pre.appendChild(h('code', null, text));
+    var cp = btn('Salin', 'btn--ghost btn--sm', function () {
+      try { navigator.clipboard.writeText(text).then(function () { ok('Tersalin', ''); }, function () { err({ message: 'Salin manual dengan menahan teks.' }, 'Gagal menyalin'); }); }
+      catch (e) { err({ message: 'Salin manual dengan menahan teks.' }, 'Gagal menyalin'); }
+    });
+    add(wrap, cp, pre);
+    return wrap;
+  }
+  function section(title) { var c = h('section', 'card hl-prose'); add(c, h('h3', null, title)); return c; }
+  function paramTable(rows) {
+    var t = h('div', 'hl-params');
+    rows.forEach(function (r) {
+      add(t, add(h('div', 'hl-params__row'), h('code', null, r[0]), h('span', 'muted', r[1]), h('span', null, r[2])));
+    });
+    return t;
+  }
+  function renderDocs(v) {
+    clr(v.body);
+    // --- API key
+    var keyBox = section('API Key Kamu');
+    var keyBody = h('div'); add(keyBox, keyBody);
+    function drawKey() {
+      busy(keyBody);
+      B().siteRpc('my_api_key_info').then(function (info) {
+        clr(keyBody);
+        add(keyBody, h('p', 'muted', 'API key dipakai untuk memesan lewat program kamu sendiri. Jaga kerahasiaannya seperti password: siapa pun yang memegangnya bisa memakai saldomu.'));
+        if (info && info.prefix) {
+          add(keyBody, h('p', null, 'Key aktif: ' + info.prefix + '••••••••  (dibuat ' + dt(info.created_at) + ', terakhir dipakai ' + (info.last_used_at ? dt(info.last_used_at) : 'belum pernah') + ')'));
+        } else add(keyBody, h('p', 'muted', 'Kamu belum punya API key.'));
+        var row = h('div', 'hl-actions');
+        add(row, btn(info && info.prefix ? 'Buat Ulang Key' : 'Buat API Key', 'btn--primary btn--sm', function () {
+          var M = UI().Modal;
+          var run = function () {
+            B().siteRpc('generate_api_key').then(function (r) { showNewKey(r.key); }).catch(function (e) { err(e, 'Gagal membuat key'); });
+          };
+          if (info && info.prefix && M && M.confirm) M.confirm({ title: 'Buat ulang API key?', message: 'Key lama langsung berhenti berfungsi di semua program yang memakainya.', confirmText: 'Buat Ulang' }).then(function (y) { if (y) run(); });
+          else run();
+        }));
+        if (info && info.prefix) add(row, btn('Hapus Key', 'btn--danger-ghost btn--sm', function () {
+          B().siteRpc('revoke_api_key').then(function () { ok('Key dihapus', ''); drawKey(); }).catch(function (e) { err(e, 'Gagal menghapus'); });
+        }));
+        add(keyBody, row);
+      }).catch(function () {
+        clr(keyBody);
+        add(keyBody, h('p', 'muted', 'Masuk ke akunmu untuk membuat API key.'));
+        var a = h('a', 'btn btn--primary btn--sm', 'Masuk'); a.href = '#login'; add(keyBody, a);
+      });
+    }
+    function showNewKey(k) {
+      clr(keyBody);
+      add(keyBody, h('p', null, 'API key baru kamu. Simpan sekarang, key ini hanya ditampilkan sekali dan tidak bisa dilihat lagi.'), code(k));
+      add(keyBody, btn('Selesai', 'btn--ghost btn--sm', drawKey));
+    }
+    drawKey();
+    add(v.body, keyBox);
+
+    // --- Umum
+    var g = section('Informasi Umum');
+    add(g, h('p', null, 'Semua permintaan memakai metode POST ke satu alamat. Kirim sebagai form (application/x-www-form-urlencoded) atau JSON. Jawaban selalu JSON.'));
+    add(g, code(API_URL));
+    add(g, paramTable([
+      ['key', 'wajib', 'API key kamu.'],
+      ['action', 'wajib', 'profile, services, order, atau status.']
+    ]));
+    add(g, h('p', 'muted', 'Batas 60 permintaan per menit per key. Pesanan lewat API memakai aturan yang sama dengan website: pengecekan saldo, batas jumlah, dan anti double order.'));
+    add(g, h('p', null, 'Jawaban sukses:'), code('{ "status": true, "data": ... }'));
+    add(g, h('p', null, 'Jawaban gagal:'), code('{ "status": false, "error": { "code": "INSUFFICIENT_BALANCE", "message": "Saldo tidak cukup." } }'));
+    add(v.body, g);
+
+    var s1 = section('1. Profil dan Saldo  (action=profile)');
+    add(s1, paramTable([['key', 'wajib', 'API key.'], ['action', 'wajib', 'profile']]));
+    add(s1, code('curl -X POST ' + API_URL + ' \\\n  -d key=API_KEY_KAMU -d action=profile'), h('p', null, 'Contoh hasil:'), code('{ "status": true, "data": { "username": "budi", "balance": 125000 } }'));
+    add(v.body, s1);
+
+    var s2 = section('2. Daftar Layanan  (action=services)');
+    add(s2, h('p', 'muted', 'Hanya layanan aktif, diurutkan dari termurah. rate = harga per 1.000.'));
+    add(s2, code('curl -X POST ' + API_URL + ' \\\n  -d key=API_KEY_KAMU -d action=services'), h('p', null, 'Contoh hasil:'),
+      code('{ "status": true, "data": [\n  { "id": 4, "name": "Instagram Views", "category": "instagram",\n    "description": "", "rate": 300, "min": 100, "max": 100000 }\n] }'));
+    add(v.body, s2);
+
+    var s3 = section('3. Buat Pesanan  (action=order)');
+    add(s3, paramTable([
+      ['service', 'wajib', 'ID layanan dari daftar layanan.'],
+      ['target', 'wajib', 'Link atau username target, tanpa spasi.'],
+      ['quantity', 'wajib', 'Jumlah, angka bulat antara min dan max layanan.']
+    ]));
+    add(s3, code('curl -X POST ' + API_URL + ' \\\n  -d key=API_KEY_KAMU -d action=order \\\n  -d service=4 -d target=https://instagram.com/akunku -d quantity=1000'),
+      h('p', null, 'Contoh hasil (id = ID pesanan, dipakai untuk cek status):'),
+      code('{ "status": true, "data": { "id": "1a2b3c4d-....", "charge": 300, "balance": 124700, "status": "pending" } }'));
+    add(v.body, s3);
+
+    var s4 = section('4. Cek Status  (action=status)');
+    add(s4, paramTable([['id', 'wajib', 'ID pesanan. Bisa banyak, dipisah koma, maksimal 50.']]));
+    add(s4, code('curl -X POST ' + API_URL + ' \\\n  -d key=API_KEY_KAMU -d action=status -d id=ID1,ID2'),
+      h('p', null, 'Contoh hasil:'),
+      code('{ "status": true, "data": {\n  "ID1": { "status": "completed", "service": "Instagram Views", "quantity": 1000, "remains": null, "charge": 300, "created_at": "..." },\n  "ID2": { "error": "NOT_FOUND" }\n} }'));
+    add(s4, h('p', 'muted', 'Arti status: pending (menunggu), processing / in_progress (sedang dikerjakan), completed (selesai), partial (sebagian, sisa dikembalikan ke saldo), cancelled / failed (dibatalkan atau gagal, dana dikembalikan).'));
+    add(v.body, s4);
+
+    var s5 = section('Contoh Kode');
+    add(s5, h('h4', null, 'PHP'), code('<?php\n$ch = curl_init("' + API_URL + '");\ncurl_setopt_array($ch, [\n  CURLOPT_POST => true,\n  CURLOPT_RETURNTRANSFER => true,\n  CURLOPT_POSTFIELDS => http_build_query([\n    "key" => "API_KEY_KAMU", "action" => "order",\n    "service" => 4, "target" => "https://instagram.com/akunku", "quantity" => 1000,\n  ]),\n]);\n$hasil = json_decode(curl_exec($ch), true);\nprint_r($hasil);'));
+    add(s5, h('h4', null, 'Python'), code('import requests\n\nr = requests.post("' + API_URL + '", data={\n    "key": "API_KEY_KAMU", "action": "order",\n    "service": 4, "target": "https://instagram.com/akunku", "quantity": 1000,\n})\nprint(r.json())'));
+    add(v.body, s5);
+
+    var s6 = section('Kode Error');
+    add(s6, paramTable([
+      ['KEY_INVALID', '401', 'API key salah, dihapus, atau akun tidak aktif.'],
+      ['RATE_LIMIT', '429', 'Lebih dari 60 permintaan per menit.'],
+      ['INSUFFICIENT_BALANCE', '402', 'Saldo tidak cukup.'],
+      ['SERVICE_UNAVAILABLE', '400', 'Layanan tidak ada atau nonaktif.'],
+      ['QUANTITY_OUT_OF_RANGE', '400', 'Jumlah di luar batas layanan.'],
+      ['TARGET_INVALID', '400', 'Target tidak valid.'],
+      ['ORDER_LOCKED', '409', 'Target masih punya pesanan berjalan (anti double order).'],
+      ['ID_INVALID', '400', 'Format ID pesanan salah.'],
+      ['ACTION_INVALID', '400', 'action tidak dikenal.']
+    ]));
+    add(v.body, s6);
+  }
+
   /* ---------------- DAFTAR HALAMAN ---------------- */
   var PAGES = {
     contact: { t: 'Kontak Kami', s: 'Pilih jalur bantuan yang paling nyaman.', r: renderContact },
     terms: { t: 'Ketentuan Layanan', s: 'Aturan penggunaan BoostAja.ID.', r: renderTerms },
+    docs: { t: 'Dokumentasi API', s: 'Pesan layanan dari program kamu sendiri lewat API.', r: renderDocs },
     faq: { t: 'Pertanyaan Umum', s: 'Jawaban untuk pertanyaan yang sering muncul.', r: renderFaq },
     status: { t: 'Status Pesanan', s: 'Cek status pesanan tanpa perlu masuk.', r: renderStatus },
     updates: { t: 'Pembaruan Layanan', s: 'Perubahan harga dan status layanan terbaru.', r: renderUpdates, refresh: true },

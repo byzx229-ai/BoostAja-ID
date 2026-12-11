@@ -53,6 +53,7 @@
     contact: { title: 'Kontak Kami', access: 'mixed' },
     terms: { title: 'Ketentuan Layanan', access: 'mixed' },
     faq: { title: 'Pertanyaan Umum', access: 'mixed' },
+    docs: { title: 'Dokumentasi API', access: 'mixed' },
     status: { title: 'Status Pesanan', access: 'mixed' },
     blog: { title: 'Blog', access: 'mixed' },
     updates: { title: 'Pembaruan Layanan', access: 'auth' },
@@ -3977,7 +3978,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = { Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router };

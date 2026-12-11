@@ -10,6 +10,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.81.1";
 const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
   auth: { persistSession: false, autoRefreshToken: false },
 });
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const API_URL = Deno.env.get("SMM_API_URL") || "https://smmindonesia.com/api/v2";
 const API_KEY = Deno.env.get("SMM_API_KEY") || "";
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ??
@@ -258,6 +259,21 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return fail(req, 405, "METHOD_NOT_ALLOWED", "Metode tidak diizinkan.");
   try {
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+    // Panggilan internal dari Edge Function api-v1 (memakai service role, tidak pernah keluar dari server)
+    if (token && SERVICE_KEY && token === SERVICE_KEY) {
+      let ib: Record<string, any> = {};
+      try { ib = JSON.parse((await req.text()) || "{}"); } catch { return fail(req, 400, "BAD_JSON", "Format permintaan salah."); }
+      const oid = String(ib.order_id ?? "");
+      if (!UUID_RE.test(oid)) return fail(req, 400, "ID_INVALID", "ID pesanan tidak valid.");
+      if (ib.action === "forward") return reply(req, 200, await forwardOrder(oid));
+      if (ib.action === "sync") {
+        const o = await admin.from("orders").select("id, status, quantity, provider_order_id, provider_synced_at").eq("id", oid).maybeSingle();
+        const recent = o.data?.provider_synced_at && Date.now() - new Date(o.data.provider_synced_at).getTime() < 30000;
+        if (o.data && !recent && o.data.provider_order_id && !FINAL.includes(o.data.status)) await syncOrders([o.data]);
+        return reply(req, 200, { ok: true });
+      }
+      return fail(req, 400, "ACTION_INVALID", "Tindakan tidak dikenal.");
+    }
     const who = token ? await admin.auth.getUser(token) : null;
     const uid = who?.data?.user?.id;
     if (!uid) return fail(req, 401, "UNAUTHORIZED", "Silakan login terlebih dahulu.");
