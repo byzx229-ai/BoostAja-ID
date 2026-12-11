@@ -15,9 +15,7 @@
 
   var INFO = [
     { icon: 'i-info', title: 'Informasi Layanan', body: 'Pilih layanan di katalog, isi link target dan jumlah, lalu pantau statusnya di Riwayat Pesanan. Pastikan akun atau konten target tidak diprivat.' },
-    { icon: 'i-shield', title: 'Baca Sebelum Memesan', body: 'Periksa batas minimum dan maksimum tiap layanan serta pastikan link target benar. Pesanan yang sudah dikirim tidak dapat diubah dari halaman ini.' },
-    { icon: 'i-clock', title: 'Jam Operasional', body: 'Setiap hari pukul 06:00 - 23:30 WIB. Untuk bantuan, hubungi admin lewat tombol Bantuan.' },
-    { icon: 'i-wallet', title: 'Pembayaran & Saldo', body: 'Metode: DANA, GO-PAY, OVO, SEABANK, SHOPEPAY, dan QRIS. Saldo bertambah setelah pembayaran diverifikasi oleh sistem.' }
+    { icon: 'i-shield', title: 'Baca Sebelum Memesan', body: 'Periksa batas minimum dan maksimum tiap layanan serta pastikan link target benar. Pesanan yang sudah dikirim tidak dapat diubah dari halaman ini.' }
   ];
 
   // Nama halaman di topbar mengikuti nama menu sidebar (router tetap memakai nama lama)
