@@ -230,7 +230,7 @@ body[data-layout="public"] .profile-menu { display: none; }
 }
 
 @media (min-width: 960px) {
-  .grid-balance { grid-template-columns: 1.1fr 1fr; }
+  .grid-balance { grid-template-columns: 1fr; }
   .help { bottom: 24px; left: calc(var(--sidebar-w) + 20px); }
   .profile-menu { right: 28px; }
 }

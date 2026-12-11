@@ -252,8 +252,6 @@
                 <a href="#catalog" class="btn btn--ghost btn--lg" data-nav="catalog">Lihat Katalog</a>
               </div>
               <ul class="hero__meta">
-                <li><svg class="icon"><use href="#i-clock"/></svg><span>Buka 06:00 - 23:30 WIB, setiap hari</span></li>
-                <li><svg class="icon"><use href="#i-wallet"/></svg><span>Dukungan e-wallet &amp; QRIS</span></li>
                 <li><svg class="icon"><use href="#i-chat"/></svg><span>Bantuan via WhatsApp</span></li>
               </ul>
             </div>
@@ -446,17 +444,9 @@
               <span id="connection-banner-text">Data akun belum terhubung ke server. Saldo dan statistik akan tampil setelah koneksi tersedia.</span>
             </div>
 
+            <!-- Sumber data saldo untuk halaman lain (disembunyikan; kartu saldo dashboard dihapus) -->
+            <div hidden><span id="balance-amount">Rp -</span><span id="balance-status"></span></div>
             <div class="grid-balance">
-              <article class="card balance-card">
-                <p class="balance-card__label">Saldo Anda</p>
-                <p class="balance-card__amount" id="balance-amount">Rp -</p>
-                <p class="balance-card__status" id="balance-status">Belum terhubung ke server</p>
-                <div class="balance-card__actions">
-                  <a href="#deposit" class="btn btn--white" data-nav="deposit">Deposit</a>
-                  <a href="#order" class="btn btn--ghost-light" data-nav="order">Pesan Layanan</a>
-                </div>
-              </article>
-
               <div class="stats-grid">
                 <article class="card stat"><p class="stat__label">Total Pesanan</p><p class="stat__value" id="stat-total">-</p></article>
                 <article class="card stat"><p class="stat__label">Diproses</p><p class="stat__value" id="stat-processing">-</p></article>
