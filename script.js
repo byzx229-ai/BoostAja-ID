@@ -189,7 +189,7 @@
     'providerBalance', 'providerListServices', 'providerImport', 'providerImportAll', 'ownerDeleteAllServices', 'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
   const GUARD_API = ['checkOrderTarget', 'orderGuardSettings', 'providerForward', 'providerSync', 'providerRefill'];
   // Fungsi deposit QRIS (dibuat dan diverifikasi oleh Edge Function, bukan oleh browser)
-  const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits'];
+  const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits', 'favList', 'favAdd', 'favRemove'];
   DEPOSIT_API.forEach((name) => {
     Api[name] = () => Promise.reject(new ApiError('NOT_CONNECTED', 'Server belum terhubung.'));
   });
@@ -815,6 +815,159 @@
     { key: 'shopee', label: 'Shopee', color: '#FF5A3C', match: ['shopee', 'tokopedia', 'lazada'], d: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>' },
     { key: 'lainnya', label: 'Lainnya', color: '#929DB2', match: [], d: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>' }
   ];
+
+  /* ===== Jenis layanan, urutan harga, folder kategori, favorit ===== */
+  const SVC_TYPES = [
+    ['Subscribers', /subscriber/], ['Followers', /follower|pengikut/], ['Members', /member|anggota/],
+    ['Comments', /comment|komen/], ['Shares', /share|repost|retweet|bagikan/], ['Saves', /\bsave|simpan/],
+    ['Live Stream', /\blive\b|stream/], ['Views', /view|tayang|impression|watch|\bplays?\b|reach/], ['Likes', /like|suka|reaction|react/]
+  ];
+  const svcType = (name) => { const n = String(name || '').toLowerCase(); const h = SVC_TYPES.find((t) => t[1].test(n)); return h ? h[0] : 'Lainnya'; };
+  const priceOf = (i) => (Number.isFinite(i.price) ? i.price : Infinity);
+  const byPrice = (a, b) => (priceOf(a) - priceOf(b)) || a.name.localeCompare(b.name);
+  const FOLDER_ICON = '<svg class="icon folder__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  const STAR_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+
+  const Fav = {
+    ids: new Set(),
+    async load() {
+      if (!State.session) return;
+      try {
+        const r = await Api.favList();
+        Fav.ids = new Set((Array.isArray(r) ? r : []).map(String));
+      } catch (_) { /* favorit hanya tambahan; abaikan jika gagal */ }
+      Folder.render();
+      Fav.render();
+    },
+    async toggle(id) {
+      if (!State.session) { Toast.info('Masuk dulu', 'Silakan masuk untuk memakai layanan favorit.'); return; }
+      const on = Fav.ids.has(id);
+      try {
+        if (on) { await Api.favRemove({ id: id }); Fav.ids.delete(id); }
+        else { await Api.favAdd({ id: id }); Fav.ids.add(id); }
+        Folder.render();
+        Fav.render();
+        Toast.success(on ? 'Dihapus dari favorit' : 'Ditambahkan ke favorit', '');
+      } catch (err) { submitError(err, 'Favorit'); }
+    },
+    render() {
+      const box = byId('fav-box');
+      if (!box) return;
+      clear(box);
+      const items = State.catalog.items.filter((i) => Fav.ids.has(i.id)).sort(byPrice);
+      if (!items.length) {
+        const p = document.createElement('p');
+        p.className = 'folders__empty';
+        p.textContent = 'Belum ada layanan favorit. Tekan bintang pada layanan di mode Tunggal/Massal untuk menambahkannya.';
+        box.appendChild(p);
+        return;
+      }
+      const ul = document.createElement('ul');
+      ul.className = 'folder__list is-open';
+      items.forEach((i) => ul.appendChild(Folder.item(i)));
+      box.appendChild(ul);
+    }
+  };
+
+  const Folder = {
+    open: null,
+    ready: false,
+    groups() {
+      const p = PLATFORMS.find((x) => x.key === Platform.active);
+      const allowed = p && p.key !== 'all' ? new Set(Platform.cats(p)) : null;
+      const map = new Map();
+      State.catalog.items.forEach((i) => {
+        if (allowed && !allowed.has(i.category)) return;
+        const type = svcType(i.name);
+        const k = i.category + '|' + type;
+        if (!map.has(k)) map.set(k, { key: k, cat: i.category, type: type, items: [] });
+        map.get(k).items.push(i);
+      });
+      const arr = Array.from(map.values());
+      arr.forEach((g) => g.items.sort(byPrice));
+      arr.sort((a, b) => catLabel(a.cat).localeCompare(catLabel(b.cat)) || a.type.localeCompare(b.type));
+      return arr;
+    },
+    item(i) {
+      const li = document.createElement('li');
+      li.className = 'folder__item' + (i.id === val('order-service') ? ' is-on' : '');
+      li.dataset.id = i.id;
+      const main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'folder__pick';
+      main.dataset.id = i.id;
+      const n = document.createElement('span'); n.className = 'folder__name'; n.textContent = i.name;
+      const pr = document.createElement('span'); pr.className = 'folder__price';
+      pr.textContent = Number.isFinite(i.price) ? Fmt.rupiah(i.price) + ' / 1.000' : '-';
+      main.appendChild(n); main.appendChild(pr);
+      const star = document.createElement('button');
+      star.type = 'button';
+      star.className = 'folder__star' + (Fav.ids.has(i.id) ? ' is-on' : '');
+      star.dataset.fav = i.id;
+      star.setAttribute('aria-label', Fav.ids.has(i.id) ? 'Hapus dari favorit' : 'Tambah ke favorit');
+      star.setAttribute('aria-pressed', Fav.ids.has(i.id) ? 'true' : 'false');
+      star.innerHTML = STAR_ICON;
+      li.appendChild(main); li.appendChild(star);
+      return li;
+    },
+    render() {
+      const box = byId('folder-box');
+      if (!box) return;
+      Folder.init();
+      clear(box);
+      const groups = Folder.groups();
+      if (!groups.length) {
+        const p = document.createElement('p');
+        p.className = 'folders__empty';
+        p.textContent = State.catalog.items.length ? 'Belum ada layanan untuk sosial media ini.' : 'Layanan belum dimuat.';
+        box.appendChild(p);
+        return;
+      }
+      groups.forEach((g) => {
+        const open = Folder.open === g.key;
+        const d = document.createElement('div');
+        d.className = 'folder' + (open ? ' is-open' : '');
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'folder__head';
+        head.dataset.folder = g.key;
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        head.insertAdjacentHTML('beforeend', FOLDER_ICON);
+        const t = document.createElement('span'); t.className = 'folder__title'; t.textContent = catLabel(g.cat) + ' ' + g.type;
+        const c = document.createElement('span'); c.className = 'folder__count'; c.textContent = String(g.items.length);
+        head.appendChild(t); head.appendChild(c);
+        head.insertAdjacentHTML('beforeend', '<svg class="icon folder__chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>');
+        d.appendChild(head);
+        if (open) {
+          const ul = document.createElement('ul');
+          ul.className = 'folder__list';
+          g.items.slice(0, 300).forEach((i) => ul.appendChild(Folder.item(i)));
+          d.appendChild(ul);
+        }
+        box.appendChild(d);
+      });
+    },
+    init() {
+      if (Folder.ready) return;
+      const handle = (e) => {
+        const star = e.target.closest('[data-fav]');
+        if (star) { Fav.toggle(star.dataset.fav); return; }
+        const pick = e.target.closest('.folder__pick');
+        if (pick) { Order.apply(pick.dataset.id); return; }
+        const head = e.target.closest('.folder__head');
+        if (head) { Folder.open = Folder.open === head.dataset.folder ? null : head.dataset.folder; Folder.render(); }
+      };
+      const fb = byId('folder-box'), fv = byId('fav-box');
+      if (!fb || !fv) return;
+      Folder.ready = true;
+      fb.addEventListener('click', handle);
+      fv.addEventListener('click', handle);
+      $$('input[name="order-mode"]').forEach((r) => r.addEventListener('change', () => Order.setMode(r.value)));
+      const m = byId('order-mass');
+      if (m) m.addEventListener('input', () => Order.updateTotal());
+    }
+  };
+
   const Platform = {
     active: 'all',
     owns(p, cat) {
@@ -869,23 +1022,16 @@
     },
     choose(key) {
       const p = PLATFORMS.find((x) => x.key === key);
-      const sel = byId('order-category');
-      if (!p || !sel) return;
+      if (!p) return;
+      if (key !== 'all' && !Platform.cats(p).length) { Toast.info(p.label, 'Belum ada layanan untuk ' + p.label + '.'); return; }
       Platform.active = key;
-      if (key === 'all') {
-        sel.value = '';
-      } else {
-        const cats = Platform.cats(p);
-        if (!cats.length) { Toast.info(p.label, 'Belum ada layanan untuk ' + p.label + '.'); Platform.active = 'all'; Platform.mark(); return; }
-        sel.value = cats[0];
-      }
-      Order.fillServices();
+      Folder.open = null;
+      Folder.render();
       Platform.mark();
     },
     sync() {
       const cat = val('order-category');
-      if (!cat) { Platform.active = 'all'; }
-      else {
+      if (cat) {
         const hit = PLATFORMS.find((p) => p.key !== 'all' && p.key !== 'lainnya' && Platform.owns(p, cat));
         Platform.active = hit ? hit.key : 'lainnya';
       }
@@ -1007,7 +1153,7 @@
       if (!l) return;
       if (!term) { Combo.close(); return; }
       clear(l);
-      const hits = State.catalog.items.filter((i) => i.name.toLowerCase().indexOf(term) !== -1 || catLabel(i.category).toLowerCase().indexOf(term) !== -1).slice(0, 30);
+      const hits = State.catalog.items.filter((i) => i.id === term || i.name.toLowerCase().indexOf(term) !== -1 || (catLabel(i.category) + ' ' + svcType(i.name)).toLowerCase().indexOf(term) !== -1).sort(byPrice).slice(0, 30);
       if (!hits.length) {
         const li = document.createElement('li'); li.className = 'combo__empty'; li.textContent = 'Tidak ada data ditemukan.'; l.appendChild(li);
       }
@@ -1015,9 +1161,9 @@
         const li = document.createElement('li');
         li.setAttribute('role', 'option');
         li.dataset.id = i.id;
-        const a = document.createElement('span'); a.className = 'combo__name'; a.textContent = i.name;
+        const a = document.createElement('span'); a.className = 'combo__name'; a.textContent = i.id + ' - ' + i.name;
         const b = document.createElement('span'); b.className = 'combo__meta';
-        b.textContent = catLabel(i.category) + (Number.isFinite(i.price) ? ' · ' + Fmt.rupiah(i.price) + ' / 1.000' : '');
+        b.textContent = (Number.isFinite(i.price) ? Fmt.rupiah(i.price) + ' / 1.000 · ' : '') + catLabel(i.category) + ' ' + svcType(i.name);
         li.appendChild(a); li.appendChild(b);
         l.appendChild(li);
       });
@@ -1035,8 +1181,10 @@
     enter() {
       if (!State.catalog.attempted) Catalog.load();
       Pick.init();
+      Folder.init();
       Order.showBalance();
       Order.refreshOptions();
+      Fav.load();
       Order.setupInfo();
       if (Order.pending) { Order.apply(Order.pending); Order.pending = null; }
       if (val('order-target').trim()) Order.checkTarget();
@@ -1062,7 +1210,7 @@
       if (!svc) return;
       const keep = svc.value;
       const cat = val('order-category');
-      const items = State.catalog.items.filter((i) => i.category === cat);
+      const items = State.catalog.items.filter((i) => i.category === cat).sort(byPrice);
       clear(svc);
       svc.add(new Option(!cat ? 'Pilih kategori terlebih dahulu' : items.length ? 'Pilih layanan' : 'Tidak ada layanan', ''));
       items.forEach((i) => {
@@ -1073,6 +1221,7 @@
       svc.value = items.some((i) => i.id === keep) ? keep : '';
       Platform.sync();
       Order.showInfo();
+      Folder.render();
     },
     showBalance() {
       const u = Profile.user();
@@ -1099,6 +1248,12 @@
     },
     updateTotal() {
       const s = Order.selected();
+      if (Order.mode === 'massal') {
+        const rows = Order.parseMass().filter((r) => !r.err);
+        const sum = rows.reduce((a, r) => a + Math.ceil((s && Number.isFinite(s.price) ? s.price : 0) * r.qty / 1000), 0);
+        setText('order-total', s && rows.length ? Fmt.rupiah(sum) : 'Rp -');
+        return;
+      }
       const q = Number(val('order-quantity'));
       const ok = s && Number.isFinite(s.price) && Number.isInteger(q) && q > 0;
       setText('order-total', ok ? Fmt.rupiah(Math.ceil((s.price * q) / 1000)) : 'Rp -');
@@ -1118,7 +1273,10 @@
       byId('order-category').value = item.category;
       Order.fillServices();
       byId('order-service').value = item.id;
+      Folder.open = item.category + '|' + svcType(item.name);
       Order.showInfo();
+      Folder.render();
+      Fav.render();
       const t = byId('order-target');
       if (t) t.focus({ preventScroll: true });
     },
@@ -1128,9 +1286,98 @@
       f.reset();
       Validate.clearForm(f);
       Order.clearLock();
+      Platform.active = 'all';
+      Folder.open = null;
+      Order.setMode('tunggal');
+      const mr = byId('order-mass-result'); if (mr) { mr.hidden = true; clear(mr); }
       Order.refreshOptions();
     },
+    mode: 'tunggal',
+    setMode(m) {
+      Order.mode = m;
+      $$('input[name="order-mode"]').forEach((r) => { r.checked = r.value === m; });
+      show(byId('folder-box'), m !== 'favorit');
+      show(byId('fav-box'), m === 'favorit');
+      show(byId('single-fields'), m !== 'massal');
+      show(byId('mass-field'), m === 'massal');
+      if (m === 'favorit') Fav.render();
+      Order.updateTotal();
+    },
+    // Format tiap baris: target|jumlah
+    parseMass() {
+      const s = Order.selected();
+      return String(val('order-mass')).split('\n').map((l) => l.trim()).filter(Boolean).map((line, idx) => {
+        const cut = line.lastIndexOf('|');
+        const target = (cut === -1 ? line : line.slice(0, cut)).trim();
+        const qtyRaw = cut === -1 ? '' : line.slice(cut + 1).trim();
+        const qty = Number(qtyRaw);
+        let err = '';
+        if (cut === -1) err = 'Pakai format target|jumlah.';
+        else if (Check.target(target)) err = Check.target(target);
+        else if (!qtyRaw || !Number.isInteger(qty) || qty <= 0) err = 'Jumlah harus angka bulat lebih dari 0.';
+        else if (s && Number.isFinite(s.min) && qty < s.min) err = 'Jumlah minimal ' + Fmt.number(s.min) + '.';
+        else if (s && Number.isFinite(s.max) && qty > s.max) err = 'Jumlah maksimal ' + Fmt.number(s.max) + '.';
+        return { n: idx + 1, line: line, target: target, qty: qty, err: err };
+      });
+    },
+    async submitMass() {
+      const s = Order.selected();
+      const rows = Order.parseMass();
+      const bad = rows.find((r) => r.err);
+      const massErr = !rows.length ? 'Isi minimal satu baris target|jumlah.' : rows.length > 25 ? 'Maksimal 25 baris per pesanan massal.' : bad ? 'Baris ' + bad.n + ': ' + bad.err : '';
+      const ok = Validate.run([
+        ['order-service', s ? '' : 'Pilih layanan.'],
+        ['order-mass', massErr],
+        ['order-agree', byId('order-agree') && byId('order-agree').checked ? '' : 'Centang persetujuan sebelum memesan.']
+      ]);
+      if (!ok) return;
+      const total = rows.reduce((a, r) => a + Math.ceil((Number.isFinite(s.price) ? s.price : 0) * r.qty / 1000), 0);
+      const yes = await Modal.confirm({
+        title: 'Kirim ' + rows.length + ' pesanan?',
+        message: 'Tiap baris dikirim sebagai pesanan terpisah. Pemeriksaan saldo dan anti double order dilakukan server per baris.',
+        rows: [['Layanan', s.name], ['Jumlah baris', String(rows.length)], ['Total perkiraan', Fmt.rupiah(total)]],
+        confirmText: 'Kirim Semua'
+      });
+      if (!yes) return;
+      const btn = byId('btn-order-submit');
+      setBusy(btn, true, 'Mengirim...');
+      const failed = [];
+      let done = 0, stop = false;
+      try {
+        for (const r of rows) {
+          if (stop) { failed.push({ r: r, why: 'Dilewati karena saldo tidak cukup.' }); continue; }
+          try {
+            const res = await Api.createOrder({ service_id: s.id, target: r.target, quantity: r.qty });
+            if (res && res.ok === false && res.code === 'ORDER_LOCKED') { failed.push({ r: r, why: 'Target ini masih punya pesanan yang berjalan.' }); continue; }
+            done++;
+            if (res && res.order_id) Api.providerForward({ id: res.order_id }).catch(() => {});
+          } catch (err) {
+            failed.push({ r: r, why: (err && err.message) || 'Gagal.' });
+            if (err && err.code === 'INSUFFICIENT_BALANCE') stop = true;
+          }
+        }
+      } finally {
+        setBusy(btn, false);
+      }
+      Api.me().then((fresh) => { if (fresh && fresh.user) Session.set(fresh.user); }).catch(() => {});
+      State.orders.attempted = false;
+      const box = byId('order-mass-result');
+      clear(box);
+      if (done) Notifications.add('success', 'Pesanan massal', done + ' pesanan dikirim: ' + s.name);
+      if (!failed.length) {
+        Toast.success('Semua pesanan dikirim', done + ' pesanan berhasil dibuat.');
+        Order.reset();
+        Router.go('orders');
+        return;
+      }
+      Toast.warning(done + ' berhasil, ' + failed.length + ' gagal', 'Baris yang gagal tetap ada di kotak untuk dicoba lagi.');
+      byId('order-mass').value = failed.map((f) => f.r.line).join('\n');
+      failed.forEach((f) => { const p = document.createElement('p'); p.textContent = 'Baris ' + f.r.n + ': ' + f.why; box.appendChild(p); });
+      box.hidden = false;
+      Order.updateTotal();
+    },
     async submit(form) {
+      if (Order.mode === 'massal') return Order.submitMass();
       const s = Order.selected();
       const target = val('order-target').trim();
       const qtyRaw = val('order-quantity').trim();

@@ -787,6 +787,21 @@
       var o = {}; (r.data || []).forEach(function (x) { o[x.key] = x.value; });
       return o;
     },
+    async favList() {
+      var r = await sb.from('service_favorites').select('service_id').limit(300);
+      if (r.error) throw fromAdminError(r.error);
+      return (r.data || []).map(function (x) { return String(x.service_id); });
+    },
+    async favAdd(p) {
+      var r = await sb.from('service_favorites').insert({ service_id: Number(p.id) });
+      if (r.error && r.error.code !== '23505') throw fromAdminError(r.error);
+      return {};
+    },
+    async favRemove(p) {
+      var r = await sb.from('service_favorites').delete().eq('service_id', Number(p.id));
+      if (r.error) throw fromAdminError(r.error);
+      return {};
+    },
     async siteBlogList() {
       var r = await sb.from('blog_posts').select('id, slug, title, excerpt, category, is_published, published_at, created_at').order('created_at', { ascending: false }).limit(100);
       if (r.error) throw fromAdminError(r.error);

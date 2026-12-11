@@ -41,11 +41,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261211a">
-  <link rel="stylesheet" href="tema.css?v=20261211a">
-  <link rel="stylesheet" href="admin.css?v=20261211a">
-  <link rel="stylesheet" href="info.css?v=20261211a">
-  <link rel="stylesheet" href="halaman.css?v=20261211a">
+  <link rel="stylesheet" href="style.css?v=20261211b">
+  <link rel="stylesheet" href="tema.css?v=20261211b">
+  <link rel="stylesheet" href="admin.css?v=20261211b">
+  <link rel="stylesheet" href="info.css?v=20261211b">
+  <link rel="stylesheet" href="halaman.css?v=20261211b">
 </head>
 <body data-layout="public">
 
@@ -867,6 +867,13 @@
             <div class="grid-two">
               <section class="card panel-card">
                 <form id="form-order" novalidate>
+                  <fieldset class="order-modes" id="order-modes">
+                    <legend class="sr-only">Jenis pesanan</legend>
+                    <label class="order-mode"><input type="radio" name="order-mode" value="tunggal" checked><span>Pesanan Tunggal</span></label>
+                    <label class="order-mode"><input type="radio" name="order-mode" value="massal"><span>Pesanan Massal</span></label>
+                    <label class="order-mode"><input type="radio" name="order-mode" value="favorit"><span>Layanan Favorit</span></label>
+                  </fieldset>
+
                   <div class="field">
                     <label for="order-search">Cari Layanan</label>
                     <div class="combo" id="order-search-combo">
@@ -877,11 +884,18 @@
                   </div>
 
                   <div class="field">
+                    <label>Kategori &amp; Layanan <small class="muted">(termurah di paling atas)</small></label>
+                    <div class="folders" id="folder-box" aria-live="polite"></div>
+                    <div class="folders" id="fav-box" hidden></div>
+                    <p class="field__error" data-error-for="order-category"></p>
+                    <p class="field__error" data-error-for="order-service"></p>
+                  </div>
+                  <div class="order-hidden-selects" hidden>
+                  <div class="field">
                     <label for="order-category">Kategori</label>
                     <select id="order-category" name="category" class="pick-native" data-pick="Cari kategori..." required>
                       <option value="">Pilih kategori</option>
                     </select>
-                    <p class="field__error" data-error-for="order-category"></p>
                   </div>
 
                   <div class="field">
@@ -889,7 +903,8 @@
                     <select id="order-service" name="service" class="pick-native" data-pick="Cari layanan..." required disabled>
                       <option value="">Pilih kategori terlebih dahulu</option>
                     </select>
-                    <p class="field__error" data-error-for="order-service"></p>
+                  </div>
+
                   </div>
 
                   <div class="service-info" id="order-service-info" hidden>
@@ -901,6 +916,7 @@
                     </dl>
                   </div>
 
+                  <div id="single-fields">
                   <div class="field">
                     <label for="order-target">Link / Username Target</label>
                     <input id="order-target" name="target" type="text" autocapitalize="none" autocomplete="off" placeholder="https://..." required>
@@ -923,6 +939,16 @@
                     <label for="order-quantity">Jumlah</label>
                     <input id="order-quantity" name="quantity" type="number" inputmode="numeric" min="1" step="1" placeholder="Masukkan jumlah" required>
                     <p class="field__error" data-error-for="order-quantity"></p>
+                  </div>
+
+                  </div>
+
+                  <div class="field" id="mass-field" hidden>
+                    <label for="order-mass">Target &amp; Jumlah</label>
+                    <textarea id="order-mass" rows="7" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Format = target|jumlah. Pisahkan tiap target|jumlah dengan baris baru. Contoh:&#10;https://instagram.com/akunku|1000&#10;https://instagram.com/akunlain|500"></textarea>
+                    <p class="field__hint">Maksimal 25 baris. Tiap baris dikirim sebagai pesanan terpisah dan tetap diperiksa anti double order.</p>
+                    <p class="field__error" data-error-for="order-mass"></p>
+                    <div class="mass-result" id="order-mass-result" hidden></div>
                   </div>
 
                   <div class="order-pair">
@@ -1927,9 +1953,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-  <script src="supabase.js?v=20261211a" defer></script>
-  <script src="halaman.js?v=20261211a" defer></script>
-  <script src="script.js?v=20261211a" defer></script>
-  <script src="tema.js?v=20261211a" defer></script>
+  <script src="supabase.js?v=20261211b" defer></script>
+  <script src="halaman.js?v=20261211b" defer></script>
+  <script src="script.js?v=20261211b" defer></script>
+  <script src="tema.js?v=20261211b" defer></script>
 </body>
 </html>
