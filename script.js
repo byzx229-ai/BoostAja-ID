@@ -2288,7 +2288,7 @@
   });
     /* ===== 19c. NOTIFIKASI GAYA CHAT (tambahan) ===== */
   (function () {
-    const ICON_ZAP = '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>';
+    const ICON_ZAP = '<path d="M7 4v16"/><path d="M7 4h5.5a4 4 0 0 1 0 8H7"/><path d="M7 12h6.5a4 4 0 0 1 0 8H7"/>';
     const ICON_X = '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
     const svg = (inner) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>';
 
@@ -2310,7 +2310,21 @@
       const rootEl = byId('toast-root');
       if (!rootEl) return;
       rootEl.classList.add('bubble-root');
-      while (rootEl.children.length >= 3) rootEl.removeChild(rootEl.firstElementChild);
+      // Maksimal 5 pemberitahuan di layar. Yang ke-6 tidak ditampilkan; muncul satu peringatan sebagai gantinya.
+      const shown = Array.from(rootEl.children).filter((c) => !c.classList.contains('bubble--limit') && !c.classList.contains('is-leaving'));
+      // Pesan error tidak boleh hilang: ia menggeser pemberitahuan tertua.
+      if (shown.length >= 5 && type === 'error') shown[0].parentNode.removeChild(shown[0]);
+      else if (shown.length >= 5) {
+        if (!rootEl.querySelector('.bubble--limit')) {
+          const lim = document.createElement('div');
+          lim.className = 'bubble bubble--warning bubble--limit';
+          lim.setAttribute('role', 'status');
+          lim.innerHTML = '<span class="bubble__avatar">' + svg(ICON_ZAP) + '</span><div class="bubble__box"><div class="bubble__name">BoostAja.ID</div><div class="bubble__text"><strong>Terlalu banyak aksi di layar</strong><span>Tutup beberapa pemberitahuan atau tunggu sebentar sebelum melakukan aksi berikutnya.</span></div></div>';
+          rootEl.appendChild(lim);
+          setTimeout(() => { if (lim.parentNode) lim.parentNode.removeChild(lim); }, 4000);
+        }
+        return;
+      }
 
       const el = document.createElement('div');
       el.className = 'bubble bubble--' + type;

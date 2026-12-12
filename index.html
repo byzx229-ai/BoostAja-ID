@@ -37,26 +37,27 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="BoostAja.ID - Platform layanan media sosial dengan dashboard modern.">
   <title>BoostAja.ID - Platform Layanan Media Sosial</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23246BFD'/%3E%3Cpath d='M17 5 8 18h7l-1 9 10-14h-7z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23246BFD'/%3E%3Cpath d='M11 8v16M11 8h6.5a4.2 4.2 0 0 1 0 8.4H11m0 0h7.5a4.2 4.2 0 0 1 0 8.4H11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261212h">
-  <link rel="stylesheet" href="lite.css?v=20261212h">
-  <script src="mode.js?v=20261212h"></script>
-  <link rel="stylesheet" href="tema.css?v=20261212h">
-  <link rel="stylesheet" href="admin.css?v=20261212h">
-  <link rel="stylesheet" href="info.css?v=20261212h">
-  <link rel="stylesheet" href="halaman.css?v=20261212h">
-  <link rel="stylesheet" href="landing.css?v=20261212h">
-  <link rel="stylesheet" href="bantuan.css?v=20261212h">
+  <link rel="stylesheet" href="style.css?v=20261212i">
+  <link rel="stylesheet" href="lite.css?v=20261212i">
+  <script src="mode.js?v=20261212i"></script>
+  <link rel="stylesheet" href="tema.css?v=20261212i">
+  <link rel="stylesheet" href="admin.css?v=20261212i">
+  <link rel="stylesheet" href="info.css?v=20261212i">
+  <link rel="stylesheet" href="halaman.css?v=20261212i">
+  <link rel="stylesheet" href="landing.css?v=20261212i">
+  <link rel="stylesheet" href="bantuan.css?v=20261212i">
 </head>
 <body data-layout="public">
 
   <!-- ============ SPRITE IKON ============ -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
-      <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M7 4v16"/><path d="M7 4h5.5a4 4 0 0 1 0 8H7"/><path d="M7 12h6.5a4 4 0 0 1 0 8H7"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.6 22 9.3 16.8 14 18.2 21 12 17.5 5.8 21 7.2 14 2 9.3 8.9 8.6 12 2"/></symbol>
       <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
       <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
       <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></symbol>
@@ -133,7 +134,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Menu dashboard">
       <div class="sidebar__head">
         <a href="#dashboard" class="brand" data-nav="dashboard">
-          <span class="brand__mark"><svg class="icon"><use href="#i-zap"/></svg></span>
+          <span class="brand__mark"><svg class="icon"><use href="#i-logo"/></svg></span>
           <span class="brand__text">Boost<span>Aja</span>.ID</span>
         </a>
         <button type="button" class="icon-btn sidebar__close" data-action="close-sidebar" aria-label="Tutup menu">
@@ -147,7 +148,7 @@
           <a href="#dashboard" class="nav-link" data-nav="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a>
           <a href="#profile" class="nav-link" data-nav="profile"><svg class="icon"><use href="#i-user"/></svg><span>Profil</span></a>
           <a href="#referral" class="nav-link" data-nav="referral"><svg class="icon"><use href="#i-user"/></svg><span>Referal</span></a>
-          <button type="button" class="nav-link nav-link--btn" data-mode-toggle aria-label="Ganti mode Lite/Pro"><svg class="icon"><use href="#i-zap"/></svg><span data-mode-full>Ganti ke Mode Lite</span></button>
+          <button type="button" class="nav-link nav-link--btn" data-mode-toggle aria-label="Ganti mode Lite/Pro"><svg class="icon"><use href="#i-eye"/></svg><span data-mode-full>Ganti ke Mode Lite</span></button>
         </div>
         <div class="nav-group">
           <p class="nav-group__label">Pesanan</p>
@@ -213,7 +214,7 @@
       <header class="public-header" id="public-header">
         <div class="container public-header__inner">
           <a href="#home" class="brand" data-nav="home">
-            <span class="brand__mark"><svg class="icon"><use href="#i-zap"/></svg></span>
+            <span class="brand__mark"><svg class="icon"><use href="#i-logo"/></svg></span>
             <span class="brand__text">Boost<span>Aja</span>.ID</span>
           </a>
           <nav class="public-nav" id="public-nav" aria-label="Navigasi utama">
@@ -236,7 +237,7 @@
           <svg class="icon"><use href="#i-menu"/></svg>
         </button>
         <a href="#dashboard" class="brand brand--topbar" data-nav="dashboard">
-          <span class="brand__mark"><svg class="icon"><use href="#i-zap"/></svg></span>
+          <span class="brand__mark"><svg class="icon"><use href="#i-logo"/></svg></span>
           <span class="brand__text">Boost<span>Aja</span>.ID</span>
         </a>
         <h1 class="topbar__title" id="page-title">Dashboard</h1>
@@ -305,7 +306,7 @@
               <div class="lp-cards">
                 <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-grid"/></svg></span><h3>Katalog Jelas</h3><p>Daftar layanan lengkap dengan harga, jumlah minimum, dan jumlah maksimum. Layanan termurah tampil paling atas.</p></article>
                 <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-cart"/></svg></span><h3>Pesanan Massal</h3><p>Kirim banyak target sekaligus dalam satu kotak. Tiap baris diperiksa dan diproses terpisah.</p></article>
-                <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-zap"/></svg></span><h3>Layanan Favorit</h3><p>Simpan layanan yang sering dipesan agar bisa dipilih lagi dalam sekali ketuk.</p></article>
+                <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-star"/></svg></span><h3>Layanan Favorit</h3><p>Simpan layanan yang sering dipesan agar bisa dipilih lagi dalam sekali ketuk.</p></article>
                 <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-file"/></svg></span><h3>Riwayat Tercatat</h3><p>Pantau pesanan, status, dan transaksi akun Anda dalam satu tempat.</p></article>
                 <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-shield"/></svg></span><h3>Akun Aman</h3><p>Data akun dilindungi aturan akses di database. Kunci rahasia tidak pernah ada di halaman ini.</p></article>
                 <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-chat"/></svg></span><h3>Bantuan Responsif</h3><p>Hubungi kami lewat tiket bantuan, WhatsApp, atau Instagram.</p></article>
@@ -1839,7 +1840,7 @@ action=services
         <div class="container site-footer__inner">
           <div>
             <a href="#home" class="brand" data-nav="home">
-              <span class="brand__mark"><svg class="icon"><use href="#i-zap"/></svg></span>
+              <span class="brand__mark"><svg class="icon"><use href="#i-logo"/></svg></span>
               <span class="brand__text">Boost<span>Aja</span>.ID</span>
             </a>
             <p class="muted">Boost your social media.</p>
@@ -2014,11 +2015,11 @@ action=services
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-  <script src="bahasa.js?v=20261212h" defer></script>
-  <script src="supabase.js?v=20261212h" defer></script>
-  <script src="halaman.js?v=20261212h" defer></script>
-  <script src="bantuan.js?v=20261212h" defer></script>
-  <script src="script.js?v=20261212h" defer></script>
-  <script src="tema.js?v=20261212h" defer></script>
+  <script src="bahasa.js?v=20261212i" defer></script>
+  <script src="supabase.js?v=20261212i" defer></script>
+  <script src="halaman.js?v=20261212i" defer></script>
+  <script src="bantuan.js?v=20261212i" defer></script>
+  <script src="script.js?v=20261212i" defer></script>
+  <script src="tema.js?v=20261212i" defer></script>
 </body>
 </html>
