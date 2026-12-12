@@ -41,11 +41,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261212a">
-  <link rel="stylesheet" href="tema.css?v=20261212a">
-  <link rel="stylesheet" href="admin.css?v=20261212a">
-  <link rel="stylesheet" href="info.css?v=20261212a">
-  <link rel="stylesheet" href="halaman.css?v=20261212a">
+  <link rel="stylesheet" href="style.css?v=20261212c">
+  <link rel="stylesheet" href="tema.css?v=20261212c">
+  <link rel="stylesheet" href="admin.css?v=20261212c">
+  <link rel="stylesheet" href="info.css?v=20261212c">
+  <link rel="stylesheet" href="halaman.css?v=20261212c">
+  <link rel="stylesheet" href="landing.css?v=20261212c">
 </head>
 <body data-layout="public">
 
@@ -212,6 +213,7 @@
           <nav class="public-nav" id="public-nav" aria-label="Navigasi utama">
             <a href="#home" class="public-nav__link" data-nav="home">Beranda</a>
             <a href="#catalog" class="public-nav__link" data-nav="catalog">Katalog</a>
+            <button type="button" class="lang-btn" data-lang-toggle aria-label="Ganti bahasa / Change language"><span data-lang-label>EN</span></button>
             <a href="#login" class="btn btn--ghost btn--sm" data-nav="login">Masuk</a>
             <a href="#register" class="btn btn--primary btn--sm" data-nav="register">Daftar</a>
           </nav>
@@ -232,6 +234,7 @@
         </a>
         <h1 class="topbar__title" id="page-title">Dashboard</h1>
         <div class="topbar__actions">
+          <button type="button" class="lang-btn" data-lang-toggle aria-label="Ganti bahasa / Change language"><span data-lang-label>EN</span></button>
           <button type="button" class="icon-btn" data-action="toggle-notif" aria-label="Notifikasi" aria-haspopup="dialog">
             <svg class="icon"><use href="#i-bell"/></svg>
             <span class="badge-dot" id="notif-badge" hidden>0</span>
@@ -245,21 +248,80 @@
 
         <!-- ===== 1. BERANDA ===== -->
         <section class="view" id="view-home" data-view="home" data-title="Beranda">
-          <div class="hero">
-            <div class="container hero__inner">
-              <span class="badge">Platform layanan media sosial</span>
-              <h1 class="hero__title">Boost Your <span class="text-blue">Social Media</span></h1>
-              <p class="hero__text">Pesan layanan sosial media dari satu dashboard yang rapi. Pilih layanan, kirim target, lalu pantau status pesanan Anda.</p>
-              <div class="hero__actions">
-                <a href="#register" class="btn btn--primary btn--lg" data-nav="register">Daftar Sekarang</a>
-                <a href="#catalog" class="btn btn--ghost btn--lg" data-nav="catalog">Lihat Katalog</a>
+          <!-- Hero -->
+          <div class="hero lp-hero">
+            <div class="lp-hero__glow" aria-hidden="true"></div>
+            <div class="container lp-hero__inner">
+              <div class="lp-hero__copy">
+                <span class="badge">Platform layanan media sosial</span>
+                <h1 class="lp-hero__title" data-en-html="Grow Your <span class=&quot;lp-grad&quot;>Social Media</span> Influence">Naikkan Pengaruh <span class="lp-grad">Sosial Media</span> Anda</h1>
+                <p class="lp-hero__text">Pesan layanan Instagram, TikTok, YouTube dan banyak lagi dari satu dashboard. Harga jelas, pesanan massal, dan pantau status secara langsung.</p>
+                <div class="lp-cta">
+                  <a href="#register" class="btn btn--primary btn--lg" data-nav="register">Daftar Gratis</a>
+                  <a href="#login" class="btn btn--ghost btn--lg" data-nav="login">Masuk</a>
+                  <a href="#catalog" class="btn btn--ghost btn--lg lp-cta__cat" data-nav="catalog">Lihat Katalog</a>
+                </div>
+                <ul class="lp-chips" aria-label="Keunggulan">
+                  <li>Pesanan Massal</li><li>Layanan Favorit</li><li>API untuk Reseller</li><li>Komisi Referal 1%</li>
+                </ul>
               </div>
-              <ul class="hero__meta">
-                <li><svg class="icon"><use href="#i-chat"/></svg><span>Bantuan via WhatsApp</span></li>
-              </ul>
+              <div class="lp-hero__visual" aria-hidden="true">
+                <div class="lp-mock">
+                  <div class="lp-mock__bar"><i></i><i></i><i></i><span>Contoh tampilan</span></div>
+                  <div class="lp-mock__row"><span class="lp-mock__ic">IG</span><div><b>Instagram Followers</b><small>Pesanan massal</small></div><em class="lp-tag lp-tag--ok">Selesai</em></div>
+                  <div class="lp-mock__row"><span class="lp-mock__ic">TT</span><div><b>TikTok Views</b><small>Sedang berjalan</small></div><em class="lp-tag">In Progress</em></div>
+                  <div class="lp-mock__chart"><span style="--h:38%"></span><span style="--h:52%"></span><span style="--h:46%"></span><span style="--h:70%"></span><span style="--h:62%"></span><span style="--h:88%"></span><span style="--h:100%"></span></div>
+                </div>
+                <div class="lp-float lp-float--a">+ Referal 1%</div>
+                <div class="lp-float lp-float--b">Status real-time</div>
+              </div>
             </div>
           </div>
 
+          <!-- Platform berjalan -->
+          <div class="lp-strip" aria-hidden="true">
+            <div class="lp-strip__track">
+              <span>Instagram</span><span>TikTok</span><span>YouTube</span><span>Facebook</span><span>Telegram</span><span>X (Twitter)</span>
+              <span>Instagram</span><span>TikTok</span><span>YouTube</span><span>Facebook</span><span>Telegram</span><span>X (Twitter)</span>
+            </div>
+          </div>
+
+          <!-- Fitur (bagian terang) -->
+          <section class="lp-light" aria-labelledby="home-feat-title">
+            <div class="container">
+              <div class="lp-head">
+                <span class="lp-eyebrow">Kenapa BoostAja.ID</span>
+                <h2 id="home-feat-title">Semua yang Anda butuhkan, dalam satu tempat</h2>
+                <p>Dibuat sederhana agar nyaman dipakai dari HP maupun komputer.</p>
+              </div>
+              <div class="lp-cards">
+                <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-grid"/></svg></span><h3>Katalog Jelas</h3><p>Daftar layanan lengkap dengan harga, jumlah minimum, dan jumlah maksimum. Layanan termurah tampil paling atas.</p></article>
+                <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-cart"/></svg></span><h3>Pesanan Massal</h3><p>Kirim banyak target sekaligus dalam satu kotak. Tiap baris diperiksa dan diproses terpisah.</p></article>
+                <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-zap"/></svg></span><h3>Layanan Favorit</h3><p>Simpan layanan yang sering dipesan agar bisa dipilih lagi dalam sekali ketuk.</p></article>
+                <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-file"/></svg></span><h3>Riwayat Tercatat</h3><p>Pantau pesanan, status, dan transaksi akun Anda dalam satu tempat.</p></article>
+                <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-shield"/></svg></span><h3>Akun Aman</h3><p>Data akun dilindungi aturan akses di database. Kunci rahasia tidak pernah ada di halaman ini.</p></article>
+                <article class="lp-card"><span class="lp-card__ic"><svg class="icon"><use href="#i-chat"/></svg></span><h3>Bantuan Responsif</h3><p>Hubungi kami lewat tiket bantuan, WhatsApp, atau Instagram.</p></article>
+              </div>
+            </div>
+          </section>
+
+          <!-- Cara kerja -->
+          <section class="lp-dark" aria-labelledby="home-step-title">
+            <div class="container">
+              <div class="lp-head lp-head--left">
+                <span class="lp-eyebrow">Mulai dalam 4 langkah</span>
+                <h2 id="home-step-title">Cara Memesan</h2>
+              </div>
+              <ol class="lp-steps">
+                <li><b>1</b><h3>Daftar &amp; Masuk</h3><p>Buat akun lalu masuk ke dashboard.</p></li>
+                <li><b>2</b><h3>Isi Saldo</h3><p>Ajukan deposit dan selesaikan pembayaran.</p></li>
+                <li><b>3</b><h3>Pilih Layanan</h3><p>Pilih layanan, isi link target dan jumlah.</p></li>
+                <li><b>4</b><h3>Pantau Pesanan</h3><p>Lihat status di halaman riwayat pesanan.</p></li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- Kategori -->
           <section class="section container" aria-labelledby="home-cat-title">
             <div class="section__head">
               <h2 id="home-cat-title">Kategori Layanan</h2>
@@ -276,45 +338,33 @@
             </div>
           </section>
 
-          <section class="section container" aria-labelledby="home-feat-title">
-            <div class="section__head">
-              <h2 id="home-feat-title">Kenapa BoostAja.ID</h2>
-              <p>Dibuat sederhana agar nyaman dipakai dari HP.</p>
+          <!-- Reseller -->
+          <section class="lp-split container" aria-labelledby="lp-res-title">
+            <div class="lp-split__copy">
+              <span class="lp-eyebrow">Untuk reseller &amp; agen</span>
+              <h2 id="lp-res-title">Punya panel sendiri? Sambungkan lewat API</h2>
+              <p>Setiap akun bisa membuat API key sendiri untuk melihat layanan, membuat pesanan, dan mengecek status dari aplikasi Anda. Ajak teman lewat tautan referal dan dapatkan komisi 1% dari pesanan mereka yang selesai.</p>
+              <a href="#docs" class="btn btn--ghost" data-nav="docs">Baca Dokumentasi API</a>
             </div>
-            <div class="feature-grid">
-              <article class="card feature">
-                <span class="feature__icon"><svg class="icon"><use href="#i-grid"/></svg></span>
-                <h3>Katalog Jelas</h3>
-                <p>Daftar layanan lengkap dengan harga, jumlah minimum, dan jumlah maksimum.</p>
-              </article>
-              <article class="card feature">
-                <span class="feature__icon"><svg class="icon"><use href="#i-cart"/></svg></span>
-                <h3>Pemesanan Mudah</h3>
-                <p>Isi formulir singkat, cek ringkasan, lalu kirim pesanan.</p>
-              </article>
-              <article class="card feature">
-                <span class="feature__icon"><svg class="icon"><use href="#i-file"/></svg></span>
-                <h3>Riwayat Tercatat</h3>
-                <p>Pantau pesanan dan transaksi akun Anda dalam satu tempat.</p>
-              </article>
-              <article class="card feature">
-                <span class="feature__icon"><svg class="icon"><use href="#i-shield"/></svg></span>
-                <h3>Akun Aman</h3>
-                <p>Verifikasi akun dan pembayaran diproses oleh sistem server, bukan di halaman ini.</p>
-              </article>
-            </div>
+            <pre class="lp-code" aria-hidden="true"><code>POST /functions/v1/api-v1
+key=&lt;API key Anda&gt;
+action=services
+
+{ "status": true,
+  "data": [ ... ] }</code></pre>
           </section>
 
-          <section class="section container" aria-labelledby="home-step-title">
-            <div class="section__head">
-              <h2 id="home-step-title">Cara Memesan</h2>
+          <!-- CTA akhir -->
+          <section class="container lp-final" aria-labelledby="lp-final-title">
+            <div class="lp-final__box">
+              <h2 id="lp-final-title">Siap mulai memesan?</h2>
+              <p>Buat akun gratis atau masuk untuk melanjutkan.</p>
+              <div class="lp-cta lp-cta--center">
+                <a href="#register" class="btn btn--primary btn--lg" data-nav="register">Daftar Sekarang</a>
+                <a href="#login" class="btn btn--ghost btn--lg" data-nav="login">Masuk</a>
+                <a href="#catalog" class="btn btn--ghost btn--lg" data-nav="catalog">Katalog</a>
+              </div>
             </div>
-            <ol class="steps">
-              <li class="card step"><span class="step__no">1</span><div><h3>Daftar &amp; Masuk</h3><p>Buat akun lalu masuk ke dashboard.</p></div></li>
-              <li class="card step"><span class="step__no">2</span><div><h3>Isi Saldo</h3><p>Ajukan deposit dan selesaikan pembayaran.</p></div></li>
-              <li class="card step"><span class="step__no">3</span><div><h3>Pilih Layanan</h3><p>Pilih layanan, isi link target dan jumlah.</p></div></li>
-              <li class="card step"><span class="step__no">4</span><div><h3>Pantau Pesanan</h3><p>Lihat status di halaman riwayat pesanan.</p></div></li>
-            </ol>
           </section>
 
           <section class="section container" aria-labelledby="home-contact-title">
@@ -1955,9 +2005,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-  <script src="supabase.js?v=20261212a" defer></script>
-  <script src="halaman.js?v=20261212a" defer></script>
-  <script src="script.js?v=20261212a" defer></script>
-  <script src="tema.js?v=20261212a" defer></script>
+  <script src="bahasa.js?v=20261212c" defer></script>
+  <script src="supabase.js?v=20261212c" defer></script>
+  <script src="halaman.js?v=20261212c" defer></script>
+  <script src="script.js?v=20261212c" defer></script>
+  <script src="tema.js?v=20261212c" defer></script>
 </body>
 </html>
