@@ -923,6 +923,47 @@
     }).catch(function (e) { clr(list); err(e, 'Penarikan gagal dimuat'); });
   }
 
+  /* ---------------- LEVEL PELANGGAN ---------------- */
+  var TIER_CLS = { bronze: 'lv--bronze', silver: 'lv--silver', gold: 'lv--gold', platinum: 'lv--platinum', diamond: 'lv--diamond', legend: 'lv--legend', sultan: 'lv--sultan' };
+  function renderLevel(v) {
+    clr(v.body);
+    v.sub.textContent = 'Makin banyak transaksi, makin tinggi level dan hadiahmu.';
+    var holder = h('div'); add(v.body, holder); busy(holder);
+    B().siteRpc('my_level').then(function (d) {
+      clr(holder);
+      var cls = TIER_CLS[d.tier] || '';
+      var hero = h('div', 'card hl-card lv-hero ' + cls);
+      var from = Number(d.level_from), to = Number(d.level_to), sp = Number(d.spent);
+      var pct = Math.max(0, Math.min(100, Math.round(((sp - from) / (to - from)) * 100)));
+      add(hero, add(h('div', 'lv-hero__top'), h('div', 'lv-badge', 'Lv ' + d.level), add(h('div'), h('strong', 'lv-hero__tier', d.tier_name), h('div', 'muted', 'Total transaksi ' + rp(sp)))));
+      var bar = h('div', 'lv-bar'); var fill = h('span'); fill.style.width = pct + '%'; add(bar, fill);
+      bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuenow', String(pct)); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
+      add(hero, bar, h('div', 'muted lv-hero__note', 'Level ' + (d.level + 1) + ' tercapai di total transaksi ' + rp(to) + ' (kurang ' + rp(Math.max(0, to - sp)) + ').'));
+      if (d.next_tier) add(hero, h('div', 'lv-hero__next', 'Naik ke ' + d.next_tier_name + ' di ' + rp(d.next_tier_spent) + ' • hadiah ' + rp(d.next_tier_reward)));
+      add(holder, hero);
+
+      var rw = h('div', 'card hl-card');
+      add(rw, h('strong', null, 'Hadiah level terkumpul: ' + rp(d.rewards_total)),
+        h('p', 'muted hl-note', 'Hadiah masuk ke saldo komisi di menu Referal. Dari sana bisa kamu tukar ke saldo akun (langsung masuk) atau tarik ke e-wallet (diproses admin).'));
+      var go = h('a', 'btn btn--primary btn--block', 'Buka Menu Referal'); go.href = '#referral'; add(rw, go);
+      add(holder, rw);
+
+      add(holder, h('h4', 'hl-sub', 'Daftar Tingkatan'));
+      var list = h('div', 'hl-hist');
+      (d.tiers || []).forEach(function (t) {
+        var row = h('div', 'card hl-row lv-row ' + (TIER_CLS[t.code] || '') + (t.code === d.tier ? ' is-now' : ''));
+        var range = t.max_level ? ('Level ' + t.min_level + '-' + t.max_level) : ('Level ' + t.min_level + ' ke atas');
+        var spent = t.code === 'sultan' ? ('Transaksi ' + rp(t.min_spent) + ' ke atas') : null;
+        var nextTier = (d.tiers || [])[(d.tiers || []).indexOf(t) + 1];
+        if (!spent) spent = 'Transaksi ' + rp(t.min_spent) + ' - ' + rp(nextTier ? nextTier.min_spent : t.min_spent);
+        add(row, add(h('div'), h('strong', null, t.name + ' • ' + range), h('div', 'muted', spent), h('div', 'muted', 'Hadiah ' + rp(t.reward) + (t.reward_at_spent > t.min_spent ? ' (saat total transaksi ' + rp(t.reward_at_spent) + ')' : ''))),
+          badge(t.got ? 'Hadiah diterima' : (t.code === d.tier ? 'Level kamu' : 'Belum'), t.got ? 'ok' : (t.code === d.tier ? 'info' : 'warn')));
+        add(list, row);
+      });
+      add(holder, list, h('p', 'muted hl-note', 'Total transaksi dihitung dari pesanan yang selesai (atau sebagian selesai) setelah dikurangi pengembalian dana. Hadiah tiap tingkat diberikan satu kali.'));
+    }).catch(function (e) { clr(holder); err(e, 'Level gagal dimuat'); });
+  }
+
   /* ---------------- DEPOSIT VIA ADMIN (kode voucher) ---------------- */
   var WA_NUM = '6289674334587';
   var WST = {
@@ -1181,6 +1222,7 @@
     blog: { t: 'Blog', s: 'Tips dan informasi seputar media sosial.', r: renderBlog },
     tickets: { t: 'Tiket Bantuan', s: 'Hubungi tim kami dan pantau balasannya.', r: renderTickets },
     voucher: { t: 'Tukar Voucher', s: 'Masukkan kode voucher untuk menambah saldo.', r: renderVoucher },
+    level: { t: 'Level Saya', s: 'Makin banyak transaksi, makin tinggi level dan hadiahmu.', r: renderLevel },
     'deposit-wa': { t: 'Deposit via Admin', s: 'Isi saldo lewat admin dengan kode voucher.', r: renderDepositWa },
     'admin-wa-deposits': { t: 'Deposit WhatsApp', s: 'Cari kode deposit atau voucher dan buat kode voucher untuk pelanggan (Owner).', r: renderAdminWaDeposits, refresh: true },
     'admin-tickets': { t: 'Tiket Pelanggan', s: 'Balas dan tutup tiket bantuan.', r: renderAdminTickets, refresh: true },

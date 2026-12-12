@@ -60,3 +60,17 @@ body:not(.qris-on) [data-qris] { display: none !important; }
 .dep-wa-code__v { font-size: 22px; letter-spacing: 1px; color: #4388FF; user-select: all; }
 .dep-wa-vc { font-weight: 700; letter-spacing: .5px; color: #16C784; user-select: all; word-break: break-all; }
 .hl-note { font-size: 13px; margin: 8px 0; }
+
+/* Level pelanggan */
+.lv-hero { display: grid; gap: 12px; border-color: var(--lv, #246BFD); }
+.lv-hero__top { display: flex; align-items: center; gap: 14px; }
+.lv-badge { display: grid; place-items: center; min-width: 64px; height: 64px; padding: 0 8px; border-radius: 18px; font-weight: 800; font-size: 18px; color: #080B12; background: var(--lv, #246BFD); }
+.lv-hero__tier { font-size: 22px; color: var(--lv, #F5F7FF); }
+.lv-hero__note { font-size: 13px; }
+.lv-hero__next { font-size: 13px; color: #FF8A24; }
+.lv-bar { height: 10px; border-radius: 999px; background: #252F42; overflow: hidden; }
+.lv-bar span { display: block; height: 100%; border-radius: 999px; background: var(--lv, #246BFD); }
+.lv--bronze { --lv: #CD7F32; } .lv--silver { --lv: #C0C8D6; } .lv--gold { --lv: #F5C542; }
+.lv--platinum { --lv: #7FE0D6; } .lv--diamond { --lv: #4388FF; } .lv--legend { --lv: #B07CFF; } .lv--sultan { --lv: #FF8A24; }
+.lv-row { border-left: 4px solid var(--lv, #246BFD); }
+.lv-row.is-now { background: rgba(36, 107, 253, .12); }
