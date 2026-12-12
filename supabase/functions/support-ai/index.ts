@@ -11,7 +11,7 @@ const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const AI_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const MODEL = Deno.env.get("AI_MODEL") ?? "claude-haiku-5-5";
 const admin = createClient(URL_, SR, { auth: { persistSession: false, autoRefreshToken: false } });
-const HEAD = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, authorization, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const HEAD = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const send = (http: number, body: unknown) => new Response(JSON.stringify(body), { status: http, headers: { ...HEAD, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 const KNOWLEDGE = `
