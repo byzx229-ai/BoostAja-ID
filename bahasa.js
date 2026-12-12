@@ -186,6 +186,18 @@
     'Akunmu sudah terhubung dengan kode referal.': 'Your account is already linked to a referral code.', 'Kode referal hanya bisa dipakai di 7 hari pertama dan sebelum membuat pesanan.': 'A referral code can only be used in the first 7 days and before placing an order.',
     'Saldo komisi tidak cukup.': 'Insufficient commission balance.', 'Minimal pencairan ke saldo Rp1.000.': 'Minimum transfer to balance is Rp1,000.', 'Minimal penarikan ke e-wallet Rp10.000.': 'Minimum e-wallet withdrawal is Rp10,000.',
     'Menunggu ': 'Pending ', 'Masuk saldo': 'Credited', 'Sudah dibayar': 'Paid', 'Ditolak': 'Rejected',
+    /* pusat bantuan */
+    'Pusat Bantuan': 'Help Center', 'Asisten AI': 'AI Assistant', 'Tanya sekarang': 'Ask now',
+    'Halo! Saya asisten AI BoostAja.ID. Saya sudah mempelajari cara kerja website ini, jadi tanyakan saja seputar pemesanan, deposit, refill, referal, atau API. Untuk masalah akun atau pesanan tertentu, pilih tab Hubungi Admin.': 'Hi! I am the BoostAja.ID AI assistant. I have learned how this website works, so just ask about ordering, deposits, refills, referrals, or the API. For issues with a specific account or order, use the Contact Admin tab.',
+    'Cara memesan': 'How to order', 'Cara deposit': 'How to deposit', 'Apa itu refill?': 'What is refill?', 'Cara kerja referal': 'How referrals work',
+    'Tulis pertanyaan Anda...': 'Type your question...', 'Jawaban AI bisa keliru. Jangan kirim password, OTP, atau API key.': 'AI answers can be wrong. Never send passwords, OTPs, or API keys.',
+    'Layanan Human Support': 'Human Support', 'Untuk masalah akun, pesanan tertentu, deposit belum masuk, refill, atau refund. Pilih saluran yang paling nyaman untuk Anda. Siapkan Order ID agar lebih cepat dibantu.': 'For account issues, specific orders, deposits not credited, refills, or refunds. Choose the channel that suits you best. Have your Order ID ready to get help faster.',
+    'Chat via WhatsApp': 'Chat via WhatsApp', 'Chat via Instagram': 'Chat via Instagram', 'Chat via Telegram': 'Chat via Telegram', 'Atau buat Tiket Bantuan': 'Or create a Support Ticket',
+    'Kontak admin belum diatur. Gunakan Tiket Bantuan.': 'Admin contacts are not set yet. Please use a Support Ticket.',
+    'Asisten AI belum aktif sekarang. Silakan hubungi admin.': 'The AI assistant is not active right now. Please contact the admin.', 'Asisten AI tidak dapat menjawab saat ini.': 'The AI assistant cannot answer right now.',
+    'Terlalu banyak pertanyaan. Coba lagi beberapa menit lagi atau hubungi admin.': 'Too many questions. Please try again in a few minutes or contact the admin.',
+    'Asisten AI sedang sibuk. Coba lagi atau hubungi admin.': 'The AI assistant is busy. Try again or contact the admin.',
+    'Ada pertanyaan?': 'Have a question?', 'kami siap menjawab, atau hubungi admin.': 'is ready to answer, or contact the admin.',
     /* tiket, voucher, halaman lain */
     'Tiket Bantuan ': 'Support Tickets ', 'Buat Tiket': 'Create Ticket', 'Kirim': 'Send', 'Subjek': 'Subject', 'Pesan Anda': 'Your message', 'Tutup Tiket': 'Close Ticket',
     'Kode voucher': 'Voucher code', 'Tukar': 'Redeem', 'Pertanyaan yang sering diajukan.': 'Frequently asked questions.',

@@ -801,6 +801,19 @@
       var o = {}; (r.data || []).forEach(function (x) { o[x.key] = x.value; });
       return o;
     },
+    async supportAi(messages, lang) {
+      var r;
+      try { r = await sb.functions.invoke('support-ai', { body: { messages: messages, lang: lang || 'id' } }); }
+      catch (e) { throw makeError('NETWORK', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.'); }
+      if (r.error) {
+        var info = null;
+        try { if (r.error.context && typeof r.error.context.json === 'function') info = await r.error.context.json(); } catch (e) { info = null; }
+        var er = info && info.error;
+        if (er && er.code) throw makeError(er.code, er.message || 'Asisten AI tidak dapat menjawab saat ini.');
+        throw makeError('AI_ERROR', 'Asisten AI tidak dapat menjawab saat ini. Coba lagi atau hubungi admin.');
+      }
+      return r.data || {};
+    },
     async favList() {
       var r = await sb.from('service_favorites').select('service_id').limit(300);
       if (r.error) throw fromAdminError(r.error);

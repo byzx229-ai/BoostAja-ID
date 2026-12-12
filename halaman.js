@@ -554,6 +554,69 @@
     load();
   }
 
+
+  /* ---------------- ADMIN: PENGETAHUAN AI (Owner) ---------------- */
+  function renderAdminAi(v) {
+    clr(v.body);
+    var editId = null;
+    var intro = section('Ajari Asisten AI');
+    add(intro, h('p', 'muted', 'AI sudah memahami cara kerja website (pemesanan, deposit, refill, referal, API) dan ringkasan katalog. Tambahkan catatan di sini untuk hal yang khusus di tempatmu: promo, jam admin, aturan baru, jawaban untuk pertanyaan yang sering muncul. Catatan aktif dibaca AI setiap kali menjawab. Jangan tulis password, API key, atau data pribadi pelanggan.'));
+    var form = h('form', 'card hl-card');
+    var title = input('text', 120, 'Judul catatan, mis. Promo akhir tahun');
+    var body = area(3000, 6, 'Isi catatan. Tulis seperti menjelaskan ke pegawai baru.');
+    var act = document.createElement('input'); act.type = 'checkbox'; act.id = 'ai-act'; act.checked = true;
+    var aw = h('div', 'field field--check'); var al = h('label', null, ' Aktif (dibaca AI)'); al.setAttribute('for', 'ai-act'); al.insertBefore(act, al.firstChild); add(aw, al);
+    var go = btn('Simpan Catatan', 'btn--primary'); go.type = 'submit';
+    var cancel = btn('Batal Edit', 'btn--ghost btn--sm'); cancel.hidden = true;
+    var ft = h('h4', null, 'Tambah Catatan');
+    add(form, ft, field('Judul', title, 'ai-title'), field('Isi', body, 'ai-body'), aw, go, cancel);
+
+    var tester = h('div', 'card hl-card');
+    var q = input('text', 300, 'Coba tanya AI, mis. Berapa minimal deposit?');
+    var tb = btn('Tanya', 'btn--ghost btn--sm'); var ans = h('p', 'muted', '');
+    add(tester, h('h4', null, 'Uji Asisten AI'), q, tb, ans);
+    tb.addEventListener('click', function () {
+      if (!q.value.trim()) return;
+      tb.disabled = true; ans.textContent = 'Menunggu jawaban...';
+      B().supportAi([{ role: 'user', content: q.value }], 'id').then(function (r) { ans.textContent = String(r.reply || '-').replace(/\*\*(.+?)\*\*/g, '$1'); })
+        .catch(function (e) { ans.textContent = (e && e.code === 'AI_NOT_CONFIGURED') ? 'AI belum aktif: isi secret ANTHROPIC_API_KEY di Supabase (Edge Functions > Secrets).' : ((e && e.message) || 'Gagal.'); })
+        .then(function () { tb.disabled = false; });
+    });
+
+    var list = h('div', 'hl-list');
+    add(v.body, intro, form, tester, h('h4', 'hl-sub', 'Catatan'), list);
+    function reset() { editId = null; title.value = ''; body.value = ''; act.checked = true; cancel.hidden = true; ft.textContent = 'Tambah Catatan'; }
+    cancel.addEventListener('click', reset);
+    function load() {
+      busy(list);
+      B().siteRpc('admin_list_ai_knowledge').then(function (rows) {
+        clr(list);
+        if (!rows || !rows.length) { add(list, empty('Belum ada catatan', 'AI memakai pengetahuan bawaan tentang website.')); return; }
+        rows.forEach(function (n) {
+          var row = h('div', 'card hl-row hl-row--col');
+          add(row, add(h('div', 'hl-row__top'), h('strong', null, n.title), badge(n.is_active ? 'Aktif' : 'Nonaktif', n.is_active ? 'ok' : 'warn')));
+          add(row, h('div', 'muted', n.content.length > 160 ? n.content.slice(0, 160) + '...' : n.content));
+          var side = h('div', 'hl-actions');
+          add(side, btn('Edit', 'btn--ghost btn--sm', function () {
+            editId = n.id; title.value = n.title; body.value = n.content; act.checked = n.is_active; cancel.hidden = false; ft.textContent = 'Edit Catatan'; window.scrollTo(0, 0);
+          }), btn('Hapus', 'btn--danger-ghost btn--sm', function () {
+            var M = UI().Modal;
+            var run = function () { B().siteRpc('admin_delete_ai_knowledge', { p_id: n.id }).then(function () { ok('Catatan dihapus'); if (editId === n.id) reset(); load(); }).catch(function (e) { err(e, 'Gagal menghapus'); }); };
+            if (M && M.confirm) M.confirm({ title: 'Hapus catatan?', message: n.title, confirmText: 'Hapus' }).then(function (y) { if (y) run(); }); else run();
+          }));
+          add(row, side); add(list, row);
+        });
+      }).catch(function (e) { clr(list); err(e, 'Catatan gagal dimuat'); });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); go.disabled = true;
+      B().siteRpc('admin_save_ai_knowledge', { p_id: editId, p_title: title.value, p_content: body.value, p_active: act.checked })
+        .then(function () { ok('Catatan disimpan'); reset(); load(); })
+        .catch(function (e2) { err(e2, 'Gagal menyimpan'); }).then(function () { go.disabled = false; });
+    });
+    load();
+  }
+
   /* ---------------- ADMIN: PENGATURAN SITUS (Owner) ---------------- */
   var SET_FIELDS = [['contact_whatsapp', 'WhatsApp (angka saja, mis. 6289674334587)'], ['contact_telegram', 'Username Telegram (tanpa @)'],
     ['contact_instagram', 'Username Instagram (tanpa @)'], ['contact_email', 'Email'], ['contact_address', 'Alamat']];
@@ -875,6 +938,7 @@
     voucher: { t: 'Tukar Voucher', s: 'Masukkan kode voucher untuk menambah saldo.', r: renderVoucher },
     'admin-tickets': { t: 'Tiket Pelanggan', s: 'Balas dan tutup tiket bantuan.', r: renderAdminTickets, refresh: true },
     'admin-vouchers': { t: 'Kelola Voucher', s: 'Buat dan atur voucher saldo (Owner).', r: renderAdminVouchers },
+    'admin-ai': { t: 'Pengetahuan AI', s: 'Ajari asisten AI tentang website dan promo kamu (Owner).', r: renderAdminAi },
     'admin-site': { t: 'Pengaturan Situs', s: 'Atur info kontak yang tampil di website (Owner).', r: renderAdminSite },
     'admin-payouts': { t: 'Penarikan Komisi', s: 'Proses permintaan penarikan komisi e-wallet (Owner).', r: renderAdminPayouts },
     'admin-blog': { t: 'Kelola Blog', s: 'Tulis dan terbitkan artikel (Owner).', r: renderAdminBlog }

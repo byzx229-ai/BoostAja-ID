@@ -1,0 +1,59 @@
+/* BoostAja.ID - Pusat Bantuan (Asisten AI + Human Support) */
+.sp { position: fixed; inset: 0; z-index: 130; display: flex; align-items: flex-end; justify-content: center; }
+.sp[hidden] { display: none; }
+.sp__backdrop { position: absolute; inset: 0; background: rgba(3, 6, 12, .66); opacity: 0; transition: opacity .2s ease; }
+.sp.is-open .sp__backdrop { opacity: 1; }
+.sp__sheet { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 440px; height: min(640px, 88vh); max-height: 88dvh; background: var(--bg-2); border: 1px solid var(--border-strong); border-radius: 22px 22px 0 0; box-shadow: var(--shadow); transform: translateY(24px); opacity: 0; transition: transform .22s ease, opacity .22s ease; overflow: hidden; }
+.sp.is-open .sp__sheet { transform: none; opacity: 1; }
+.sp__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.sp__logo { display: grid; place-items: center; width: 40px; height: 40px; color: #fff; font-weight: 800; background: linear-gradient(135deg, var(--blue-deep), var(--blue-bright)); border-radius: 12px; }
+.sp__title { display: grid; flex: 1; min-width: 0; }
+.sp__title b { font-size: 1rem; }
+.sp__title small { color: var(--muted); font-size: .76rem; }
+.sp__x { width: 36px; height: 36px; color: var(--text-soft); font-size: 1.5rem; line-height: 1; background: transparent; border: 0; border-radius: 10px; cursor: pointer; }
+.sp__x:hover { background: var(--surface); }
+.sp__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 16px; }
+.sp__tab { height: 42px; color: var(--text-soft); font: inherit; font-size: .88rem; font-weight: 700; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.sp__tab.is-active { color: #fff; background: linear-gradient(135deg, var(--blue-deep), var(--blue)); border-color: transparent; box-shadow: var(--glow); }
+.sp__panel { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.sp__panel[hidden] { display: none; }
+.sp__list { flex: 1; min-height: 0; padding: 4px 16px 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.sp-msg { display: flex; flex-direction: column; gap: 6px; max-width: 88%; }
+.sp-msg--me { align-self: flex-end; align-items: flex-end; }
+.sp-msg--bot { align-self: flex-start; align-items: flex-start; }
+.sp-bubble { padding: 10px 14px; font-size: .9rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; border-radius: 16px; }
+.sp-msg--bot .sp-bubble { color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
+.sp-msg--me .sp-bubble { color: #fff; background: linear-gradient(135deg, var(--blue-deep), var(--blue)); border-bottom-right-radius: 5px; }
+.sp-handoff { padding: 7px 14px; color: #fff; font: inherit; font-size: .8rem; font-weight: 700; background: var(--blue-soft); border: 1px solid var(--blue-line); border-radius: 999px; cursor: pointer; }
+.sp-typing .sp-bubble { display: flex; gap: 5px; padding: 14px 16px; }
+.sp-typing i { width: 7px; height: 7px; background: var(--muted); border-radius: 50%; animation: spDot 1s infinite ease-in-out; }
+.sp-typing i:nth-child(2) { animation-delay: .15s; } .sp-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes spDot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.sp__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 10px; }
+.sp__chips[hidden] { display: none; }
+.sp__chip { padding: 8px 12px; color: var(--text-soft); font: inherit; font-size: .8rem; font-weight: 600; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer; }
+.sp__chip:hover { color: #fff; border-color: var(--blue-line); }
+.sp__form { display: flex; gap: 8px; padding: 10px 16px 6px; border-top: 1px solid var(--border); }
+.sp__form input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; color: var(--text); font: inherit; font-size: .92rem; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; }
+.sp__send { flex: 0 0 44px; height: 44px; color: #fff; font-size: 1.1rem; background: linear-gradient(135deg, var(--blue-deep), var(--blue)); border: 0; border-radius: 12px; cursor: pointer; }
+.sp__send:disabled { opacity: .5; cursor: wait; }
+.sp__disc { padding: 2px 16px calc(10px + env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: .72rem; text-align: center; }
+/* Human support */
+.sp__human { flex: 1; padding: 6px 16px calc(16px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
+.sp-card { display: grid; gap: 10px; padding: 20px 16px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+.sp-card__ic { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto; color: var(--blue-bright); font-size: 1.5rem; background: var(--blue-soft); border-radius: 50%; }
+.sp-card h4 { font-size: 1.05rem; }
+.sp-card p { color: var(--muted); font-size: .84rem; line-height: 1.5; }
+.sp-note { padding: 8px 0; }
+.sp-link { display: flex; align-items: center; justify-content: center; gap: 10px; height: 48px; color: #fff; font-weight: 700; text-decoration: none; border-radius: 12px; }
+.sp-link__ic { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px; font-size: .68rem; font-weight: 800; background: rgba(255, 255, 255, .22); border-radius: 8px; }
+.sp-link--wa { background: #1FAF54; }
+.sp-link--ig { background: linear-gradient(135deg, #7A3CFF, #D4306F 55%, #F59B2C); }
+.sp-link--tg { background: #1E8FD0; }
+.sp-ticket { display: block; margin-top: 14px; color: var(--blue-bright); font-size: .88rem; font-weight: 700; text-align: center; }
+body.sp-open { overflow: hidden; }
+@media (min-width: 760px) {
+  .sp { align-items: flex-end; justify-content: flex-end; padding: 0 20px 20px 0; }
+  .sp__backdrop { background: rgba(3, 6, 12, .35); }
+  .sp__sheet { border-radius: 22px; }
+}

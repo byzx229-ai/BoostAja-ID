@@ -131,22 +131,21 @@
     root.id = 'help';
 
     var bubble = make('div', 'help__bubble',
-      '<p>Ada kendala dengan pesanan atau deposit? <strong>Hubungi admin</strong> lewat WhatsApp.</p>');
+      '<p>Ada pertanyaan? <strong>Asisten AI</strong> kami siap menjawab, atau hubungi admin.</p>');
     bubble.hidden = true;
-    var chat = make('a', 'help__link', 'Chat WhatsApp');
-    chat.href = WA_URL;
-    chat.target = '_blank';
-    chat.rel = 'noopener noreferrer';
+    var chat = make('button', 'help__link', 'Tanya sekarang');
+    chat.type = 'button';
+    chat.addEventListener('click', function () { if (window.BoostAjaSupport) window.BoostAjaSupport.open('ai'); });
     var close = make('button', 'help__close', icon('i-x'));
     close.type = 'button';
     close.setAttribute('aria-label', 'Tutup pesan bantuan');
     bubble.appendChild(chat);
     bubble.appendChild(close);
 
-    var fab = make('a', 'help__fab', icon('i-chat') + '<span>Bantuan</span>');
-    fab.href = WA_URL;
-    fab.target = '_blank';
-    fab.rel = 'noopener noreferrer';
+    var fab = make('button', 'help__fab', icon('i-chat') + '<span>Bantuan</span>');
+    fab.type = 'button';
+    fab.setAttribute('aria-label', 'Bantuan');
+    fab.addEventListener('click', function () { if (window.BoostAjaSupport) window.BoostAjaSupport.open('ai'); });
 
     root.appendChild(bubble);
     root.appendChild(fab);
