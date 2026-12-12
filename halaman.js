@@ -792,7 +792,7 @@
   }
   var PAYOUT_MSG = {
     PAYOUT_MIN_BALANCE: 'Minimal pencairan ke saldo Rp1.000.', PAYOUT_MIN_EWALLET: 'Minimal penarikan ke e-wallet Rp10.000.',
-    REFERRAL_INSUFFICIENT: 'Saldo komisi tidak cukup.', PAYOUT_METHOD_INVALID: 'Pilih e-wallet yang tersedia.',
+    REFERRAL_INSUFFICIENT: 'Saldo komisi tidak cukup.', LEVEL_INSUFFICIENT: 'Saldo hadiah level tidak cukup.', PAYOUT_METHOD_INVALID: 'Pilih e-wallet yang tersedia.',
     PAYOUT_NUMBER_INVALID: 'Nomor e-wallet harus 8-16 digit angka.', PAYOUT_NAME_INVALID: 'Nama pemilik akun 2-60 karakter.',
     PAYOUT_PENDING_LIMIT: 'Masih ada 3 permintaan penarikan yang menunggu. Tunggu diproses dulu.', PAYOUT_FINAL: 'Permintaan ini sudah diproses.'
   };
@@ -903,7 +903,7 @@
       rows.forEach(function (r) {
         var k = PST[r.status] || [r.status, 'info'];
         var row = h('div', 'card hl-row hl-row--col');
-        add(row, add(h('div', 'hl-row__top'), h('strong', null, rp(r.amount) + ' • ' + r.method), badge(k[0], k[1])));
+        add(row, add(h('div', 'hl-row__top'), h('strong', null, rp(r.amount) + ' • ' + r.method + (r.source === 'level' ? ' • Hadiah Level' : ' • Komisi Referal')), badge(k[0], k[1])));
         add(row, h('div', null, r.account_number + ' a.n. ' + r.account_name), h('div', 'muted', 'Pelanggan: ' + r.customer + ' • ' + dt(r.created_at) + (r.note ? ' • ' + r.note : '')));
         if (r.status === 'pending') {
           var act = h('div', 'hl-actions');
@@ -942,11 +942,46 @@
       if (d.next_tier) add(hero, h('div', 'lv-hero__next', 'Naik ke ' + d.next_tier_name + ' di ' + rp(d.next_tier_spent) + ' • hadiah ' + rp(d.next_tier_reward)));
       add(holder, hero);
 
-      var rw = h('div', 'card hl-card');
-      add(rw, h('strong', null, 'Hadiah level terkumpul: ' + rp(d.rewards_total)),
-        h('p', 'muted hl-note', 'Hadiah masuk ke saldo komisi di menu Referal. Dari sana bisa kamu tukar ke saldo akun (langsung masuk) atau tarik ke e-wallet (diproses admin).'));
-      var go = h('a', 'btn btn--primary btn--block', 'Buka Menu Referal'); go.href = '#referral'; add(rw, go);
-      add(holder, rw);
+      var g = h('div', 'hl-cards');
+      add(g, stat('Hadiah terkumpul', rp(d.rewards_total)), stat('Saldo hadiah', rp(d.available)), stat('Menunggu diproses', rp(d.pending)), stat('Sudah ditarik', rp(d.withdrawn)));
+      add(holder, h('h4', 'hl-sub', 'Hadiah Level'), g);
+      var f1 = h('form', 'card hl-card');
+      var a1 = input('number', 0, 'Nominal (Rp)'); a1.min = 1000; a1.step = 1;
+      var b1 = btn('Tukar ke Saldo Akun', 'btn--primary'); b1.type = 'submit';
+      add(f1, h('h4', null, 'Tukar ke Saldo Akun'), field('Nominal (min Rp1.000)', a1, 'lv-bal', 'Langsung masuk ke saldo akun BoostAja dan bisa dipakai memesan.'), b1);
+      f1.addEventListener('submit', function (e) {
+        e.preventDefault(); b1.disabled = true;
+        B().siteRpc('level_to_balance', { p_amount: Number(a1.value) }).then(function (r) {
+          ok('Berhasil', rp(r.amount) + ' masuk ke saldo akun.');
+          if (UI().refreshBalance) UI().refreshBalance();
+          render('level');
+        }).catch(function (e2) { perr(e2, 'Gagal menukar'); }).then(function () { b1.disabled = false; });
+      });
+      var f2 = h('form', 'card hl-card');
+      var m2 = document.createElement('select');
+      [['DANA', 'DANA'], ['OVO', 'OVO'], ['GOPAY', 'GoPay'], ['SHOPEEPAY', 'ShopeePay'], ['LINKAJA', 'LinkAja']].forEach(function (x) { var o = h('option', null, x[1]); o.value = x[0]; m2.appendChild(o); });
+      var n2 = input('text', 20, 'Nomor e-wallet'); n2.setAttribute('inputmode', 'numeric');
+      var p2 = input('text', 60, 'Nama pemilik akun');
+      var a2 = input('number', 0, 'Nominal (Rp)'); a2.min = 10000; a2.step = 1;
+      var b2 = btn('Ajukan Penarikan', 'btn--primary'); b2.type = 'submit';
+      add(f2, h('h4', null, 'Tarik ke E-Wallet'), field('E-wallet', m2, 'lv-ew'), field('Nomor e-wallet', n2, 'lv-num'), field('Nama pemilik akun', p2, 'lv-name'),
+        field('Nominal (min Rp10.000)', a2, 'lv-ewamt', 'Dibayar manual oleh admin ke nomor yang kamu isi. Pastikan nomor benar; kesalahan nomor bukan tanggung jawab kami.'), b2);
+      f2.addEventListener('submit', function (e) {
+        e.preventDefault(); b2.disabled = true;
+        B().siteRpc('level_request_ewallet', { p_amount: Number(a2.value), p_method: m2.value, p_number: n2.value, p_name: p2.value }).then(function (r) {
+          ok('Permintaan terkirim', rp(r.amount) + ' akan dikirim ke e-walletmu setelah diproses admin.');
+          render('level');
+        }).catch(function (e2) { perr(e2, 'Gagal mengajukan'); }).then(function () { b2.disabled = false; });
+      });
+      var forms = h('div', 'hl-cards'); add(forms, f1, f2); add(holder, forms);
+      if ((d.payouts || []).length) {
+        add(holder, h('h4', 'hl-sub', 'Riwayat Penukaran Hadiah'));
+        (d.payouts || []).forEach(function (p) {
+          var k2 = PST[p.status] || [p.status, 'info'];
+          add(holder, add(h('div', 'card hl-row'), add(h('div'), h('strong', null, (p.kind === 'balance' ? 'Ke saldo akun' : 'E-wallet ' + p.method + ' ••' + (p.account_tail || '')) + ' • ' + rp(p.amount)),
+            h('div', 'muted', dt(p.created_at) + (p.note ? ' • ' + p.note : ''))), badge(k2[0], k2[1])));
+        });
+      }
 
       add(holder, h('h4', 'hl-sub', 'Daftar Tingkatan'));
       var list = h('div', 'hl-hist');

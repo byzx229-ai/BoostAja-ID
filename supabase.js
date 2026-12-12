@@ -205,6 +205,7 @@
     TICKET_LIMIT: 'Anda masih punya 5 tiket terbuka. Tutup salah satu dulu.',
     TICKET_CLOSED: 'Tiket ini sudah ditutup.',
     REFERRAL_INSUFFICIENT: 'Saldo komisi tidak cukup.',
+    LEVEL_INSUFFICIENT: 'Saldo hadiah level tidak cukup.',
     PAYOUT_MIN_BALANCE: 'Minimal pencairan ke saldo Rp1.000.',
     PAYOUT_MIN_EWALLET: 'Minimal penarikan ke e-wallet Rp10.000.',
     PAYOUT_METHOD_INVALID: 'Pilih e-wallet yang tersedia.',
