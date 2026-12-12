@@ -197,6 +197,8 @@
     'Asisten AI belum aktif sekarang. Silakan hubungi admin.': 'The AI assistant is not active right now. Please contact the admin.', 'Asisten AI tidak dapat menjawab saat ini.': 'The AI assistant cannot answer right now.',
     'Terlalu banyak pertanyaan. Coba lagi beberapa menit lagi atau hubungi admin.': 'Too many questions. Please try again in a few minutes or contact the admin.',
     'Asisten AI sedang sibuk. Coba lagi atau hubungi admin.': 'The AI assistant is busy. Try again or contact the admin.',
+    'Halo! Saya asisten otomatis BoostAja.ID. Saya menjawab dari panduan website (pemesanan, deposit, refill, referal, API). Untuk masalah akun atau pesanan tertentu, pilih tab Hubungi Admin.': 'Hi! I am the BoostAja.ID automatic assistant. I answer from the website guide (ordering, deposits, refills, referrals, API). For issues with a specific account or order, use the Contact Admin tab.',
+    'Jawaban otomatis dari panduan website. Jangan kirim password, OTP, atau API key.': 'Automatic answers from the website guide. Never send passwords, OTPs, or API keys.',
     'Ada pertanyaan?': 'Have a question?', 'kami siap menjawab, atau hubungi admin.': 'is ready to answer, or contact the admin.',
     /* tiket, voucher, halaman lain */
     'Tiket Bantuan ': 'Support Tickets ', 'Buat Tiket': 'Create Ticket', 'Kirim': 'Send', 'Subjek': 'Subject', 'Pesan Anda': 'Your message', 'Tutup Tiket': 'Close Ticket',

@@ -560,7 +560,7 @@
     clr(v.body);
     var editId = null;
     var intro = section('Ajari Asisten AI');
-    add(intro, h('p', 'muted', 'AI sudah memahami cara kerja website (pemesanan, deposit, refill, referal, API) dan ringkasan katalog. Tambahkan catatan di sini untuk hal yang khusus di tempatmu: promo, jam admin, aturan baru, jawaban untuk pertanyaan yang sering muncul. Catatan aktif dibaca AI setiap kali menjawab. Jangan tulis password, API key, atau data pribadi pelanggan.'));
+    add(intro, h('p', 'muted', 'Tanpa kunci AI, asisten menjawab otomatis dari panduan website (pencocok kata kunci, gratis); catatan di bawah ikut dipakai. Jika secret ANTHROPIC_API_KEY diisi, asisten berubah menjadi AI penuh. AI sudah memahami cara kerja website (pemesanan, deposit, refill, referal, API) dan ringkasan katalog. Tambahkan catatan di sini untuk hal yang khusus di tempatmu: promo, jam admin, aturan baru, jawaban untuk pertanyaan yang sering muncul. Catatan aktif dibaca AI setiap kali menjawab. Jangan tulis password, API key, atau data pribadi pelanggan.'));
     var form = h('form', 'card hl-card');
     var title = input('text', 120, 'Judul catatan, mis. Promo akhir tahun');
     var body = area(3000, 6, 'Isi catatan. Tulis seperti menjelaskan ke pegawai baru.');
@@ -579,7 +579,7 @@
       if (!q.value.trim()) return;
       tb.disabled = true; ans.textContent = 'Menunggu jawaban...';
       B().supportAi([{ role: 'user', content: q.value }], 'id').then(function (r) { ans.textContent = String(r.reply || '-').replace(/\*\*(.+?)\*\*/g, '$1'); })
-        .catch(function (e) { ans.textContent = (e && e.code === 'AI_NOT_CONFIGURED') ? 'AI belum aktif: isi secret ANTHROPIC_API_KEY di Supabase (Edge Functions > Secrets).' : ((e && e.message) || 'Gagal.'); })
+        .catch(function (e) { ans.textContent = (e && e.code === 'AI_NOT_CONFIGURED') ? 'Gagal.' : ((e && e.message) || 'Gagal.'); })
         .then(function () { tb.disabled = false; });
     });
 

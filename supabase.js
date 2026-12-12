@@ -801,6 +801,10 @@
       var o = {}; (r.data || []).forEach(function (x) { o[x.key] = x.value; });
       return o;
     },
+    async supportMode() {
+      try { var r = await sb.functions.invoke('support-ai', { body: { ping: true } }); return (r.data && r.data.mode) || 'auto'; }
+      catch (e) { return 'auto'; }
+    },
     async supportAi(messages, lang) {
       var r;
       try { r = await sb.functions.invoke('support-ai', { body: { messages: messages, lang: lang || 'id' } }); }

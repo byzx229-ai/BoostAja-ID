@@ -117,10 +117,13 @@ async function contacts(): Promise<string> {
   return out.join("\n") || "- Lewat menu Tiket Bantuan / Kontak Kami";
 }
 
-async function ownerNotes(): Promise<string> {
+async function ownerRows(): Promise<{ title: string; content: string }[]> {
   const { data } = await admin.from("ai_knowledge").select("title, content").eq("is_active", true).order("updated_at", { ascending: false }).limit(60);
+  return (data ?? []) as { title: string; content: string }[];
+}
+function notesText(rows: { title: string; content: string }[]): string {
   let out = "";
-  for (const r of (data ?? []) as { title: string; content: string }[]) {
+  for (const r of rows) {
     const piece = `* ${r.title}: ${r.content}\n`;
     if (out.length + piece.length > 14000) break;
     out += piece;
@@ -128,14 +131,101 @@ async function ownerNotes(): Promise<string> {
   return out;
 }
 
+
+// ----- Mode otomatis (tanpa AI, gratis): pencocok kata kunci dari panduan website + catatan Owner -----
+type Faq = { k: string[]; id: string; en: string; h?: boolean };
+const FAQ: Faq[] = [
+  { k: ["cara pesan", "cara memesan", "cara order", "bagaimana order", "mulai order", "how to order", "place an order", "buat pesanan"],
+    id: "Cara memesan:\n1. Daftar lalu masuk.\n2. Isi saldo di menu Deposit.\n3. Buka Buat Pesanan, cari kategori (ketik misalnya \"tiktok view\"), pilih layanan, isi link/username target dan jumlah.\n4. Centang persetujuan lalu kirim, dan pantau di Riwayat Pesanan.\nLayanan termurah tampil paling atas. Pastikan akun/konten target tidak diprivat.",
+    en: "How to order:\n1. Sign up and log in.\n2. Add funds in the Deposit menu.\n3. Open New Order, search a category (e.g. type \"tiktok view\"), pick a service, enter the target link/username and quantity.\n4. Tick the agreement box, send, and track it in Order History.\nThe cheapest services appear first. Make sure the target account/content is not private." },
+  { k: ["saldo belum masuk", "deposit belum masuk", "saldo tidak masuk", "sudah bayar belum", "balance not credited", "deposit not credited", "paid but"], h: true,
+    id: "Saldo masuk otomatis setelah pembayaran QRIS terverifikasi sistem, biasanya beberapa menit. Cek halaman Riwayat Deposit dan Riwayat Transaksi. Pastikan kamu membayar tepat sesuai nominal yang tertera dan sebelum waktunya habis. Jika sudah lebih dari 30 menit, hubungi admin dengan ID transaksi dan bukti bayar.",
+    en: "Your balance is credited automatically once the QRIS payment is verified by the system, usually within a few minutes. Check Deposit History and Transaction History. Make sure you paid the exact amount shown before time ran out. If it has been more than 30 minutes, contact the admin with the transaction ID and proof of payment." },
+  { k: ["deposit", "isi saldo", "top up", "topup", "tambah saldo", "qris", "add funds", "balance"],
+    id: "Deposit lewat Dynamic QRIS, bisa dibayar dari bank atau e-wallet apa pun. Minimal Rp1.000 (cek angka terbaru di halaman Deposit). Biaya layanan sekitar 0,7% ditambahkan ke total bayar, dan saldo masuk 100% sesuai nominal deposit. Saldo bertambah otomatis setelah pembayaran terverifikasi sistem; mengunggah bukti bayar tidak menambah saldo. Jika deposit otomatis belum aktif atau saldo belum masuk, hubungi admin.",
+    en: "Deposits use Dynamic QRIS, payable from any bank or e-wallet app. Minimum is Rp1,000 (see the Deposit page for the latest). A service fee of about 0.7% is added to the amount you pay, and 100% of the deposit amount is credited to your balance. Balance is added automatically once the payment is verified; uploading proof does not add balance. If automatic deposit is not active or your balance has not arrived, contact the admin." },
+  { k: ["refill", "garansi", "drop", "turun", "guarantee", "no drop", "permanen"],
+    id: "Refill adalah pengisian ulang jika jumlah turun lebih dari 30% sejak status Completed. Hanya untuk layanan berlabel Refill/garansi, tidak untuk status Partial, dan hanya dijamin 1x. Klaim lewat tombol Refill di Riwayat Pesanan atau laporkan Order ID ke admin; prosesnya 3-7 hari atau lebih. Jangan order ulang ke link yang sama saat refill berjalan. Layanan NO REFILL tidak mendapat refill atau pengembalian dana. Tidak ada layanan yang 100% permanen.",
+    en: "Refill tops up a drop of more than 30% since the order was Completed. It only applies to services labelled Refill/guarantee, not to Partial orders, and is guaranteed once. Claim it with the Refill button in Order History or send the Order ID to the admin; it takes 3-7 days or more. Do not re-order to the same link while a refill is running. NO REFILL services get neither a refill nor a refund. No service is 100% permanent." },
+  { k: ["batal", "cancel", "ubah pesanan", "salah link", "salah target", "wrong link", "change order"],
+    id: "Pesanan yang sudah dikirim tidak bisa diubah atau dibatalkan oleh pelanggan. Salah link atau akun diprivat bukan tanggung jawab kami dan bisa tanpa pengembalian dana. Jika status akhirnya Canceled, Partial, atau Failed, saldo untuk bagian yang tidak terpenuhi dikembalikan otomatis. Untuk kasus khusus, hubungi admin dengan Order ID.",
+    en: "Orders that have been sent cannot be changed or cancelled by customers. A wrong link or a private account is not our responsibility and may not be refunded. If the final status is Canceled, Partial, or Failed, the balance for the unfulfilled part is returned automatically. For special cases, contact the admin with your Order ID.",
+  },
+  { k: ["refund", "pengembalian dana", "uang kembali", "partial", "failed", "gagal", "money back"],
+    id: "Jika pesanan berstatus Partial, Canceled, atau Failed, saldo untuk bagian yang tidak terpenuhi dikembalikan otomatis ke saldo akunmu. Refund di luar itu (misalnya salah link atau akun diprivat) umumnya tidak diberikan. Untuk kasus tertentu, hubungi admin dengan Order ID.",
+    en: "If an order ends as Partial, Canceled, or Failed, the balance for the unfulfilled part is returned automatically to your account balance. Other refunds (for example a wrong link or a private account) are generally not given. For specific cases, contact the admin with your Order ID." },
+  { k: ["referal", "referral", "komisi", "commission", "ajak teman", "invite", "kode referal"],
+    id: "Setiap pelanggan punya kode dan tautan referal di menu Referal. Jika temanmu mendaftar lewat tautan itu, kamu mendapat komisi 1% dari nilai pesanan temanmu yang berstatus Selesai. Kode hanya bisa dipakai sekali, bukan kode sendiri, di 7 hari pertama akun dan sebelum pesanan pertama. Komisi bisa ditukar ke saldo akun (min Rp1.000) atau ditarik ke e-wallet (min Rp10.000, diproses manual oleh admin).",
+    en: "Every customer has a referral code and link in the Referral menu. When a friend signs up through it, you earn 1% of the value of their Completed orders. A code can be applied once, not your own, within the first 7 days of the account and before the first order. Commission can be moved to your account balance (min Rp1,000) or withdrawn to an e-wallet (min Rp10,000, processed manually by the admin)." },
+  { k: ["tarik komisi", "withdraw", "cairkan", "ewallet", "e-wallet", "dana", "ovo", "gopay"],
+    id: "Komisi referal bisa ditukar ke saldo akun (min Rp1.000, langsung masuk) atau ditarik ke e-wallet DANA/OVO/GoPay/ShopeePay/LinkAja (min Rp10.000). Penarikan e-wallet diproses manual oleh admin, dan nomor yang salah bukan tanggung jawab kami. Buka menu Referal untuk mengajukan.",
+    en: "Referral commission can be moved to your account balance (min Rp1,000, instant) or withdrawn to DANA/OVO/GoPay/ShopeePay/LinkAja (min Rp10,000). E-wallet withdrawals are processed manually by the admin, and wrong numbers are not our responsibility. Open the Referral menu to request one." },
+  { k: ["voucher", "kode voucher", "redeem", "tukar kode"],
+    id: "Buka menu Tukar Voucher, masukkan kode, lalu tekan Tukar. Saldo bertambah sesuai nilai voucher. Ada batas percobaan salah, jadi pastikan kodenya benar.",
+    en: "Open the Redeem Voucher menu, enter the code and press Redeem. Your balance increases by the voucher value. There is a limit on wrong attempts, so make sure the code is correct." },
+  { k: ["api", "reseller", "api key", "dokumentasi", "documentation", "panel sendiri"],
+    id: "Buka menu Dokumentasi API, buat API key pribadi (hanya tampil sekali, simpan baik-baik), lalu panggil satu endpoint dengan parameter key dan action: profile, services, order, atau status. Batasnya 60 permintaan per menit. Jangan bagikan API key kepada siapa pun.",
+    en: "Open the API Documentation menu, create your personal API key (shown only once, keep it safe), then call the single endpoint with key and action: profile, services, order, or status. The limit is 60 requests per minute. Never share your API key." },
+  { k: ["status pesanan", "cek pesanan", "pesanan saya", "order status", "track", "lacak", "order id"],
+    id: "Pantau pesananmu di menu Riwayat Pesanan. Kamu juga bisa memakai halaman Status Pesanan dengan memasukkan Order ID lengkap. Jika status tidak bergerak lebih dari 24 jam, hubungi admin dengan Order ID.",
+    en: "Track your order in Order History, or use the Order Status page with the full Order ID. If the status has not moved for more than 24 hours, contact the admin with your Order ID." },
+  { k: ["double order", "cooldown", "tidak bisa order", "ditolak order", "masa tunggu", "pesanan belum dapat", "same link"],
+    id: "Sistem menolak pesanan baru untuk link/username yang sama selama pesanan sebelumnya belum selesai atau masih dalam masa tunggu (cooldown). Sisa waktunya tampil di halaman pesan; setelah selesai, tombol pesan aktif lagi otomatis.",
+    en: "The system rejects a new order for the same link/username while the previous order is not finished or is still in its cooldown. The remaining time is shown on the order page, and the order button becomes active again automatically." },
+  { k: ["private", "diprivat", "akun privat", "dikunci", "locked"],
+    id: "Akun atau konten target harus publik. Jika diprivat, pesanan tidak bisa diproses dan umumnya tidak ada pengembalian dana. Pastikan juga username tidak diganti selama pesanan berjalan.",
+    en: "The target account or content must be public. If it is private the order cannot be processed and is generally not refunded. Also do not change the username while the order is running." },
+  { k: ["pesanan massal", "mass order", "bulk", "banyak link", "banyak target"],
+    id: "Di halaman Buat Pesanan pilih mode Pesanan Massal. Tulis satu pesanan per baris dengan format target|jumlah (maksimal 25 baris). Tiap baris diperiksa dan diproses terpisah; baris yang gagal tetap ada di kotak agar bisa dicoba lagi.",
+    en: "On the New Order page choose Bulk Order mode. Write one order per line as target|quantity (max 25 lines). Each line is checked and processed separately; failed lines stay in the box so you can try again." },
+  { k: ["favorit", "favorite", "bintang", "simpan layanan"],
+    id: "Di halaman Buat Pesanan, tekan ikon bintang di samping layanan untuk menyimpannya. Layanan favorit bisa dipilih cepat lewat mode Layanan Favorit.",
+    en: "On the New Order page, tap the star next to a service to save it. Favorite services can be picked quickly using Favorite Services mode." },
+  { k: ["harga", "price", "tarif", "berapa", "murah", "cost", "katalog", "catalog"],
+    id: "Harga tertera per 1.000 dan berbeda untuk tiap layanan. Lihat daftar lengkap beserta jumlah minimum dan maksimum di menu Daftar Layanan atau Katalog; layanan termurah tampil paling atas. Total pesanan dihitung otomatis sebelum kamu mengirim.",
+    en: "Prices are shown per 1,000 and differ for each service. See the full list with minimum and maximum quantities in the Service List or Catalog; the cheapest services appear first. The order total is calculated automatically before you send." },
+  { k: ["lupa password", "forgot password", "reset password", "ganti password", "tidak bisa login", "can't login", "cannot login"],
+    id: "Untuk lupa password atau akun tidak bisa masuk, silakan hubungi admin lewat tab Hubungi Admin agar identitas akunmu bisa diverifikasi. Jangan kirim password lewat chat mana pun.",
+    en: "For a forgotten password or an account you cannot log in to, please contact the admin via the Contact Admin tab so your account can be verified. Never send your password in any chat." },
+  { k: ["lama", "berapa lama", "kapan masuk", "speed", "kecepatan", "how long", "slow", "belum masuk", "pending"],
+    id: "Kecepatan tiap layanan berbeda dan hanya estimasi, tertera di keterangan layanan. Pesanan baru yang berstatus Pending/In Progress sedang diproses penyedia. Jika belum bergerak lebih dari 24 jam, hubungi admin dengan Order ID.",
+    en: "Speed differs per service and is only an estimate, shown in the service description. A new order in Pending/In Progress is being processed by the provider. If nothing moves for more than 24 hours, contact the admin with your Order ID." },
+];
+const STOP = new Set(("yang dan atau untuk dengan dari pada ini itu saya aku kamu anda kami kita bisa dapat akan sudah belum tidak apa gimana bagaimana kenapa mengapa dong nih deh ya kah the and for with from this that what how can does are you your have").split(" "));
+function norm(s: string) { return " " + s.toLowerCase().replace(/[^a-z0-9\s|-]+/g, " ").replace(/\s+/g, " ").trim() + " "; }
+function tokens(s: string) { return norm(s).trim().split(" ").filter((w) => w.length >= 4 && !STOP.has(w)); }
+
+function autoAnswer(question: string, lang: string, notes: { title: string; content: string }[]): { reply: string; human: boolean } {
+  const q = norm(question);
+  let best: { score: number; text: string; h: boolean } | null = null;
+  for (const f of FAQ) {
+    let sc = 0;
+    for (const k of f.k) { if (q.includes(" " + k + " ") || q.includes(k)) sc += k.split(" ").length; }
+    if (sc > 0 && (!best || sc > best.score)) best = { score: sc, text: lang === "en" ? f.en : f.id, h: !!f.h };
+  }
+  const qt = new Set(tokens(question));
+  for (const n of notes) {
+    const nt = new Set(tokens(n.title + " " + n.content));
+    let ov = 0; for (const w of qt) if (nt.has(w)) ov++;
+    const sc = ov >= 2 ? ov * 1.5 : 0;
+    if (sc > 0 && (!best || sc > best.score)) best = { score: sc, text: n.content, h: false };
+  }
+  if (best) return { reply: best.text, human: best.h };
+  return {
+    reply: lang === "en"
+      ? "Sorry, I do not have an answer for that yet. Try asking about ordering, deposits, refills, referrals, or the API, or contact our admin."
+      : "Maaf, saya belum punya jawaban untuk itu. Coba tanyakan soal cara memesan, deposit, refill, referal, atau API, atau hubungi admin kami.",
+    human: true,
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEAD });
   if (req.method !== "POST") return send(405, { error: { code: "METHOD", message: "Gunakan POST." } });
-  if (!AI_KEY) return send(503, { error: { code: "AI_NOT_CONFIGURED", message: "Asisten AI belum diaktifkan." } });
-
   let body: { messages?: { role?: string; content?: string }[]; lang?: string } = {};
   try { body = await req.json(); } catch { return send(400, { error: { code: "BAD_REQUEST", message: "Permintaan tidak valid." } }); }
   const lang = body.lang === "en" ? "en" : "id";
+  if ((body as { ping?: boolean }).ping) return send(200, { mode: AI_KEY ? "ai" : "auto" });
 
   // pesan: hanya user/assistant, teks, dipotong
   let msgs = (Array.isArray(body.messages) ? body.messages : [])
@@ -163,7 +253,14 @@ Deno.serve(async (req) => {
     return send(429, { error: { code: "RATE_LIMIT", message: "Terlalu banyak pertanyaan. Coba lagi beberapa menit lagi atau hubungi admin." } });
   }
 
-  const [cat, con, notes] = await Promise.all([catalogSummary(), contacts(), ownerNotes()]);
+  if (!AI_KEY) {
+    const rows = await ownerRows();
+    const last = merged[merged.length - 1].content;
+    return send(200, { ...autoAnswer(last, lang, rows), mode: "auto" });
+  }
+  const rows = await ownerRows();
+  const [cat, con] = await Promise.all([catalogSummary(), contacts()]);
+  const notes = notesText(rows);
   let r: Response;
   try {
     r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -183,5 +280,5 @@ Deno.serve(async (req) => {
   const human = /\[\[HUMAN\]\]/.test(text);
   text = text.replace(/\[\[HUMAN\]\]/g, "").trim();
   if (!text) text = lang === "en" ? "Sorry, I could not answer that. Please contact our admin." : "Maaf, saya belum bisa menjawab itu. Silakan hubungi admin.";
-  return send(200, { reply: text, human });
+  return send(200, { reply: text, human, mode: "ai" });
 });

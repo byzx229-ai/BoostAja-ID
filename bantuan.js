@@ -7,7 +7,7 @@
   var tr = function (s) { return L() ? L().t(s) : s; };
   var lang = function () { return L() ? L().get() : 'id'; };
   var KEY = 'ba_ai_chat';
-  var root, listEl, inputEl, sendBtn, chipsEl, humanEl, tabs = {}, panels = {}, msgs = [], pending = false, contacts = null;
+  var mode = '', disc, root, listEl, inputEl, sendBtn, chipsEl, humanEl, tabs = {}, panels = {}, msgs = [], pending = false, contacts = null;
 
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function load() { try { var v = JSON.parse(sessionStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.slice(-20) : []; } catch (e) { return []; } }
@@ -33,7 +33,9 @@
   }
   function renderAll() {
     while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
-    bubble('bot', tr('Halo! Saya asisten AI BoostAja.ID. Saya sudah mempelajari cara kerja website ini, jadi tanyakan saja seputar pemesanan, deposit, refill, referal, atau API. Untuk masalah akun atau pesanan tertentu, pilih tab Hubungi Admin.'));
+    bubble('bot', mode === 'auto'
+      ? tr('Halo! Saya asisten otomatis BoostAja.ID. Saya menjawab dari panduan website (pemesanan, deposit, refill, referal, API). Untuk masalah akun atau pesanan tertentu, pilih tab Hubungi Admin.')
+      : tr('Halo! Saya asisten AI BoostAja.ID. Saya sudah mempelajari cara kerja website ini, jadi tanyakan saja seputar pemesanan, deposit, refill, referal, atau API. Untuk masalah akun atau pesanan tertentu, pilih tab Hubungi Admin.'));
     msgs.forEach(function (m) { bubble(m.role === 'user' ? 'me' : 'bot', m.content, m.human ? handoffBtn() : null); });
     chipsEl.hidden = msgs.length > 0;
   }
@@ -132,7 +134,7 @@
     sendBtn = h('button', 'sp__send', '➤'); sendBtn.type = 'submit'; sendBtn.setAttribute('aria-label', tr('Kirim'));
     form.appendChild(inputEl); form.appendChild(sendBtn);
     form.addEventListener('submit', function (e) { e.preventDefault(); ask(inputEl.value); });
-    var disc = h('p', 'sp__disc', tr('Jawaban AI bisa keliru. Jangan kirim password, OTP, atau API key.'));
+    disc = h('p', 'sp__disc', tr('Jawaban AI bisa keliru. Jangan kirim password, OTP, atau API key.'));
     pa.appendChild(listEl); pa.appendChild(chipsEl); pa.appendChild(form); pa.appendChild(disc);
     // panel human
     var ph = h('div', 'sp__panel sp__panel--human'); panels.human = ph; humanEl = h('div', 'sp__human'); ph.appendChild(humanEl);
@@ -141,6 +143,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root && !root.hidden) close(); });
     window.addEventListener('ba:lang', function () { if (root) { renderAll(); renderHuman(); relabel(); } });
     renderAll();
+    if (B().supportMode) B().supportMode().then(function (m) { mode = m; if (!msgs.length) renderAll(); disc.textContent = tr(m === 'auto' ? 'Jawaban otomatis dari panduan website. Jangan kirim password, OTP, atau API key.' : 'Jawaban AI bisa keliru. Jangan kirim password, OTP, atau API key.'); });
   }
   function relabel() {
     var map = { ai: 'Asisten AI', human: 'Hubungi Admin' };
