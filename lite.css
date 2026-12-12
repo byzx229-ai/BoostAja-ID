@@ -1,0 +1,22 @@
+/* BoostAja.ID - Mode Lite: tampilan ringan untuk perangkat entry level. Hanya aktif jika <html class="lite">. */
+html.lite *, html.lite *::before, html.lite *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  box-shadow: none !important; text-shadow: none !important; filter: none !important;
+}
+/* spinner tetap berputar agar status loading terlihat */
+html.lite .spinner, html.lite .btn__spinner { animation: spin .8s linear infinite !important; }
+/* gradasi/glow berat diganti warna rata */
+html.lite body { background: #080B12 !important; background-image: none !important; }
+html.lite .lp-hero, html.lite .lp-dark, html.lite .balance-card, html.lite .hero-card, html.lite [class*="glow"] { background-image: none !important; }
+html.lite .lp-hero { background: #0D1220 !important; }
+html.lite .lp-dark { background: #0D1220 !important; }
+html.lite .lp-hero__glow, html.lite .lp-float, html.lite .lp-marquee, html.lite .lp-preview { display: none !important; }
+html.lite .skeleton { background: #151C2B !important; }
+/* gambar dan blok di bawah layar dirender saat dibutuhkan */
+html.lite .card, html.lite .lp-card, html.lite .list > * { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+html.lite .help__bubble, html.lite .help-bubble { display: none !important; }
+html.lite .lang-btn[data-mode-toggle] { border-color: #FF8A24; color: #FF8A24; }
+.lang-btn[data-mode-toggle] { margin-right: 6px; }
+/* HP sempit: tombol Lite/Pro di topbar disembunyikan (ada di menu samping) agar topbar tidak sesak */
+@media (max-width: 520px) { .topbar__actions .lang-btn[data-mode-toggle] { display: none; } }

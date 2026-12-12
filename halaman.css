@@ -47,3 +47,16 @@
 .hl-code { min-width: 0; max-width: 100%; }
 .hl-stat { padding: 14px; display: grid; gap: 4px; }
 .hl-stat strong { font-size: 20px; }
+
+/* Deposit via admin (kode voucher). QRIS disembunyikan sampai penyedia pembayaran aktif:
+   untuk mengaktifkan kembali, tambahkan class "qris-on" pada <body>. */
+body:not(.qris-on) [data-qris] { display: none !important; }
+.dep-wa-steps { margin: 8px 0 14px; padding-left: 20px; display: grid; gap: 6px; color: #929DB2; font-size: 14px; line-height: 1.5; }
+.dep-wa-steps strong { color: #F5F7FF; }
+.dep-wa-top { display: grid; gap: 12px; border-color: rgba(255,138,36,.35); }
+.dep-wa-timer { font-size: 14px; color: #F5F7FF; }
+.dep-wa-timer strong { color: #FF8A24; font-size: 22px; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.dep-wa-code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.dep-wa-code__v { font-size: 22px; letter-spacing: 1px; color: #4388FF; user-select: all; }
+.dep-wa-vc { font-weight: 700; letter-spacing: .5px; color: #16C784; user-select: all; word-break: break-all; }
+.hl-note { font-size: 13px; margin: 8px 0; }

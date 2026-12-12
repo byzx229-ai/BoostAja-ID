@@ -100,7 +100,7 @@
     ['Apa arti status pesanan?', 'Menunggu: baru dibuat. Diproses / In Progress: sedang dikerjakan. Selesai: tuntas. Partial: sebagian terkirim, sisa saldo otomatis dikembalikan. Gagal/Dibatalkan: saldo otomatis dikembalikan.'],
     ['Apakah saldo dikembalikan jika pesanan gagal?', 'Ya. Pesanan yang gagal, dibatalkan, atau partial dikembalikan otomatis ke saldo sesuai bagian yang tidak terkirim. Tidak perlu mengajukan apa pun.'],
     ['Kenapa tidak boleh order link yang sama berulang kali?', 'Sistem anti double order menahan pesanan ke target yang sama selama pesanan sebelumnya belum selesai, agar jumlah tidak berlipat dan garansi tidak hangus.'],
-    ['Bagaimana cara isi saldo?', 'Buka menu Deposit, masukkan nominal (minimal Rp1.000), lalu bayar lewat QRIS. Ada biaya layanan 0,7% yang ditambahkan ke tagihan. Saldo masuk otomatis setelah pembayaran terkonfirmasi, hanya sekali per pembayaran.'],
+    ['Bagaimana cara isi saldo?', 'Buka menu Deposit, masukkan nominal (minimal Rp1.000), lalu konfirmasi. Kamu mendapat kode deposit dan halaman panduan; hubungi admin lewat WhatsApp (tombol sudah terisi otomatis) maksimal 1 jam setelahnya. Biaya penanganan 0,7% ditambahkan ke total bayar. Setelah pembayaran dicek, admin mengirim kode voucher yang kamu tukar di menu Tukar Voucher, dan saldo masuk 100% sesuai nominal.'],
     ['Apa itu refill?', 'Pengisian ulang jika jumlah turun pada layanan yang bergaransi. Syarat lengkap ada di halaman Buat Pesanan bagian Ketentuan Refill.'],
     ['Bagaimana cara memakai voucher?', 'Buka menu Tukar Voucher, masukkan kode, lalu tekan Tukar. Nominal langsung masuk ke saldo. Satu voucher hanya bisa dipakai sekali per akun.'],
     ['Saya salah memasukkan link/username, bagaimana?', 'Pesanan yang sudah berjalan tidak bisa diubah. Pastikan target benar dan akun tidak private sebelum memesan. Jika ragu, hubungi kami lewat tiket sebelum memesan.'],
@@ -923,6 +923,251 @@
     }).catch(function (e) { clr(list); err(e, 'Penarikan gagal dimuat'); });
   }
 
+  /* ---------------- DEPOSIT VIA ADMIN (kode voucher) ---------------- */
+  var WA_NUM = '6289674334587';
+  var WST = {
+    waiting: ['Menunggu konfirmasi', 'warn'], voucher_ready: ['Voucher siap ditukar', 'info'],
+    redeemed: ['Selesai', 'ok'], expired: ['Waktu konfirmasi habis', 'bad'], cancelled: ['Dibatalkan', 'bad']
+  };
+  var waTimer = null, waPoll = null;
+  function waStop() { if (waTimer) clearInterval(waTimer); if (waPoll) clearInterval(waPoll); waTimer = waPoll = null; }
+  function waFee(a) { return Math.floor((a * 70 + 5000) / 10000); }
+  function waMsg(d) {
+    return 'Deposit melalui kode voucher kode ' + d.code + '\nNominal: ' + rp(d.amount) + '\nTotal bayar: ' + rp(d.total);
+  }
+  function copyText(t, label) {
+    try {
+      navigator.clipboard.writeText(t).then(function () { ok('Tersalin', label || ''); }, function () { err({ message: 'Salin manual dengan menahan teks.' }, 'Gagal menyalin'); });
+    } catch (e) { err({ message: 'Salin manual dengan menahan teks.' }, 'Gagal menyalin'); }
+  }
+  function waNumber() {
+    return Promise.resolve(B().siteSettings ? B().siteSettings() : {}).then(function (c) {
+      var n = String((c && c.contact_whatsapp) || '').replace(/\D/g, '');
+      return n.length >= 9 ? n : WA_NUM;
+    }).catch(function () { return WA_NUM; });
+  }
+
+  function renderDepositWa(v) {
+    waStop();
+    var c = sub().toUpperCase();
+    if (/^DEP-[A-Z0-9]{6}$/.test(c)) renderWaInstruction(v, c); else renderWaForm(v);
+  }
+
+  function renderWaForm(v) {
+    clr(v.body);
+    v.sub.textContent = 'Isi saldo lewat admin dengan kode voucher. Biaya penanganan 0,7%.';
+    var form = h('form', 'card hl-card');
+    var amt = input('number', 9, 'Minimal 1.000'); amt.inputMode = 'numeric'; amt.min = '1000'; amt.max = '5000000'; amt.step = '1';
+    var sum = h('dl', 'deposit-summary');
+    function line(k, cls) { var d = h('div', cls || null); var dd = h('dd', null, 'Rp -'); add(d, h('dt', null, k), dd); add(sum, d); return dd; }
+    var sAmt = line('Nominal deposit'), sFee = line('Biaya penanganan 0,7%'), sTot = line('Total bayar', 'deposit-summary__total'), sGot = line('Saldo masuk', 'deposit-summary__credit');
+    function upd() {
+      var a = Number(amt.value), good = amt.value !== '' && isFinite(a) && a === Math.floor(a) && a > 0;
+      sAmt.textContent = good ? rp(a) : 'Rp -'; sFee.textContent = good ? rp(waFee(a)) : 'Rp -';
+      sTot.textContent = good ? rp(a + waFee(a)) : 'Rp -'; sGot.textContent = good ? rp(a) : 'Rp -';
+    }
+    amt.addEventListener('input', upd);
+    var chips = h('div', 'chip-row');
+    [10000, 25000, 50000, 100000].forEach(function (n) {
+      var b = h('button', 'chip', new Intl.NumberFormat('id-ID').format(n)); b.type = 'button';
+      b.addEventListener('click', function () { amt.value = String(n); upd(); });
+      add(chips, b);
+    });
+    var go = btn('Konfirmasi Deposit', 'btn--primary btn--block btn--lg'); go.type = 'submit';
+    add(form, field('Jumlah Deposit (Rp)', amt, 'wa-amt', 'Minimal Rp1.000. Saldo masuk 100% sesuai nominal, biaya penanganan ditambahkan ke total bayar.'), chips, sum, go);
+    var hist = h('div', 'hl-hist');
+    add(v.body, form, h('h4', 'hl-sub', 'Riwayat Deposit via Admin'), hist);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var a = Number(amt.value);
+      if (!(amt.value !== '' && a === Math.floor(a) && a >= 1000 && a <= 5000000)) { err({ message: 'Nominal harus angka bulat 1.000 sampai 5.000.000.' }, 'Nominal belum benar'); return; }
+      var f = waFee(a), M = UI().Modal;
+      var run = function () {
+        go.disabled = true;
+        B().siteRpc('create_wa_deposit', { p_amount: a }).then(function (d) {
+          ok('Deposit dibuat', 'Kode deposit ' + d.code + '. Segera konfirmasi lewat WhatsApp admin.');
+          location.hash = 'deposit-wa/' + d.code;
+        }).catch(function (e2) { err(e2, 'Deposit gagal dibuat'); }).then(function () { go.disabled = false; });
+      };
+      if (M && M.confirm) M.confirm({
+        title: 'Konfirmasi deposit?', message: 'Setelah dikonfirmasi kamu mendapat kode deposit dan punya waktu 1 jam untuk menghubungi admin lewat WhatsApp.',
+        rows: [['Nominal deposit', rp(a)], ['Biaya penanganan 0,7%', rp(f)], ['Total bayar', rp(a + f)], ['Saldo masuk', rp(a)]], confirmText: 'Konfirmasi'
+      }).then(function (y) { if (y) run(); }); else run();
+    });
+
+    busy(hist);
+    B().siteRpc('my_wa_deposits').then(function (rows) {
+      clr(hist);
+      if (!rows || !rows.length) { add(hist, empty('Belum ada deposit', 'Deposit via admin yang kamu buat tampil di sini.')); return; }
+      rows.forEach(function (r) {
+        var k = WST[r.status] || [r.status, 'info'];
+        var row = h('a', 'card hl-row'); row.href = '#deposit-wa/' + r.code;
+        add(row, add(h('div'), h('strong', null, r.code + ' • ' + rp(r.amount)), h('div', 'muted', dt(r.created_at) + ' • bayar ' + rp(r.total))), badge(k[0], k[1]));
+        add(hist, row);
+      });
+    }).catch(function (e) { clr(hist); err(e, 'Riwayat gagal dimuat'); });
+  }
+
+  function renderWaInstruction(v, code) {
+    clr(v.body);
+    v.sub.textContent = 'Ikuti langkah di bawah untuk menyelesaikan deposit.';
+    var state = { d: null, offset: 0 };
+    var holder = h('div');
+    add(v.body, holder);
+
+    function draw(d, wa) {
+      clr(holder);
+      var k = WST[d.status] || [d.status, 'info'];
+      var open = d.status === 'waiting', t0 = Date.parse(d.expires_at);
+      var top = h('div', 'card hl-card dep-wa-top');
+      var tl = h('div', 'dep-wa-timer');
+      var tv = h('strong', null, '--:--');
+      if (open) add(tl, h('span', null, 'Konfirmasi ke admin via WhatsApp paling lama dalam '), tv);
+      else if (d.status === 'expired') add(tl, h('span', null, 'Waktu konfirmasi sudah habis. Jika kamu sudah membayar, tetap hubungi admin dengan kode ini.'));
+      else add(tl, h('span', null, k[0]));
+      var codeRow = h('div', 'dep-wa-code');
+      add(codeRow, h('small', 'muted', 'Kode deposit'), h('strong', 'dep-wa-code__v', d.code), badge(k[0], k[1]),
+        btn('Salin', 'btn--ghost btn--sm', function () { copyText(d.code, 'Kode deposit'); }));
+      add(top, tl, codeRow);
+      add(holder, top);
+      if (open) {
+        var tick = function () {
+          var left = Math.max(0, Math.floor((t0 - (Date.now() + state.offset)) / 1000));
+          tv.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+          if (left <= 0) { waStop(); state.d = null; refresh(); }
+        };
+        tick(); waTimer = setInterval(tick, 1000);
+      }
+
+      var sum = h('dl', 'deposit-summary card hl-card');
+      [['Nominal deposit', rp(d.amount)], ['Biaya penanganan 0,7%', rp(d.fee)], ['Total bayar', rp(d.total), 'deposit-summary__total'], ['Saldo masuk', rp(d.amount), 'deposit-summary__credit']].forEach(function (r) {
+        add(sum, add(h('div', r[2] || null), h('dt', null, r[0]), h('dd', null, r[1])));
+      });
+      add(holder, sum);
+
+      if (d.status === 'waiting' || d.status === 'expired' || d.status === 'voucher_ready') {
+        var a = h('a', 'btn btn--primary btn--block btn--lg');
+        a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(waMsg(d));
+        a.target = '_blank'; a.rel = 'noopener noreferrer';
+        add(a, h('span', null, 'Konfirmasi via WhatsApp Admin'));
+        add(holder, a, h('p', 'muted hl-note', 'Pesan sudah terisi otomatis: "Deposit melalui kode voucher kode ' + d.code + '". Jangan ubah kodenya.'));
+      }
+
+      var how = h('section', 'card hl-prose');
+      add(how, h('h3', null, 'Cara Pembayaran'));
+      var ol = h('ol', 'dep-wa-steps');
+      ['Tekan tombol WhatsApp di atas dan kirim pesan yang sudah terisi (kode deposit ' + d.code + ').',
+       'Admin membalas dengan tujuan pembayaran. Bayar tepat ' + rp(d.total) + ' (sudah termasuk biaya penanganan 0,7%).',
+       'Kirim bukti pembayaran di chat WhatsApp yang sama.',
+       'Setelah pembayaran dicek, admin mengirim kode voucher kepadamu lewat WhatsApp.'
+      ].forEach(function (t) { add(ol, h('li', null, t)); });
+      add(how, ol, h('h3', null, 'Cara Memasukkan Kode Voucher'));
+      var ol2 = h('ol', 'dep-wa-steps');
+      ['Buka menu Tukar Voucher (tombol di bawah).', 'Tempel kode voucher dari admin, lalu tekan Tukar.', 'Saldo ' + rp(d.amount) + ' langsung masuk ke akunmu.'].forEach(function (t) { add(ol2, h('li', null, t)); });
+      add(how, ol2);
+      var go = h('a', 'btn btn--ghost btn--block', 'Buka Tukar Voucher'); go.href = '#voucher';
+      add(how, go, h('p', 'muted hl-note', 'Kode voucher hanya berlaku untuk akun ini dan sekali pakai. Jangan bagikan ke siapa pun. Bayar hanya ke tujuan yang diberikan admin resmi lewat nomor WhatsApp di atas.'));
+      add(holder, how);
+
+      if (d.status === 'waiting') {
+        add(holder, btn('Batalkan Deposit', 'btn--danger-ghost btn--sm', function () {
+          B().siteRpc('cancel_wa_deposit', { p_code: d.code }).then(function () { ok('Deposit dibatalkan', ''); refresh(); }).catch(function (e) { err(e, 'Gagal membatalkan'); });
+        }));
+      }
+      var back = h('a', 'btn btn--ghost btn--sm', 'Kembali ke Deposit'); back.href = '#deposit-wa';
+      add(holder, back);
+    }
+
+    function refresh() {
+      return Promise.all([B().siteRpc('my_wa_deposit', { p_code: code }), waNumber()]).then(function (r) {
+        var d = r[0], st = Date.parse(d.server_time);
+        if (isFinite(st)) state.offset = st - Date.now();
+        var changed = !state.d || state.d.status !== d.status;
+        state.d = d;
+        if (changed) { waStop(); draw(d, r[1]); startPoll(); }
+        if (d.status === 'redeemed' && UI().refreshBalance) UI().refreshBalance();
+      }).catch(function (e) { clr(holder); err(e, 'Deposit gagal dimuat'); add(holder, empty('Deposit tidak ditemukan', 'Periksa kode deposit atau kembali ke halaman Deposit.')); });
+    }
+    function startPoll() {
+      if (waPoll) clearInterval(waPoll);
+      if (state.d && (state.d.status === 'waiting' || state.d.status === 'voucher_ready')) {
+        waPoll = setInterval(function () {
+          if (!/^#deposit-wa\//.test(location.hash)) { waStop(); return; }
+          refresh();
+        }, 15000);
+      }
+    }
+    busy(holder);
+    refresh();
+  }
+
+  /* ---------------- ADMIN: DEPOSIT WHATSAPP (Owner) ---------------- */
+  var wafilter = '';
+  function renderAdminWaDeposits(v) {
+    waStop();
+    clr(v.body);
+    var bar = h('div', 'card hl-card');
+    var q = input('search', 40, 'Cari kode deposit, kode voucher, atau nama pelanggan');
+    q.setAttribute('aria-label', 'Cari deposit');
+    add(bar, q);
+    var chips = h('div', 'chip-row chip-row--scroll');
+    var CH = [['', 'Semua'], ['waiting', 'Menunggu'], ['voucher_ready', 'Voucher siap'], ['redeemed', 'Selesai'], ['expired', 'Kedaluwarsa'], ['cancelled', 'Dibatalkan']];
+    CH.forEach(function (c) {
+      var b = h('button', 'chip' + (wafilter === c[0] ? ' is-active' : ''), c[1]); b.type = 'button'; b.dataset.st = c[0];
+      b.addEventListener('click', function () { wafilter = c[0]; [].forEach.call(chips.children, function (x) { x.classList.toggle('is-active', x.dataset.st === wafilter); }); load(); });
+      add(chips, b);
+    });
+    add(bar, chips);
+    var list = h('div', 'hl-hist');
+    add(v.body, bar, list);
+    var seq = 0, tm = null;
+    function load(quiet) {
+      var my = ++seq;
+      if (!quiet) busy(list);
+      B().siteRpc('admin_list_wa_deposits', { p_q: q.value.trim() || null, p_status: wafilter || null }).then(function (rows) {
+        if (my !== seq) return;
+        clr(list);
+        if (!rows || !rows.length) { add(list, empty('Tidak ada deposit', q.value.trim() ? 'Tidak ada yang cocok dengan pencarianmu.' : 'Deposit via WhatsApp yang dikonfirmasi pelanggan akan tampil di sini.')); return; }
+        rows.forEach(function (r) { add(list, waRow(r, load)); });
+      }).catch(function (e) { if (my !== seq) return; clr(list); err(e, 'Deposit gagal dimuat'); });
+    }
+    q.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { load(); }, 300); });
+    load();
+    waPoll = setInterval(function () {
+      if (location.hash !== '#admin-wa-deposits') { waStop(); return; }
+      load(true);
+    }, 20000);
+  }
+  function waRow(r, reload) {
+    var k = WST[r.status] || [r.status, 'info'];
+    var row = h('div', 'card hl-row hl-row--col');
+    add(row, add(h('div', 'hl-row__top'), h('strong', null, r.code + ' • ' + rp(r.amount)), badge(k[0], k[1])));
+    add(row, h('div', null, 'Pelanggan: ' + r.user_name + (r.username ? ' (@' + r.username + ')' : '') + (r.phone ? ' • ' + r.phone : '')),
+      h('div', 'muted', 'Total bayar ' + rp(r.total) + ' (biaya ' + rp(r.fee) + ') • ' + dt(r.created_at)));
+    var act = h('div', 'hl-actions');
+    if (r.voucher_code) {
+      add(row, h('div', 'dep-wa-vc', 'Kode voucher: ' + r.voucher_code));
+      add(act, btn('Salin Voucher', 'btn--primary btn--sm', function () { copyText(r.voucher_code, 'Kode voucher'); }),
+        btn('Salin Pesan WA', 'btn--ghost btn--sm', function () {
+          copyText('Deposit ' + r.code + ' sudah dicek. Kode voucher kamu: ' + r.voucher_code + '\nBuka menu Tukar Voucher di BoostAja.ID dan masukkan kode ini untuk menambah saldo ' + rp(r.amount) + '.', 'Pesan WA');
+        }));
+    } else if (r.status !== 'cancelled') {
+      add(act, btn('Buat Kode Voucher', 'btn--primary btn--sm', function (ev) {
+        var b = ev.currentTarget, M = UI().Modal;
+        var run = function () {
+          b.disabled = true;
+          B().siteRpc('admin_issue_wa_deposit_voucher', { p_id: r.id }).then(function (x) { ok('Voucher dibuat', 'Kode: ' + x.voucher_code); reload(); })
+            .catch(function (e) { b.disabled = false; err(e, 'Gagal membuat voucher'); });
+        };
+        if (M && M.confirm) M.confirm({ title: 'Buat kode voucher?', message: 'Pastikan pembayaran ' + rp(r.total) + ' dari ' + r.user_name + ' sudah kamu terima. Voucher senilai ' + rp(r.amount) + ' hanya bisa dipakai akun pelanggan ini.', confirmText: 'Buat Voucher' }).then(function (y) { if (y) run(); });
+        else run();
+      }));
+    }
+    if (act.firstChild) add(row, act);
+    return row;
+  }
+
   /* ---------------- DAFTAR HALAMAN ---------------- */
   var PAGES = {
     contact: { t: 'Kontak Kami', s: 'Pilih jalur bantuan yang paling nyaman.', r: renderContact },
@@ -936,6 +1181,8 @@
     blog: { t: 'Blog', s: 'Tips dan informasi seputar media sosial.', r: renderBlog },
     tickets: { t: 'Tiket Bantuan', s: 'Hubungi tim kami dan pantau balasannya.', r: renderTickets },
     voucher: { t: 'Tukar Voucher', s: 'Masukkan kode voucher untuk menambah saldo.', r: renderVoucher },
+    'deposit-wa': { t: 'Deposit via Admin', s: 'Isi saldo lewat admin dengan kode voucher.', r: renderDepositWa },
+    'admin-wa-deposits': { t: 'Deposit WhatsApp', s: 'Cari kode deposit atau voucher dan buat kode voucher untuk pelanggan (Owner).', r: renderAdminWaDeposits, refresh: true },
     'admin-tickets': { t: 'Tiket Pelanggan', s: 'Balas dan tutup tiket bantuan.', r: renderAdminTickets, refresh: true },
     'admin-vouchers': { t: 'Kelola Voucher', s: 'Buat dan atur voucher saldo (Owner).', r: renderAdminVouchers },
     'admin-ai': { t: 'Pengetahuan AI', s: 'Ajari asisten AI tentang website dan promo kamu (Owner).', r: renderAdminAi },

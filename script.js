@@ -60,6 +60,8 @@
     monitoring: { title: 'Monitoring Layanan', access: 'auth' },
     tickets: { title: 'Tiket Bantuan', access: 'auth' },
     voucher: { title: 'Tukar Voucher', access: 'auth' },
+    'deposit-wa': { title: 'Deposit via Admin', access: 'auth' },
+    'admin-wa-deposits': { title: 'Deposit WhatsApp', access: 'auth', admin: true, owner: true },
     referral: { title: 'Referal', access: 'auth' },
     'admin-payouts': { title: 'Penarikan Komisi', access: 'auth', admin: true, owner: true },
     'admin-tickets': { title: 'Tiket Pelanggan', access: 'auth', admin: true, perms: ['support.manage'] },
@@ -3982,10 +3984,10 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
-  window.BoostAjaUI = { Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router };
+  window.BoostAjaUI = { Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router, refreshBalance: () => Dashboard.refresh() };
   
   /* ===== 22. EVENT ===== */
   function togglePassword(btn) {
