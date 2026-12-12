@@ -209,3 +209,8 @@
 .fav-btn .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .fav-btn.is-on { color: #FF8A24; border-color: #FF8A24; }
 .fav-btn.is-on .icon { fill: #FF8A24; }
+a.pay-opt{text-decoration:none;color:inherit;cursor:pointer}
+.pay--frozen{opacity:.6;filter:grayscale(.6)}
+.pay--frozen .pay__head{cursor:default}
+.pay--frozen .pay-opt{pointer-events:none}
+.nav-link--btn{width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
