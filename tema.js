@@ -315,6 +315,18 @@
       $('#pm-name').textContent = name || 'Pelanggan';
       $('#pm-mail').textContent = mail;
       $('#pm-initial').textContent = name && name !== 'Pelanggan' ? name.charAt(0).toUpperCase() : '?';
+      // Samakan foto avatar (berdasarkan gender) dengan avatar di topbar
+      var src = $('.topbar__actions .avatar img.avatar__img');
+      var box = $('#pm-initial').parentElement;
+      var im = box.querySelector('img.avatar__img');
+      if (src) {
+        if (!im) { im = document.createElement('img'); im.className = 'avatar__img'; im.alt = ''; box.appendChild(im); }
+        if (im.getAttribute('src') !== src.getAttribute('src')) im.setAttribute('src', src.getAttribute('src'));
+        box.classList.add('avatar--photo');
+      } else {
+        if (im) im.remove();
+        box.classList.remove('avatar--photo');
+      }
     }
 
     function open() {
