@@ -64,6 +64,9 @@
     'admin-wa-deposits': { title: 'Deposit WhatsApp', access: 'auth', admin: true, owner: true },
     referral: { title: 'Referal', access: 'auth' },
     level: { title: 'Level Saya', access: 'auth' },
+    receipts: { title: 'Receipt Saya', access: 'auth' },
+    receipt: { title: 'Receipt', access: 'auth' },
+    'admin-receipts': { title: 'Cari Receipt', access: 'auth', admin: true, perms: ['orders.manage', 'orders.status', 'deposits.list', 'deposits.verify', 'reports.transactions', 'balances.view'] },
     'admin-payouts': { title: 'Penarikan Komisi', access: 'auth', admin: true, owner: true },
     'admin-tickets': { title: 'Tiket Pelanggan', access: 'auth', admin: true, perms: ['support.manage'] },
     'admin-vouchers': { title: 'Kelola Voucher', access: 'auth', admin: true, owner: true },
@@ -260,6 +263,7 @@
         description: String(r.description || ''),
         amount: num(r.amount),
         status: String(r.status || 'success').toLowerCase(),
+        receipt: String(r.receipt || ''),
         date: r.created_at || r.createdAt || ''
       };
     },
@@ -686,6 +690,15 @@
         st.className = 'status status--' + (r.status || 'pending');
         st.hidden = !r.statusText;
       }
+      if (r.receipt) {
+        const side = $('.list-item__side', node);
+        const a = document.createElement('a');
+        a.className = 'receipt-link';
+        a.href = '#receipt/' + r.receipt;
+        a.textContent = 'Lihat Receipt';
+        a.setAttribute('data-receipt-link', r.receipt);
+        if (side) side.appendChild(a);
+      }
       frag.appendChild(node);
     });
     listEl.appendChild(frag);
@@ -718,7 +731,9 @@
       o.refill === 'processing' ? 'Refill diproses' : o.refill === 'completed' ? 'Refill selesai' : ''].filter(Boolean).join(' • '),
     status: o.status,
     statusText: STATUS_LABELS[o.status] || o.status,
-    amount: Number.isFinite(o.amount) ? Fmt.rupiah(o.amount) : ''
+    amount: Number.isFinite(o.amount) ? Fmt.rupiah(o.amount) : '',
+    // Receipt ada untuk pesanan yang pembayarannya berhasil (bukan gagal/dibatalkan)
+    receipt: o.uuid && ['pending', 'processing', 'in_progress', 'completed', 'partial'].indexOf(o.status) !== -1 ? 'order:' + o.uuid : ''
   });
 
   /* ===== 13. KATALOG ===== */
@@ -1618,7 +1633,8 @@
         meta: [t.id ? '#' + t.id : '', Fmt.date(t.date)].filter(Boolean).join(' • '),
         status: t.status,
         statusText: STATUS_LABELS[t.status] || t.status,
-        amount: Number.isFinite(t.amount) ? sign + ' ' + Fmt.rupiah(Math.abs(t.amount)) : ''
+        amount: Number.isFinite(t.amount) ? sign + ' ' + Fmt.rupiah(Math.abs(t.amount)) : '',
+        receipt: t.receipt
       };
     },
     render() {
@@ -4021,7 +4037,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = { Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router, refreshBalance: () => Dashboard.refresh() };

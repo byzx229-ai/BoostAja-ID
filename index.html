@@ -43,15 +43,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261213g">
-  <link rel="stylesheet" href="lite.css?v=20261213g">
-  <script src="mode.js?v=20261213g"></script>
-  <link rel="stylesheet" href="tema.css?v=20261213g">
-  <link rel="stylesheet" href="admin.css?v=20261213g">
-  <link rel="stylesheet" href="info.css?v=20261213g">
-  <link rel="stylesheet" href="halaman.css?v=20261213g">
-  <link rel="stylesheet" href="landing.css?v=20261213g">
-  <link rel="stylesheet" href="bantuan.css?v=20261213g">
+  <link rel="stylesheet" href="style.css?v=20261213h">
+  <link rel="stylesheet" href="lite.css?v=20261213h">
+  <script src="mode.js?v=20261213h"></script>
+  <link rel="stylesheet" href="tema.css?v=20261213h">
+  <link rel="stylesheet" href="admin.css?v=20261213h">
+  <link rel="stylesheet" href="info.css?v=20261213h">
+  <link rel="stylesheet" href="halaman.css?v=20261213h">
+  <link rel="stylesheet" href="landing.css?v=20261213h">
+  <link rel="stylesheet" href="bantuan.css?v=20261213h">
+  <link rel="stylesheet" href="receipt.css?v=20261213h">
 </head>
 <body data-layout="public">
 
@@ -80,6 +81,10 @@
       <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
       <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
     </defs>
   </svg>
 
@@ -162,6 +167,7 @@
           <p class="nav-group__label">Deposit</p>
           <a href="#deposit" class="nav-link" data-nav="deposit"><svg class="icon"><use href="#i-wallet"/></svg><span>Isi Saldo (Deposit)</span></a>
           <a href="#transactions" class="nav-link" data-nav="transactions"><svg class="icon"><use href="#i-file"/></svg><span>Riwayat Transaksi</span></a>
+          <a href="#receipts" class="nav-link" data-nav="receipts"><svg class="icon"><use href="#i-check"/></svg><span>Receipt Saya</span></a>
           <a href="#voucher" class="nav-link" data-nav="voucher"><svg class="icon"><use href="#i-wallet"/></svg><span>Tukar Voucher</span></a>
         </div>
         <div class="nav-group">
@@ -187,6 +193,7 @@
           <a href="#admin-services" class="nav-link" data-nav="admin-services" data-perm="services.list services.create services.edit services.price services.delete" hidden><svg class="icon"><use href="#i-grid"/></svg><span>Kelola Layanan</span></a>
           <a href="#admin-orders" class="nav-link" data-nav="admin-orders" data-perm="orders.manage orders.status" hidden><svg class="icon"><use href="#i-clock"/></svg><span>Kelola Pesanan</span></a>
           <a href="#admin-guard" class="nav-link" data-nav="admin-guard" data-perm="orders.locks" hidden><svg class="icon"><use href="#i-shield"/></svg><span>Anti Double Order</span></a>
+          <a href="#admin-receipts" class="nav-link" data-nav="admin-receipts" data-perm="orders.manage orders.status deposits.list deposits.verify reports.transactions balances.view" hidden><svg class="icon"><use href="#i-check"/></svg><span>Cari Receipt</span></a>
           <a href="#admin-deposits" class="nav-link" data-nav="admin-deposits" data-perm="deposits.list deposits.verify" hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Kelola Deposit</span></a>
           <a href="#admin-customers" class="nav-link" data-nav="admin-customers" data-perm="customers.list" hidden><svg class="icon"><use href="#i-user"/></svg><span>Manajemen Pelanggan</span></a>
           <a href="#admin-staff" class="nav-link" data-nav="admin-staff" data-owner-only hidden><svg class="icon"><use href="#i-shield"/></svg><span>Manajemen Staff</span></a>
@@ -2030,11 +2037,12 @@ action=services
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-  <script src="bahasa.js?v=20261213g" defer></script>
-  <script src="supabase.js?v=20261213g" defer></script>
-  <script src="halaman.js?v=20261213g" defer></script>
-  <script src="bantuan.js?v=20261213g" defer></script>
-  <script src="script.js?v=20261213g" defer></script>
-  <script src="tema.js?v=20261213g" defer></script>
+  <script src="bahasa.js?v=20261213h" defer></script>
+  <script src="supabase.js?v=20261213h" defer></script>
+  <script src="receipt.js?v=20261213h" defer></script>
+  <script src="halaman.js?v=20261213h" defer></script>
+  <script src="bantuan.js?v=20261213h" defer></script>
+  <script src="script.js?v=20261213h" defer></script>
+  <script src="tema.js?v=20261213h" defer></script>
 </body>
 </html>

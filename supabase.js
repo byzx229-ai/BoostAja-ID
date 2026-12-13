@@ -200,6 +200,7 @@
   }
 
   var RPC_MESSAGES = {
+    RECEIPT_NOT_FOUND: 'Receipt tidak ditemukan atau bukan milik akun Anda.',
     SUBJECT_INVALID: 'Subjek harus 3-120 karakter.',
     MESSAGE_INVALID: 'Pesan harus 1-2000 karakter.',
     VALUE_INVALID: 'Ada isian yang tidak valid.',
@@ -457,7 +458,7 @@
     async transactions() {
       var me = await currentAuthUser();
       var r = await sb.from('wallet_transactions')
-        .select('id, transaction_type, amount, status, description, created_at')
+        .select('id, transaction_type, amount, status, description, created_at, reference_id')
         .eq('user_id', me.id)
         .order('created_at', { ascending: false }).limit(200);
       if (r.error) throw fromDbError(r.error);
@@ -465,7 +466,11 @@
       return (r.data || []).map(function (t) {
         return {
           id: shortId(t.id), type: TYPE_MAP[t.transaction_type] || t.transaction_type,
-          description: t.description || '', amount: t.amount, status: t.status, created_at: t.created_at
+          description: t.description || '', amount: t.amount, status: t.status, created_at: t.created_at,
+          // Referensi receipt memakai ID transaksi asli (saldo masuk) atau ID pesanan asli (pemakaian saldo)
+          receipt: t.status !== 'completed' ? '' :
+            (t.transaction_type === 'credit' ? 'wallet:' + t.id :
+              (t.transaction_type === 'debit' && /^[0-9a-f-]{36}$/.test(String(t.reference_id || '')) ? 'order:' + t.reference_id : ''))
         };
       });
     },
