@@ -37,19 +37,21 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="BoostAja.ID - Platform layanan media sosial dengan dashboard modern.">
   <title>BoostAja.ID - Platform Layanan Media Sosial</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231B4FD6'/%3E%3Cstop offset='1' stop-color='%234388FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='url(%23g)'/%3E%3Cg transform='translate(-2.6 .8) scale(.94)'%3E%3Cpath fill='white' fill-rule='evenodd' d='M6 3h6.3c2.8 0 4.7 1.5 4.7 3.9 0 1.5-.7 2.6-1.9 3.2 1.7.6 2.7 1.9 2.7 3.8 0 2.7-2.1 4.6-5.3 4.6H6zM9.3 5.9v3.1h2.6c1.1 0 1.8-.6 1.8-1.6S13 5.9 11.9 5.9zM9.3 11.8v3.5h3c1.3 0 2.1-.7 2.1-1.8s-.8-1.7-2.1-1.7z'/%3E%3C/g%3E%3Cpath fill='%23FF8A24' d='M19.3 1.8l4.2 5.3h-2.6v5.2h-3.2V7.1h-2.6z'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:image" content="https://boostaja.my.id/assets/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261213d">
-  <link rel="stylesheet" href="lite.css?v=20261213d">
-  <script src="mode.js?v=20261213d"></script>
-  <link rel="stylesheet" href="tema.css?v=20261213d">
-  <link rel="stylesheet" href="admin.css?v=20261213d">
-  <link rel="stylesheet" href="info.css?v=20261213d">
-  <link rel="stylesheet" href="halaman.css?v=20261213d">
-  <link rel="stylesheet" href="landing.css?v=20261213d">
-  <link rel="stylesheet" href="bantuan.css?v=20261213d">
+  <link rel="stylesheet" href="style.css?v=20261213e">
+  <link rel="stylesheet" href="lite.css?v=20261213e">
+  <script src="mode.js?v=20261213e"></script>
+  <link rel="stylesheet" href="tema.css?v=20261213e">
+  <link rel="stylesheet" href="admin.css?v=20261213e">
+  <link rel="stylesheet" href="info.css?v=20261213e">
+  <link rel="stylesheet" href="halaman.css?v=20261213e">
+  <link rel="stylesheet" href="landing.css?v=20261213e">
+  <link rel="stylesheet" href="bantuan.css?v=20261213e">
 </head>
 <body data-layout="public">
 
@@ -134,7 +136,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Menu dashboard">
       <div class="sidebar__head">
         <a href="#dashboard" class="brand" data-nav="dashboard">
-          <span class="brand__mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+          <span class="brand__mark"><img src="assets/logo-mark.png" alt="" width="36" height="36" decoding="async"></span>
           <span class="brand__text">Boost<span>Aja</span>.ID</span>
         </a>
         <button type="button" class="icon-btn sidebar__close" data-action="close-sidebar" aria-label="Tutup menu">
@@ -215,7 +217,7 @@
       <header class="public-header" id="public-header">
         <div class="container public-header__inner">
           <a href="#home" class="brand" data-nav="home">
-            <span class="brand__mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+            <span class="brand__mark"><img src="assets/logo-mark.png" alt="" width="36" height="36" decoding="async"></span>
             <span class="brand__text">Boost<span>Aja</span>.ID</span>
           </a>
           <nav class="public-nav" id="public-nav" aria-label="Navigasi utama">
@@ -238,7 +240,7 @@
           <svg class="icon"><use href="#i-menu"/></svg>
         </button>
         <a href="#dashboard" class="brand brand--topbar" data-nav="dashboard">
-          <span class="brand__mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+          <span class="brand__mark"><img src="assets/logo-mark.png" alt="" width="36" height="36" decoding="async"></span>
           <span class="brand__text">Boost<span>Aja</span>.ID</span>
         </a>
         <h1 class="topbar__title" id="page-title">Dashboard</h1>
@@ -1841,7 +1843,7 @@ action=services
         <div class="container site-footer__inner">
           <div>
             <a href="#home" class="brand" data-nav="home">
-              <span class="brand__mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+              <span class="brand__mark"><img src="assets/logo-mark.png" alt="" width="36" height="36" decoding="async"></span>
               <span class="brand__text">Boost<span>Aja</span>.ID</span>
             </a>
             <p class="muted">Boost your social media.</p>
@@ -2016,11 +2018,11 @@ action=services
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-  <script src="bahasa.js?v=20261213d" defer></script>
-  <script src="supabase.js?v=20261213d" defer></script>
-  <script src="halaman.js?v=20261213d" defer></script>
-  <script src="bantuan.js?v=20261213d" defer></script>
-  <script src="script.js?v=20261213d" defer></script>
-  <script src="tema.js?v=20261213d" defer></script>
+  <script src="bahasa.js?v=20261213e" defer></script>
+  <script src="supabase.js?v=20261213e" defer></script>
+  <script src="halaman.js?v=20261213e" defer></script>
+  <script src="bantuan.js?v=20261213e" defer></script>
+  <script src="script.js?v=20261213e" defer></script>
+  <script src="tema.js?v=20261213e" defer></script>
 </body>
 </html>
