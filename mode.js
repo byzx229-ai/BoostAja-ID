@@ -29,16 +29,54 @@
     });
   }
   function apply() { root.classList.toggle('lite', mode === 'lite'); root.setAttribute('data-mode', mode); label(); }
+  var busy = false;
+  function isEn() { return !!(window.BoostAjaLang && window.BoostAjaLang.get && window.BoostAjaLang.get() === 'en'); }
+  function toast(m) {
+    var T = window.BoostAjaUI && window.BoostAjaUI.Toast, en = isEn();
+    if (T && T.success) T.success(m === 'lite' ? (en ? 'Lite mode on' : 'Mode Lite aktif') : (en ? 'Pro mode on' : 'Mode Pro aktif'),
+      m === 'lite' ? (en ? 'Lighter display for low-end devices.' : 'Tampilan lebih ringan untuk perangkat spesifikasi rendah.') : (en ? 'Full display.' : 'Tampilan lengkap.'));
+  }
+  // Transisi: tirai halus menutup layar, mode diganti saat tertutup, lalu tirai dibuka.
+  // Memakai Web Animations API supaya tetap berjalan walau Mode Lite mematikan animasi CSS.
+  function veil(m, done) {
+    var en = isEn(), color = m === 'lite' ? '#FF8A24' : '#246BFD';
+    var el = document.createElement('div');
+    el.className = 'mode-veil'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.style.cssText = 'position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,11,18,.94);color:#F5F7FF;font:600 16px/1.3 system-ui,sans-serif;opacity:0;pointer-events:all;touch-action:none';
+    var mark = document.createElement('div');
+    mark.style.cssText = 'width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:' + color + ';color:#080B12;font:800 26px/1 system-ui,sans-serif';
+    mark.textContent = m === 'lite' ? 'L' : 'P';
+    var txt = document.createElement('div');
+    txt.textContent = m === 'lite' ? (en ? 'Switching to Lite mode' : 'Beralih ke Mode Lite') : (en ? 'Switching to Pro mode' : 'Beralih ke Mode Pro');
+    var sub = document.createElement('div');
+    sub.style.cssText = 'font-weight:400;font-size:13px;color:#929DB2';
+    sub.textContent = m === 'lite' ? (en ? 'Lighter and faster' : 'Lebih ringan dan cepat') : (en ? 'Full display and effects' : 'Tampilan dan efek lengkap');
+    var track = document.createElement('div'); track.style.cssText = 'width:140px;height:4px;border-radius:4px;background:#252F42;overflow:hidden';
+    var bar = document.createElement('div'); bar.style.cssText = 'height:100%;width:100%;border-radius:4px;transform-origin:left;transform:scaleX(0);background:' + color;
+    track.appendChild(bar); el.appendChild(mark); el.appendChild(txt); el.appendChild(sub); el.appendChild(track);
+    document.body.appendChild(el);
+    var ease = 'cubic-bezier(.22,1,.36,1)';
+    var inA = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
+    mark.animate([{ transform: 'scale(.7)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 320, easing: ease, fill: 'both' });
+    bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 640, easing: 'ease-in-out', fill: 'forwards' });
+    inA.onfinish = function () {
+      done();
+      setTimeout(function () {
+        var outA = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' });
+        outA.onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); busy = false; };
+      }, 460);
+    };
+    return el;
+  }
   function set(m, silent) {
     if (m !== 'lite' && m !== 'pro') return;
-    mode = m; try { localStorage.setItem(KEY, m); } catch (e) {}
-    apply();
-    if (!silent) {
-      var T = window.BoostAjaUI && window.BoostAjaUI.Toast;
-      var en = window.BoostAjaLang && window.BoostAjaLang.get && window.BoostAjaLang.get() === 'en';
-      if (T && T.success) T.success(m === 'lite' ? (en ? 'Lite mode on' : 'Mode Lite aktif') : (en ? 'Pro mode on' : 'Mode Pro aktif'),
-        m === 'lite' ? (en ? 'Lighter display for low-end devices.' : 'Tampilan lebih ringan untuk perangkat spesifikasi rendah.') : (en ? 'Full display.' : 'Tampilan lengkap.'));
-    }
+    if (busy || m === mode) { if (m === mode && !silent) apply(); return; }
+    var reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    var commit = function () { mode = m; try { localStorage.setItem(KEY, m); } catch (e) {} apply(); };
+    if (silent || reduce || !document.body || !document.body.animate) { commit(); if (!silent) toast(m); return; }
+    busy = true;
+    veil(m, function () { commit(); setTimeout(function () { toast(m); }, 520); });
   }
   apply();
   window.BoostAjaMode = { get: function () { return mode; }, set: set, auto: auto };
