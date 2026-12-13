@@ -2289,7 +2289,7 @@
   });
     /* ===== 19c. NOTIFIKASI GAYA CHAT (tambahan) ===== */
   (function () {
-    const ICON_ZAP = '<path d="M7 4v16"/><path d="M7 4h5.5a4 4 0 0 1 0 8H7"/><path d="M7 12h6.5a4 4 0 0 1 0 8H7"/>';
+    const ICON_ZAP = '<g transform="translate(-2.6 .8) scale(.94)"><path fill="#fff" stroke="none" fill-rule="evenodd" d="M6 3h6.3c2.8 0 4.7 1.5 4.7 3.9 0 1.5-.7 2.6-1.9 3.2 1.7.6 2.7 1.9 2.7 3.8 0 2.7-2.1 4.6-5.3 4.6H6zM9.3 5.9v3.1h2.6c1.1 0 1.8-.6 1.8-1.6S13 5.9 11.9 5.9zM9.3 11.8v3.5h3c1.3 0 2.1-.7 2.1-1.8s-.8-1.7-2.1-1.7z"/></g><path fill="#FF8A24" stroke="none" d="M19.3 1.8l4.2 5.3h-2.6v5.2h-3.2V7.1h-2.6z"/>';
     const ICON_X = '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
     const svg = (inner) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>';
 
