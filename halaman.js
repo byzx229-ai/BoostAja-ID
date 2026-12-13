@@ -1250,6 +1250,7 @@
     terms: { t: 'Ketentuan Layanan', s: 'Aturan penggunaan BoostAja.ID.', r: renderTerms },
     docs: { t: 'Dokumentasi API', s: 'Pesan layanan dari program kamu sendiri lewat API.', r: renderDocs },
     referral: { t: 'Referal', s: 'Ajak teman, dapatkan komisi 1% dari pesanan mereka yang selesai.', r: renderReferral },
+    playground: { t: 'Digital Service Playground', s: 'Alat digital gratis tanpa login.', r: function (v) { window.BoostAjaPlayground.page(v); }, refresh: false },
     faq: { t: 'Pertanyaan Umum', s: 'Jawaban untuk pertanyaan yang sering muncul.', r: renderFaq },
     status: { t: 'Status Pesanan', s: 'Cek status pesanan tanpa perlu masuk.', r: renderStatus },
     updates: { t: 'Pembaruan Layanan', s: 'Perubahan harga dan status layanan terbaru.', r: renderUpdates, refresh: true },
