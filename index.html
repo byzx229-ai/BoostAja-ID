@@ -43,15 +43,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261213e">
-  <link rel="stylesheet" href="lite.css?v=20261213e">
-  <script src="mode.js?v=20261213e"></script>
-  <link rel="stylesheet" href="tema.css?v=20261213e">
-  <link rel="stylesheet" href="admin.css?v=20261213e">
-  <link rel="stylesheet" href="info.css?v=20261213e">
-  <link rel="stylesheet" href="halaman.css?v=20261213e">
-  <link rel="stylesheet" href="landing.css?v=20261213e">
-  <link rel="stylesheet" href="bantuan.css?v=20261213e">
+  <link rel="stylesheet" href="style.css?v=20261213f">
+  <link rel="stylesheet" href="lite.css?v=20261213f">
+  <script src="mode.js?v=20261213f"></script>
+  <link rel="stylesheet" href="tema.css?v=20261213f">
+  <link rel="stylesheet" href="admin.css?v=20261213f">
+  <link rel="stylesheet" href="info.css?v=20261213f">
+  <link rel="stylesheet" href="halaman.css?v=20261213f">
+  <link rel="stylesheet" href="landing.css?v=20261213f">
+  <link rel="stylesheet" href="bantuan.css?v=20261213f">
 </head>
 <body data-layout="public">
 
@@ -436,6 +436,14 @@ action=services
                   <label for="reg-name">Nama Lengkap</label>
                   <input id="reg-name" name="name" type="text" autocomplete="name" placeholder="Nama lengkap" required>
                   <p class="field__error" data-error-for="reg-name"></p>
+                </div>
+                <div class="field">
+                  <label>Jenis Kelamin</label>
+                  <div class="gender-pick" role="radiogroup" aria-label="Jenis kelamin">
+                    <label class="gender-opt"><input type="radio" name="gender" id="reg-gender-male" value="male"><img src="assets/avatar-male.png" alt="" width="44" height="44"><span>Laki-laki</span></label>
+                    <label class="gender-opt"><input type="radio" name="gender" id="reg-gender-female" value="female"><img src="assets/avatar-female.png" alt="" width="44" height="44"><span>Perempuan</span></label>
+                  </div>
+                  <p class="field__error" data-error-for="reg-gender-male"></p>
                 </div>
                 <div class="field">
                   <label for="reg-username">Username</label>
@@ -1176,6 +1184,10 @@ action=services
                     <label for="profile-email">Email</label>
                     <input id="profile-email" name="email" type="email" autocomplete="email" required>
                     <p class="field__error" data-error-for="profile-email"></p>
+                  </div>
+                  <div class="field">
+                    <label for="profile-gender">Jenis Kelamin</label>
+                    <select id="profile-gender" name="gender"><option value="">Belum dipilih</option><option value="male">Laki-laki</option><option value="female">Perempuan</option></select>
                   </div>
                   <div class="field">
                     <label for="profile-whatsapp">Nomor WhatsApp</label>
@@ -2018,11 +2030,11 @@ action=services
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-  <script src="bahasa.js?v=20261213e" defer></script>
-  <script src="supabase.js?v=20261213e" defer></script>
-  <script src="halaman.js?v=20261213e" defer></script>
-  <script src="bantuan.js?v=20261213e" defer></script>
-  <script src="script.js?v=20261213e" defer></script>
-  <script src="tema.js?v=20261213e" defer></script>
+  <script src="bahasa.js?v=20261213f" defer></script>
+  <script src="supabase.js?v=20261213f" defer></script>
+  <script src="halaman.js?v=20261213f" defer></script>
+  <script src="bantuan.js?v=20261213f" defer></script>
+  <script src="script.js?v=20261213f" defer></script>
+  <script src="tema.js?v=20261213f" defer></script>
 </body>
 </html>

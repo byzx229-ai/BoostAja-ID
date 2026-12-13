@@ -71,7 +71,7 @@
     'Password': 'Password', 'Masukkan password': 'Enter your password', 'Tampilkan password': 'Show password', 'Belum punya akun?': "Don't have an account?",
     'Daftar sekarang': 'Sign up now', 'Lupa password?': 'Forgot your password?', 'Hubungi admin via WhatsApp': 'Contact admin via WhatsApp',
     'Buat Akun': 'Create Account', 'Daftar untuk mulai memesan layanan.': 'Sign up to start ordering services.',
-    'Nama Lengkap': 'Full Name', 'Nama lengkap': 'Full name', 'Huruf kecil, angka, tanpa spasi': 'Lowercase letters, numbers, no spaces',
+    'Nama Lengkap': 'Full Name', 'Jenis Kelamin': 'Gender', 'Laki-laki': 'Male', 'Perempuan': 'Female', 'Belum dipilih': 'Not selected', 'Pilih jenis kelamin.': 'Select your gender.', 'Nama lengkap': 'Full name', 'Huruf kecil, angka, tanpa spasi': 'Lowercase letters, numbers, no spaces',
     'Minimal 4 karakter.': 'At least 4 characters.', 'Email': 'Email', 'nama@email.com': 'name@email.com', 'Nomor WhatsApp': 'WhatsApp Number',
     'Minimal 8 karakter': 'At least 8 characters', 'Konfirmasi Password': 'Confirm Password', 'Ulangi password': 'Repeat password',
     'Saya menyetujui syarat dan ketentuan layanan BoostAja.ID.': 'I agree to the BoostAja.ID terms of service.', 'Sudah punya akun?': 'Already have an account?',

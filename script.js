@@ -1998,6 +1998,23 @@
     }
   };
 
+  /* ===== Avatar gender ===== */
+  const radioVal = (name) => { const el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
+  const AVATAR_SRC = { male: 'assets/avatar-male.png', female: 'assets/avatar-female.png' };
+  const paintAvatar = (spanId, gender) => {
+    const sp = byId(spanId); if (!sp || !sp.parentElement) return;
+    const box = sp.parentElement;
+    let img = box.querySelector('img.avatar__img');
+    if (AVATAR_SRC[gender]) {
+      if (!img) { img = document.createElement('img'); img.className = 'avatar__img'; img.alt = ''; box.appendChild(img); }
+      if (img.getAttribute('src') !== AVATAR_SRC[gender]) img.src = AVATAR_SRC[gender];
+      box.classList.add('avatar--photo');
+    } else {
+      if (img) img.remove();
+      box.classList.remove('avatar--photo');
+    }
+  };
+
   /* ===== 18. PROFIL ===== */
   const Profile = {
     user: () => (State.session && State.session.user) || {},
@@ -2010,7 +2027,10 @@
       setText('profile-display-username', uname ? '@' + uname : '@-');
       setText('profile-initial', ini);
       setText('avatar-initial', ini);
+      paintAvatar('avatar-initial', u.gender);
+      paintAvatar('profile-initial', u.gender);
       const set = (id, v) => { const el = byId(id); if (el) el.value = v; };
+      set('profile-gender', u.gender || '');
       set('profile-name', name);
       set('profile-username', uname);
       set('profile-email', u.email || '');
@@ -2029,7 +2049,7 @@
       const btn = byId('btn-profile-submit');
       setBusy(btn, true, 'Menyimpan...');
       try {
-        const payload = { name: name, email: email, whatsapp: wa.replace(/[\s-]/g, '') };
+        const payload = { name: name, email: email, whatsapp: wa.replace(/[\s-]/g, ''), gender: val('profile-gender') };
         const res = await Api.updateProfile(payload);
         Session.set(Object.assign({}, Profile.user(), res && res.user ? res.user : payload));
         Toast.success('Profil diperbarui', 'Perubahan data profil tersimpan.');
@@ -2145,6 +2165,7 @@
       const pw2 = val('reg-password2');
       const ok = Validate.run([
         ['reg-name', first(Check.required(v('reg-name'), 'Nama lengkap'), Check.minLen(v('reg-name'), 3, 'Nama'))],
+        ['reg-gender-male', radioVal('gender') ? '' : 'Pilih jenis kelamin.'],
         ['reg-username', first(Check.required(v('reg-username'), 'Username'), Check.username(v('reg-username')))],
         ['reg-email', first(Check.required(v('reg-email'), 'Email'), Check.email(v('reg-email')))],
         ['reg-whatsapp', first(Check.required(v('reg-whatsapp'), 'Nomor WhatsApp'), Check.phone(v('reg-whatsapp')))],
@@ -2158,7 +2179,7 @@
       try {
         await Api.register({
           name: v('reg-name'), username: v('reg-username'), email: v('reg-email'),
-          whatsapp: v('reg-whatsapp').replace(/[\s-]/g, ''), password: pw
+          whatsapp: v('reg-whatsapp').replace(/[\s-]/g, ''), gender: radioVal('gender'), password: pw
         });
         form.reset();
         Auth.setAlert('login-alert', 'success', 'Akun berhasil dibuat. Silakan masuk.');
@@ -2234,6 +2255,7 @@
     const pw2 = val('reg-password2');
     const ok = Validate.run([
       ['reg-name', first(Check.required(v('reg-name'), 'Nama lengkap'), Check.minLen(v('reg-name'), 3, 'Nama'))],
+      ['reg-gender-male', radioVal('gender') ? '' : 'Pilih jenis kelamin.'],
       ['reg-email', first(Check.required(v('reg-email'), 'Email'), Check.email(v('reg-email')))],
       ['reg-whatsapp', first(Check.required(v('reg-whatsapp'), 'Nomor WhatsApp'), Check.phone(v('reg-whatsapp')))],
       ['reg-password', first(Check.required(pw, 'Password'), Check.password(pw))],
@@ -2246,7 +2268,7 @@
     try {
       const res = await Api.register({
         name: v('reg-name'), email: v('reg-email'),
-        whatsapp: v('reg-whatsapp').replace(/[\s-]/g, ''), password: pw
+        whatsapp: v('reg-whatsapp').replace(/[\s-]/g, ''), gender: radioVal('gender'), password: pw
       });
       form.reset();
       if (res && res.needsVerification === false) {

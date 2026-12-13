@@ -112,6 +112,7 @@
       name: p.full_name || '',
       username: p.username || a.username || '',
       whatsapp: p.phone || '',
+      gender: (p.gender === 'male' || p.gender === 'female') ? p.gender : '',
       role: a.role || p.role || 'customer',
       // Daftar izin hanya untuk mengatur tampilan; hak akses sebenarnya dicek database.
       perms: Array.isArray(a.permissions) ? a.permissions : [],
@@ -161,7 +162,7 @@
     var accessPromise = loadAccess();
     try {
       var r = await withTimeout(
-        sb.from('profiles').select('full_name, phone, role, username').eq('id', authUser.id).maybeSingle(),
+        sb.from('profiles').select('full_name, phone, role, username, gender').eq('id', authUser.id).maybeSingle(),
         8000
       );
       if (r.error) console.error('[BoostAja] profil:', r.error.message);
@@ -366,7 +367,7 @@
         email: String(p.email || '').trim(),
         password: String(p.password || ''),
         options: {
-          data: { full_name: String(p.name || '').trim(), phone: String(p.whatsapp || '').trim() },
+          data: { full_name: String(p.name || '').trim(), phone: String(p.whatsapp || '').trim(), gender: (p.gender === 'male' || p.gender === 'female') ? p.gender : '' },
           emailRedirectTo: EMAIL_REDIRECT_URL
         }
       });
@@ -396,10 +397,12 @@
 
     async updateProfile(p) {
       var authUser = await currentAuthUser();
+      var upd = { full_name: String(p.name || '').trim(), phone: String(p.whatsapp || '').trim() };
+      if (p.gender === 'male' || p.gender === 'female') upd.gender = p.gender;
       var r = await sb.from('profiles')
-        .update({ full_name: String(p.name || '').trim(), phone: String(p.whatsapp || '').trim() })
+        .update(upd)
         .eq('id', authUser.id)
-        .select('full_name, phone, role, username')
+        .select('full_name, phone, role, username, gender')
         .maybeSingle();
       if (r.error) throw fromDbError(r.error);
       if (!r.data) throw makeError('NO_PROFILE', 'Profil tidak ditemukan.');
