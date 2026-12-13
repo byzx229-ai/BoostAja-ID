@@ -131,7 +131,7 @@
     root.id = 'help';
 
     var bubble = make('div', 'help__bubble',
-      '<p>Ada pertanyaan? <strong>Asisten AI</strong> kami siap menjawab, atau hubungi admin.</p>');
+      '<p>Ada pertanyaan? <strong>BoostAja Assistant</strong> siap membantu, atau hubungi staf.</p>');
     bubble.hidden = true;
     var chat = make('button', 'help__link', 'Tanya sekarang');
     chat.type = 'button';
@@ -142,9 +142,9 @@
     bubble.appendChild(chat);
     bubble.appendChild(close);
 
-    var fab = make('button', 'help__fab', icon('i-chat') + '<span>Bantuan</span>');
+    var fab = make('button', 'help__fab', icon('i-chat') + '<span>Asisten</span>');
     fab.type = 'button';
-    fab.setAttribute('aria-label', 'Bantuan');
+    fab.setAttribute('aria-label', 'Buka BoostAja Assistant');
     fab.addEventListener('click', function () { if (window.BoostAjaSupport) window.BoostAjaSupport.open('ai'); });
 
     root.appendChild(bubble);

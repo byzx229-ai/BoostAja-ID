@@ -1174,7 +1174,18 @@
       Order.refreshOptions();
       Fav.load();
       Order.setupInfo();
-      if (Order.pending) { Order.apply(Order.pending); Order.pending = null; }
+      if (Order.pending) {
+        const want = Order.pending; Order.pending = null;
+        if (State.catalog.items.length) Order.apply(want);
+        else { // katalog masih dimuat: tunggu sebentar lalu pilihkan layanannya
+          let tries = 0;
+          const iv = setInterval(() => {
+            tries += 1;
+            if (State.catalog.items.length) { clearInterval(iv); if (State.view === 'order') Order.apply(want); }
+            else if (tries > 40) clearInterval(iv);
+          }, 150);
+        }
+      }
       if (val('order-target').trim()) Order.checkTarget();
     },
     selected() {
@@ -4040,7 +4051,12 @@
   ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
-  window.BoostAjaUI = { Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router, refreshBalance: () => Dashboard.refresh() };
+  window.BoostAjaUI = {
+    Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router, refreshBalance: () => Dashboard.refresh(),
+    // Asisten hanya MEMBUKA halaman pemesanan dengan layanan terpilih. Pesanan tetap harus dikonfirmasi pelanggan lewat formulir resmi.
+    orderService: (id) => Order.pick(String(id)),
+    loggedIn: () => Boolean(State.session)
+  };
   
   /* ===== 22. EVENT ===== */
   function togglePassword(btn) {

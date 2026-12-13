@@ -232,7 +232,7 @@ body[data-layout="public"] .profile-menu { display: none; }
 
 @media (min-width: 960px) {
   .grid-balance { grid-template-columns: 1fr; }
-  .help { bottom: 24px; left: calc(var(--sidebar-w) + 20px); }
+  .help { bottom: 24px; left: auto; right: 24px; }
   .profile-menu { right: 28px; }
 }
 
@@ -304,3 +304,11 @@ body[data-layout="public"] .profile-menu { display: none; }
 }
 
 .bubble--limit .bubble__box { border-color: rgba(255, 138, 36, 0.7); }
+
+/* Tombol floating BoostAja Assistant */
+.help__fab { position: relative; background: linear-gradient(135deg, #246BFD, #4388FF 70%, #FF8A24 130%); box-shadow: 0 10px 28px rgba(36, 107, 253, .5), 0 0 0 1px rgba(255, 255, 255, .08) inset; }
+.help__fab::before { content: ""; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid rgba(67, 136, 255, .55); opacity: 0; animation: helpPulse 2.6s ease-out infinite; pointer-events: none; }
+.help__fab::after { content: ""; position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; background: #16C784; border: 2px solid #0A0F1B; border-radius: 50%; }
+@keyframes helpPulse { 0% { opacity: .8; transform: scale(.96); } 70%, 100% { opacity: 0; transform: scale(1.22); } }
+@media (prefers-reduced-motion: reduce) { .help__fab::before { animation: none; } }
+html.lite .help__fab::before { animation: none; }

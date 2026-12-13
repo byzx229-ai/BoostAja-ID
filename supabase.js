@@ -832,6 +832,29 @@
       }
       return r.data || {};
     },
+    /* ----- BoostAja Assistant: HANYA BACA (tidak menulis, tidak membuat transaksi). Dibatasi RLS. ----- */
+    async assistantServices(p) {
+      p = p || {};
+      var clean = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().slice(0, 30); };
+      var q = sb.from('services')
+        .select('id, name, platform, description, price_per_1000, min_quantity, max_quantity')
+        .eq('is_active', true)
+        .not('name', 'ilike', '%gangguan%');
+      if (p.platform) q = q.eq('platform', clean(p.platform));
+      if (p.kw) q = q.ilike('name', '%' + clean(p.kw) + '%');
+      if (p.refill) q = q.ilike('name', '%refill%').not('name', 'ilike', '%no refill%');
+      var r = await q.order('price_per_1000', { ascending: true }).limit(Math.min(Math.max(Number(p.limit) || 4, 1), 8));
+      if (r.error) throw fromDbError(r.error);
+      return (r.data || []).map(function (s) {
+        return { id: String(s.id), name: s.name, platform: s.platform, description: s.description || '',
+          price: Number(s.price_per_1000), min: Number(s.min_quantity), max: Number(s.max_quantity) };
+      });
+    },
+    async assistantFlagged() {
+      var r = await sb.from('services').select('id, name, platform').eq('is_active', true).ilike('name', '%gangguan%').limit(6);
+      if (r.error) throw fromDbError(r.error);
+      return r.data || [];
+    },
     async favList() {
       var r = await sb.from('service_favorites').select('service_id').limit(300);
       if (r.error) throw fromAdminError(r.error);
