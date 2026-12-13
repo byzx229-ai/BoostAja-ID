@@ -64,6 +64,8 @@
     'admin-wa-deposits': { title: 'Deposit WhatsApp', access: 'auth', admin: true, owner: true },
     referral: { title: 'Referal', access: 'auth' },
     level: { title: 'Level Saya', access: 'auth' },
+    achievements: { title: 'Achievements', access: 'auth' },
+    'admin-achievements': { title: 'Kelola Achievements', access: 'auth', admin: true, owner: true },
     receipts: { title: 'Receipt Saya', access: 'auth' },
     receipt: { title: 'Receipt', access: 'auth' },
     'admin-receipts': { title: 'Cari Receipt', access: 'auth', admin: true, perms: ['orders.manage', 'orders.status', 'deposits.list', 'deposits.verify', 'reports.transactions', 'balances.view'] },
@@ -4048,7 +4050,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'achievements', 'admin-achievements', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = {

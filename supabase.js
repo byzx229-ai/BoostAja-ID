@@ -200,6 +200,8 @@
   }
 
   var RPC_MESSAGES = {
+    ACH_CODE_INVALID: 'Kode achievement harus huruf kecil, angka atau _ (3-40 karakter).', ACH_NAME_INVALID: 'Nama 2-60 karakter, deskripsi maksimal 240 karakter.',
+    ACH_ICON_INVALID: 'Ikon tidak valid.', ACH_TIER_INVALID: 'Tingkat badge atau kesulitan tidak valid.', ACH_METRIC_INVALID: 'Jenis syarat tidak valid.', ACH_VALUE_INVALID: 'Poin dan target harus angka yang valid (target lebih dari 0).',
     RECEIPT_NOT_FOUND: 'Receipt tidak ditemukan atau bukan milik akun Anda.',
     SUBJECT_INVALID: 'Subjek harus 3-120 karakter.',
     MESSAGE_INVALID: 'Pesan harus 1-2000 karakter.',

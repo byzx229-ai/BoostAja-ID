@@ -1,0 +1,3 @@
+-- Dokumentasi: migrasi "achievements" sudah diterapkan di Supabase (tabel achievements, user_achievements,
+-- fungsi _ach_metrics/_ach_eval (internal), my_achievements, achievements_mark_seen, admin_achievements,
+-- admin_achievement_save, admin_achievement_holders, trigger ach_orders_trigger & ach_wallet_trigger, RLS aktif).
