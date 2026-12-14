@@ -2446,6 +2446,13 @@
       Dashboard.renderSession();
       if (!State.orders.attempted) Orders.load();
       else Orders.render();
+      Dashboard.mountAnalytics();
+    },
+    mountAnalytics() {
+      const box = byId('dashboard-analytics');
+      const has = Boolean(State.session) && window.BoostAjaAnalytics && window.BoostAjaAnalytics.mount;
+      show(box, Boolean(has));
+      if (has) window.BoostAjaAnalytics.mount(byId('dashboard-analytics-body'));
     },
     async refresh() {
       if (Api.isConfigured() && State.session) {
@@ -2455,6 +2462,7 @@
         } catch (_) { /* abaikan, data lama tetap tampil */ }
       }
       Orders.load(true);
+      Dashboard.mountAnalytics();
     },
     renderSession() {
       const u = Profile.user();

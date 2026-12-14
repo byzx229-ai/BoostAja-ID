@@ -49,10 +49,22 @@
     return a;
   }
 
+  var uidN = 0;
   function render(v) {
     clr(v.body);
     v.sub.textContent = 'Ringkasan aktivitas akunmu: pesanan, pengeluaran, dan deposit.';
-    var root = h('div', 'an-root'); add(v.body, root);
+    build(v.body);
+  }
+
+  // Dipakai langsung di dalam Dashboard Pelanggan (tanpa pindah halaman)
+  function mount(el) {
+    if (!el) return;
+    clr(el);
+    build(el);
+  }
+
+  function build(host) {
+    var root = h('div', 'an-root'); add(host, root); var gid = 'an-g' + (++uidN);
     var statsBox = h('div', 'an-stats'), chartCard = h('section', 'card an-card'), topCard = h('section', 'card an-card'), actCard = h('section', 'card an-card');
     add(root, statsBox, chartCard, topCard, actCard);
     add(statsBox, h('p', 'muted', 'Memuat statistik...'));
@@ -128,9 +140,9 @@
       var gBars = sv('g', { 'class': 'an-bars' });
       if (bars) items.forEach(function (x, i) {
         var top = ys(Number(x.spent)), hh = Math.max(Number(x.spent) > 0 ? 2 : 0, H - PB - top);
-        gBars.appendChild(sv('rect', { x: cx(i) - bw / 2, y: H - PB - hh, width: bw, height: hh, rx: 3, fill: 'url(#an-g)', 'data-i': i, 'class': 'an-bar' }));
+        gBars.appendChild(sv('rect', { x: cx(i) - bw / 2, y: H - PB - hh, width: bw, height: hh, rx: 3, fill: 'url(#' + gid + ')', 'data-i': i, 'class': 'an-bar' }));
       });
-      var defs = sv('defs', {}), lgd = sv('linearGradient', { id: 'an-g', x1: 0, y1: 0, x2: 0, y2: 1 });
+      var defs = sv('defs', {}), lgd = sv('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 });
       lgd.appendChild(sv('stop', { offset: 0, 'stop-color': '#4388FF' })); lgd.appendChild(sv('stop', { offset: 1, 'stop-color': '#246BFD' }));
       defs.appendChild(lgd); svg.appendChild(defs); svg.appendChild(gBars);
       if (line) {
@@ -180,7 +192,7 @@
     (function activity() {
       var st = { q: '', status: '', offset: 0, total: 0, busy: false, tok: 0 }, PAGE = 10;
       add(actCard, h('h3', 'an-h', 'Riwayat Aktivitas'));
-      var search = h('input', 'input an-search'); search.type = 'search'; search.id = 'an-search'; search.placeholder = 'Cari ID pesanan atau nama layanan'; search.maxLength = 60; search.autocomplete = 'off';
+      var search = h('input', 'input an-search'); search.type = 'search'; search.placeholder = 'Cari ID pesanan atau nama layanan'; search.maxLength = 60; search.autocomplete = 'off';
       search.setAttribute('aria-label', 'Cari aktivitas');
       var chips = h('div', 'an-chips an-chips--wrap');
       FILTERS.forEach(function (f) {
@@ -228,5 +240,5 @@
     load();
   }
 
-  window.BoostAjaAnalytics = { page: render };
+  window.BoostAjaAnalytics = { page: render, mount: mount };
 })();

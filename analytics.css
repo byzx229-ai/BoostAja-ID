@@ -1,7 +1,7 @@
 /* BoostAja.ID - Analitik Saya (bagian dashboard pelanggan) */
 .an-root { display: grid; gap: 16px; animation: anIn .3s ease both; }
 @keyframes anIn { from { opacity: 0; transform: translateY(8px); } }
-.an-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.an-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .an-stat { display: grid; gap: 4px; align-content: start; transition: transform .2s, border-color .2s; }
 .an-stat:hover { transform: translateY(-2px); border-color: #4388FF; }
 .an-stat { padding: 14px 16px; border-left: 3px solid #246BFD; }
@@ -47,6 +47,8 @@
 .an-badge--info { color: #4388FF; border-color: rgba(67,136,255,.45); } .an-badge--bad { color: #F04452; border-color: rgba(240,68,82,.45); }
 .an-more { justify-self: center; } .an-count { margin: 0; }
 .an-quick { display: inline-flex; }
-@media (max-width: 640px) { .an-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; } .an-stat { padding: 12px; } .an-row__r { justify-content: flex-start; margin-left: 0; } }
+@media (max-width: 640px) { .an-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .an-stat { padding: 12px; } .an-row__r { justify-content: flex-start; margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .an-root, .an-line { animation: none !important; stroke-dashoffset: 0; } .an-stat, .an-bar-fill, .an-chip { transition: none; } }
 html.lite .an-root, html.lite .an-line { animation: none !important; } html.lite .an-line { stroke-dashoffset: 0; } html.lite .an-stat, html.lite .an-bar-fill { transition: none; }
+.an-dash .an-root { animation: none; }
+.an-dash #dashboard-analytics-body { display: block; }
