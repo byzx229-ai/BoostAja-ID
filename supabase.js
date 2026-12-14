@@ -200,6 +200,7 @@
   }
 
   var RPC_MESSAGES = {
+    NOTIFY_KIND_INVALID: 'Jenis notifikasi tidak valid.', NOTIFY_TARGET_INVALID: 'Penerima tidak valid.', NOTIFY_TITLE_INVALID: 'Judul 3-80 karakter.', NOTIFY_BODY_INVALID: 'Isi maksimal 300 karakter.', NOTIFY_END_INVALID: 'Waktu berakhir harus di masa depan.',
     ACH_CODE_INVALID: 'Kode achievement harus huruf kecil, angka atau _ (3-40 karakter).', ACH_NAME_INVALID: 'Nama 2-60 karakter, deskripsi maksimal 240 karakter.',
     ACH_ICON_INVALID: 'Ikon tidak valid.', ACH_TIER_INVALID: 'Tingkat badge atau kesulitan tidak valid.', ACH_METRIC_INVALID: 'Jenis syarat tidak valid.', ACH_VALUE_INVALID: 'Poin dan target harus angka yang valid (target lebih dari 0).',
     RECEIPT_NOT_FOUND: 'Receipt tidak ditemukan atau bukan milik akun Anda.',

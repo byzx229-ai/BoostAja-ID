@@ -68,6 +68,7 @@
     level: { title: 'Level Saya', access: 'auth' },
     achievements: { title: 'Achievements', access: 'auth' },
     'admin-achievements': { title: 'Kelola Achievements', access: 'auth', admin: true, owner: true },
+    'admin-notify': { title: 'Kelola Notifikasi', access: 'auth', admin: true, owner: true },
     receipts: { title: 'Receipt Saya', access: 'auth' },
     receipt: { title: 'Receipt', access: 'auth' },
     'admin-receipts': { title: 'Cari Receipt', access: 'auth', admin: true, perms: ['orders.manage', 'orders.status', 'deposits.list', 'deposits.verify', 'reports.transactions', 'balances.view'] },
@@ -1377,7 +1378,7 @@
       clear(box);
       if (done) Notifications.add('success', 'Pesanan massal', done + ' pesanan dikirim: ' + s.name);
       if (!failed.length) {
-        Toast.success('Semua pesanan dikirim', done + ' pesanan berhasil dibuat.');
+        Toast.notify('order_created', 'Semua pesanan dikirim', done + ' pesanan berhasil dibuat.', { href: '#orders', hrefLabel: 'Lihat pesanan' });
         Order.reset();
         Router.go('orders');
         return;
@@ -1427,7 +1428,7 @@
           Toast.warning('Pesanan belum dapat dilakukan', 'Anda masih memiliki pesanan sebelumnya pada link/target ini.');
           return;
         }
-        Toast.success('Pesanan dikirim', 'Pantau statusnya di riwayat pesanan.');
+        Toast.notify('order_created', 'Pesanan dikirim', 'Pantau statusnya di riwayat pesanan.', { href: '#orders', hrefLabel: 'Lihat pesanan' });
         Notifications.add('success', 'Pesanan dikirim', s.name);
         if (res && res.order_id) Api.providerForward({ id: res.order_id }).catch(() => {});
         Api.me().then((fresh) => { if (fresh && fresh.user) Session.set(fresh.user); }).catch(() => {});
@@ -2006,7 +2007,7 @@
     },
     onPaid(d) {
       Deposit.stopTimers();
-      Toast.success('Deposit berhasil', Fmt.rupiah(d.amount) + ' sudah masuk ke saldo Anda.');
+      Toast.notify('deposit_success', 'Deposit berhasil', Fmt.rupiah(d.amount) + ' sudah masuk ke saldo Anda.');
       Notifications.add('success', 'Deposit berhasil', Fmt.rupiah(d.amount) + ' masuk ke saldo');
       // Ambil saldo terbaru dari server (dihitung dari catatan saldo di database)
       Api.me().then((res) => { if (res && res.user) Session.set(res.user); }).catch(() => {});
@@ -2430,12 +2431,21 @@
     }
 
     // Semua notifikasi lama (success, error, warning, info) ikut tampil sebagai bubble chat
-    Toast.show = (type, title, message, ms) =>
-      present(type, title, message, ms === undefined ? CONFIG.toastDuration : ms, 0);
+    // Satu pintu notifikasi: BoostAjaNotify (Dynamic Island di Mode Pro, toast di Mode Lite). Bubble chat hanya cadangan.
+    Toast.show = (type, title, message, ms) => {
+      if (window.BoostAjaNotify) return window.BoostAjaNotify.show({ kind: type, type: type, title: title, message: message, ms: ms });
+      return present(type, title, message, ms === undefined ? CONFIG.toastDuration : ms, 0);
+    };
+    // Notifikasi bertipe (pesanan, deposit, promo, dll.)
+    Toast.notify = (kind, title, message, opts) => {
+      if (window.BoostAjaNotify) return window.BoostAjaNotify.show(Object.assign({ kind: kind, title: title, message: message }, opts || {}));
+      return present('info', title, message, CONFIG.toastDuration, 0);
+    };
 
     // Sambutan setelah login
     Toast.welcome = (rawName) => {
       const short = String(rawName || '').trim().split(/\s+/)[0].split('@')[0] || 'Pelanggan';
+      if (window.BoostAjaNotify) return window.BoostAjaNotify.show({ kind: 'account', title: 'Selamat datang, Bos ' + short, message: 'Ada yang bisa kami bantu hari ini?', ms: 5000 });
       present('info', 'Selamat datang di akun Bos ' + short, 'Ada yang bisa kami bantu hari ini?', 7000, 900);
     };
   })();
@@ -4060,14 +4070,16 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'admin-notify', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = {
     Toast: Toast, Modal: Modal, Fmt: Fmt, Router: Router, refreshBalance: () => Dashboard.refresh(),
     // Asisten hanya MEMBUKA halaman pemesanan dengan layanan terpilih. Pesanan tetap harus dikonfirmasi pelanggan lewat formulir resmi.
     orderService: (id) => Order.pick(String(id)),
-    loggedIn: () => Boolean(State.session)
+    loggedIn: () => Boolean(State.session),
+    addNotification: (type, title, message) => Notifications.add(type, title, message),
+    userKey: () => { const u = (State.session && State.session.user) || {}; return String(u.id || u.email || ''); }
   };
   
   /* ===== 22. EVENT ===== */
