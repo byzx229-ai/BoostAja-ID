@@ -2345,7 +2345,7 @@
   });
     /* ===== 19c. NOTIFIKASI GAYA CHAT (tambahan) ===== */
   (function () {
-    const LOGO_IMG = '<img src="assets/logo-mark.png" alt="" width="38" height="38">';
+    const LOGO_IMG = '<img src="assets/logo-mark-96.webp" alt="" width="38" height="38">';
     const ICON_X = '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
     const svg = (inner) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>';
 
