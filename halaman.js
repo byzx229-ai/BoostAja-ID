@@ -1262,6 +1262,8 @@
     receipt: { t: 'Receipt', s: 'Bukti transaksi resmi BoostAja.ID.', r: function (v) { window.BoostAjaReceipt.detail(v); } },
     'admin-receipts': { t: 'Cari Receipt', s: 'Cari receipt pelanggan sesuai hak akses kamu.', r: function (v) { window.BoostAjaReceipt.admin(v); } },
     achievements: { t: 'Achievements', s: 'Kumpulkan lencana dari aktivitas nyatamu di BoostAja.ID.', r: function (v) { window.BoostAjaAchievements.page(v); }, refresh: false },
+    explorer: { t: 'Service Explorer', s: 'Jelajahi seluruh layanan BoostAja.ID.', r: function (v) { window.BoostAjaExplorer.page(v); }, refresh: false },
+    'admin-onboarding': { t: 'Kelola Onboarding', s: 'Atur panduan pelanggan (Owner).', r: function (v) { window.BoostAjaOnboarding.admin(v); } },
     'admin-notify': { t: 'Kelola Notifikasi', s: 'Atur jenis notifikasi dan kirim pengumuman (Owner).', r: function (v) { window.BoostAjaNotify.admin(v); } },
     'admin-achievements': { t: 'Kelola Achievements', s: 'Atur pencapaian pelanggan dan lihat statistiknya (Owner).', r: function (v) { window.BoostAjaAchievements.admin(v); } },
     analytics: { t: 'Analitik Saya', s: 'Ringkasan aktivitas akunmu: pesanan, pengeluaran, dan deposit.', r: function (v) { window.BoostAjaAnalytics.page(v); }, refresh: true },

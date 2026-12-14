@@ -69,6 +69,8 @@
     achievements: { title: 'Achievements', access: 'auth' },
     'admin-achievements': { title: 'Kelola Achievements', access: 'auth', admin: true, owner: true },
     'admin-notify': { title: 'Kelola Notifikasi', access: 'auth', admin: true, owner: true },
+    explorer: { title: 'Service Explorer', access: 'mixed' },
+    'admin-onboarding': { title: 'Kelola Onboarding', access: 'auth', admin: true, owner: true },
     receipts: { title: 'Receipt Saya', access: 'auth' },
     receipt: { title: 'Receipt', access: 'auth' },
     'admin-receipts': { title: 'Cari Receipt', access: 'auth', admin: true, perms: ['orders.manage', 'orders.status', 'deposits.list', 'deposits.verify', 'reports.transactions', 'balances.view'] },
@@ -4070,7 +4072,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'admin-notify', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'admin-notify', 'explorer', 'admin-onboarding', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = {
@@ -4079,6 +4081,8 @@
     orderService: (id) => Order.pick(String(id)),
     loggedIn: () => Boolean(State.session),
     addNotification: (type, title, message) => Notifications.add(type, title, message),
+    openMenu: () => Menu.openSidebar(),
+    closeMenu: () => Menu.closeSidebar(),
     userKey: () => { const u = (State.session && State.session.user) || {}; return String(u.id || u.email || ''); }
   };
   
