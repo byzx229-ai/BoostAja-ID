@@ -5,7 +5,7 @@
 /* ---------- Dynamic Island ---------- */
 .isl-root{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;justify-content:center;z-index:2600;pointer-events:none}
 .isl{--c:var(--nt-blue2);pointer-events:auto;background:#05070C;color:var(--nt-text);border:1px solid var(--nt-line);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(36,107,253,.18);
-  width:46px;height:26px;border-radius:22px;overflow:hidden;opacity:0;transform:translateY(-14px) scale(.9);
+  width:46px;min-height:26px;height:auto;border-radius:22px;overflow:hidden;opacity:0;transform:translateY(-14px) scale(.9);
   transition:width .38s cubic-bezier(.2,.9,.25,1),border-radius .38s cubic-bezier(.2,.9,.25,1),opacity .22s ease,transform .38s cubic-bezier(.2,.9,.25,1),box-shadow .3s;will-change:width,transform,opacity}
 .isl--green{--c:var(--nt-green)}.isl--red{--c:var(--nt-red)}.isl--orange{--c:var(--nt-orange)}.isl--blue{--c:var(--nt-blue2)}
 .isl[data-state=mini],.isl[data-state=compact],.isl[data-state=expanded]{opacity:1;transform:none}
