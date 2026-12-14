@@ -76,3 +76,8 @@
 /* Mode Lite & gerak dikurangi: tanpa animasi berat */
 html.lite .isl,html.lite .isl *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.isl,.isl *{transition:none!important;animation:none!important}}
+
+/* Desktop: toast Mode Lite di kanan atas (tidak menutupi menu) */
+@media (min-width: 960px) {
+  .nt-toasts { left: auto; right: 20px; top: 76px; align-items: flex-end; padding: 0; }
+}

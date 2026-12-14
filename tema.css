@@ -312,3 +312,15 @@ body[data-layout="public"] .profile-menu { display: none; }
 @keyframes helpPulse { 0% { opacity: .8; transform: scale(.96); } 70%, 100% { opacity: 0; transform: scale(1.22); } }
 @media (prefers-reduced-motion: reduce) { .help__fab::before { animation: none; } }
 html.lite .help__fab::before { animation: none; }
+
+/* ---------- Penyesuaian layar desktop ---------- */
+@media (min-width: 960px) {
+  #view-dashboard .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body:not(.qris-on) #view-deposit .grid-two { grid-template-columns: minmax(0, 820px); }
+  .ex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1500px) {
+  .container-app { max-width: 1360px; }
+  .service-grid, .skeleton-grid { grid-template-columns: repeat(4, 1fr); }
+  .ex-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
