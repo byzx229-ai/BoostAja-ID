@@ -1,0 +1,11 @@
+# BoostAja.ID
+# Catatan: robots.txt hanya petunjuk untuk mesin pencari, BUKAN pengamanan.
+# Data pribadi dan area akun dilindungi oleh login dan aturan database, bukan oleh file ini.
+
+User-agent: *
+Allow: /
+Disallow: /docs/
+Disallow: /supabase/
+Disallow: /*.sql$
+
+Sitemap: https://boostaja.my.id/sitemap.xml
