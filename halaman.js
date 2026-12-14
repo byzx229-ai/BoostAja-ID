@@ -1263,6 +1263,7 @@
     'admin-receipts': { t: 'Cari Receipt', s: 'Cari receipt pelanggan sesuai hak akses kamu.', r: function (v) { window.BoostAjaReceipt.admin(v); } },
     achievements: { t: 'Achievements', s: 'Kumpulkan lencana dari aktivitas nyatamu di BoostAja.ID.', r: function (v) { window.BoostAjaAchievements.page(v); }, refresh: false },
     'admin-achievements': { t: 'Kelola Achievements', s: 'Atur pencapaian pelanggan dan lihat statistiknya (Owner).', r: function (v) { window.BoostAjaAchievements.admin(v); } },
+    analytics: { t: 'Analitik Saya', s: 'Ringkasan aktivitas akunmu: pesanan, pengeluaran, dan deposit.', r: function (v) { window.BoostAjaAnalytics.page(v); }, refresh: true },
     level: { t: 'Level Saya', s: 'Makin banyak transaksi, makin tinggi level dan hadiahmu.', r: renderLevel },
     'deposit-wa': { t: 'Deposit via Admin', s: 'Isi saldo lewat admin dengan kode voucher.', r: renderDepositWa },
     'admin-wa-deposits': { t: 'Deposit WhatsApp', s: 'Cari kode deposit atau voucher dan buat kode voucher untuk pelanggan (Owner).', r: renderAdminWaDeposits, refresh: true },

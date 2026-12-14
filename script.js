@@ -35,6 +35,7 @@
     login: { title: 'Masuk', access: 'guest' },
     register: { title: 'Daftar', access: 'guest' },
     dashboard: { title: 'Dashboard', access: 'auth' },
+    analytics: { title: 'Analitik Saya', access: 'auth' },
     catalog: { title: 'Katalog Layanan', access: 'mixed' },
     order: { title: 'Buat Pesanan', access: 'auth' },
     deposit: { title: 'Deposit', access: 'auth' },
@@ -4051,7 +4052,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'achievements', 'admin-achievements', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = {
