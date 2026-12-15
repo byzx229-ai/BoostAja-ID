@@ -32,8 +32,12 @@
     b.setAttribute('aria-label', n + ' pesanan sedang diproses');
   }
 
+  var raf = 0;
   function light(e) {
-    var r = nav.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+    if (raf) return; var p0 = e.touches ? e.touches[0] : e; raf = requestAnimationFrame(function () { raf = 0; lightAt(p0); });
+  }
+  function lightAt(p) {
+    var r = nav.getBoundingClientRect();
     var x = Math.max(0, Math.min(100, ((p.clientX - r.left) / r.width) * 100));
     nav.style.setProperty('--lx', x.toFixed(1) + '%');
   }
