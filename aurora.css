@@ -254,3 +254,5 @@ body::before {
 .brand__mark { width: 42px; height: 42px; background: #032734; border-radius: 12px; box-shadow: 0 4px 16px rgba(15, 164, 175, .35); }
 .au-logo-full { display: block; width: 200px; height: auto; margin-bottom: 14px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 20, 22, .35); }
 @media (min-width: 900px) { .au-logo-full { width: 260px; } }
+.category-card__icon .icon, .cat-btn__icon .icon { width: 26px; height: 26px; stroke-width: 1.8; }
+.cat-btn__icon .icon { width: 18px; height: 18px; }

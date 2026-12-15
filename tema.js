@@ -24,13 +24,13 @@
   // [slug kategori, label, monogram]
   var CATS = [
     ['all', 'Semua', null],
-    ['instagram', 'Instagram', 'IG'],
-    ['tiktok', 'TikTok', 'TT'],
-    ['youtube', 'YouTube', 'YT'],
-    ['facebook', 'Facebook', 'FB'],
-    ['telegram', 'Telegram', 'TG'],
-    ['x', 'X (Twitter)', 'X'],
-    ['lainnya', 'Lainnya', '+']
+    ['instagram', 'Instagram', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>'],
+    ['tiktok', 'TikTok', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/></svg>'],
+    ['youtube', 'YouTube', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>'],
+    ['facebook', 'Facebook', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-7c1.6 0 2.600 1 2.200 2.500L12.800 10H19a2 2 0 0 1 2 2.300l-1 6A2 2 0 0 1 18 20H7"/></svg>'],
+    ['telegram', 'Telegram', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 8l9 6 9-6"/></svg>'],
+    ['x', 'X (Twitter)', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'],
+    ['lainnya', 'Lainnya', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>']
   ];
 
   function $(sel, root) { return (root || document).querySelector(sel); }

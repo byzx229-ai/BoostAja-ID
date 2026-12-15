@@ -829,12 +829,12 @@
   /* ===== Pilih Sosial Media (ikon asli buatan sendiri, bukan logo resmi) ===== */
   const PLATFORMS = [
     { key: 'all', label: 'Semua', color: '#6C7BFF', match: [], d: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>' },
-    { key: 'instagram', label: 'Instagram', color: '#F0457E', match: ['instagram', 'ig '], d: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r="0.6"/>' },
-    { key: 'facebook', label: 'Facebook', color: '#4388FF', match: ['facebook', 'fb '], d: '<path d="M7 11v8M7 11a4 4 0 0 1 4-4h5l-1 4h-4v8"/><circle cx="12" cy="12" r="9"/>' },
-    { key: 'youtube', label: 'YouTube', color: '#F04452', match: ['youtube', 'yt '], d: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4.2-2.5z"/>' },
+    { key: 'instagram', label: 'Instagram', color: '#F0457E', match: ['instagram', 'ig '], d: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>' },
+    { key: 'facebook', label: 'Facebook', color: '#4388FF', match: ['facebook', 'fb '], d: '<path d="M7 11v9H4v-9zM7 11l4-7c1.6 0 2.6 1 2.2 2.5L12.8 10H19a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 18 20H7"/>' },
+    { key: 'youtube', label: 'YouTube', color: '#F04452', match: ['youtube', 'yt '], d: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>' },
     { key: 'twitter', label: 'X (Twitter)', color: '#F5F7FF', match: ['twitter', 'x (', 'x-', 'x '], exact: ['x', 'twitter'], d: '<path d="M5 5l14 14M19 5L5 19"/>' },
-    { key: 'tiktok', label: 'TikTok', color: '#3DDCE0', match: ['tiktok', 'tik tok'], d: '<path d="M10 20a4 4 0 1 1 0-8v-1"/><path d="M13 4v11a4 4 0 0 1-3 3.9"/><path d="M13 4c0 2.5 1.8 4 4.5 4"/>' },
-    { key: 'telegram', label: 'Telegram', color: '#3AA7E8', match: ['telegram'], d: '<path d="M20 4L3.5 10.8l5.2 2L10.5 19l2.8-3.6 4.2 3.1z"/><path d="M8.7 12.8L20 4"/>' },
+    { key: 'tiktok', label: 'TikTok', color: '#3DDCE0', match: ['tiktok', 'tik tok'], d: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>' },
+    { key: 'telegram', label: 'Telegram', color: '#3AA7E8', match: ['telegram'], d: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 8l9 6 9-6"/>' },
     { key: 'spotify', label: 'Spotify', color: '#16C784', match: ['spotify'], d: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-1 6.5-.7 9 .8M8 12.5c2.5-.7 5.3-.5 7.5.8M8.6 15.4c2-.5 4-.3 5.7.6"/>' },
     { key: 'google', label: 'Google', color: '#5B9BFF', match: ['google', 'maps', 'review'], d: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>' },
     { key: 'soundcloud', label: 'SoundCloud', color: '#FF7A1F', match: ['soundcloud'], d: '<path d="M4 15v-3M7 16V9M10 17V7M13 17V10M16 17v-5M19 17v-3"/>' },
