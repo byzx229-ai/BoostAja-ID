@@ -9,7 +9,7 @@
 
   var UI = function () { return window.BoostAjaUI || {}; };
   var B = function () { return window.BoostAjaBackend || {}; };
-  var LOGO = 'assets/logo-mark.png';
+  var LOGO = 'assets/logo-mark.png?v=2';
 
   /* ---------- Pembantu DOM ---------- */
   function h(tag, cls, text) {

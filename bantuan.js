@@ -401,7 +401,7 @@
     var back = h('div', 'sp__backdrop'); back.addEventListener('click', close);
     sheet = h('div', 'sp__sheet'); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'BoostAja Assistant');
     var head = h('div', 'sp__head');
-    var logo = h('span', 'sp__logo'); var img = document.createElement('img'); img.src = 'assets/logo-mark-96.webp'; img.alt = ''; img.width = 40; img.height = 40; add(logo, img, h('i', 'sp__dot'));
+    var logo = h('span', 'sp__logo'); var img = document.createElement('img'); img.src = 'assets/logo-mark-96.webp?v=2'; img.alt = ''; img.width = 40; img.height = 40; add(logo, img, h('i', 'sp__dot'));
     var ti = h('div', 'sp__title'); add(ti, h('b', null, 'BoostAja Assistant'), h('small', null, tr('Asisten Virtual Resmi BoostAja.ID'))); add(head, logo, ti);
     var x = h('button', 'sp__x', '×'); x.type = 'button'; x.setAttribute('aria-label', tr('Tutup')); x.addEventListener('click', close); add(head, x);
     var tb = h('div', 'sp__tabs'); tb.setAttribute('role', 'tablist');
