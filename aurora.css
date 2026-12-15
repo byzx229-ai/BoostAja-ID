@@ -121,3 +121,131 @@ body::before {
   .topbar { gap: 8px; }
 }
 .au-hero .btn--primary .icon { transform: rotate(-90deg); }
+
+/* ===================== TAHAP 2 — struktur SaaS ===================== */
+.au-ico--sm { width: 40px; height: 40px; border-radius: 12px; }
+.au-ico--sm .icon { width: 20px; height: 20px; }
+
+/* Search bar topbar (desktop) */
+.au-search { display: none; }
+@media (min-width: 1100px) {
+  .au-search { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 420px; margin-inline: 20px; height: 42px; padding: 0 14px; border-radius: 999px;
+    background: var(--bg-2); border: 1px solid var(--border); color: var(--muted); transition: border-color .2s, box-shadow .2s; }
+  .au-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 164, 175, .2); }
+  .au-search .icon { width: 18px; height: 18px; flex: none; }
+  .au-search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); font: inherit; font-size: .9rem; }
+  .au-search input::placeholder { color: var(--muted); }
+}
+
+/* Kartu user di sidebar */
+.au-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; text-decoration: none; color: var(--text);
+  background: linear-gradient(160deg, var(--card-layer), var(--card)); border: 1px solid var(--border); box-shadow: var(--shadow-layer); }
+.au-user__txt { display: flex; flex-direction: column; min-width: 0; }
+.au-user__txt strong { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.au-user__txt small { color: var(--muted); font-size: .74rem; }
+
+/* Aksi cepat — khusus mobile */
+.au-quick { display: none; }
+@media (max-width: 767px) {
+  .au-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .au-quick__item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; min-height: 84px; border-radius: 18px; text-decoration: none;
+    color: var(--text); font-size: .76rem; font-weight: 600; background: linear-gradient(160deg, var(--card-layer), var(--card)); border: 1px solid var(--border); box-shadow: var(--shadow-layer); }
+  .au-quick__item:active { transform: scale(.96); }
+}
+
+/* Kartu saldo: kartu aksen turquoise */
+.au-balance { background-color: #066870; background-image: linear-gradient(135deg, #0A7F88 0%, #066870 60%, #024950 100%); border-color: rgba(175, 221, 229, .35); color: #fff; }
+.au-balance .au-label { color: #D3EEF0; }
+.au-balance .au-balance__value { color: #fff; }
+.au-balance .au-ico { color: #fff; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); }
+.au-balance .btn--primary { background: #F2FAFA; color: #024950; box-shadow: 0 6px 16px rgba(0, 20, 22, .25); }
+
+/* Statistik berikon */
+.stat { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; align-items: center; padding: 16px; }
+.stat::before { display: none; }
+.stat .au-ico { grid-row: 1 / span 2; }
+.stat__label { align-self: end; margin: 0; }
+.stat__value { align-self: start; margin: 0; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stats-grid .stat:nth-child(1) .au-ico { color: var(--primary); }
+.stats-grid .stat:nth-child(2) .au-ico { color: var(--accent); }
+.stats-grid .stat:nth-child(3) .au-ico { color: var(--success); }
+.stats-grid .stat:nth-child(4) .au-ico { color: var(--orange); }
+:root[data-theme="light"] .stats-grid .stat:nth-child(2) .au-ico { color: #0B6E78; }
+
+/* Riwayat pesanan lebih mudah dibaca */
+#dashboard-recent-orders .list-item { padding: 12px 14px; border-radius: 16px; gap: 12px; }
+#dashboard-recent-orders .list-item__title { font-size: .9rem; }
+#dashboard-recent-orders .list-item__side .status { font-size: .72rem; padding: 3px 10px; border-radius: 999px; }
+
+/* Grid dashboard desktop */
+@media (min-width: 1100px) {
+  #view-dashboard .page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  #view-dashboard .page > * { grid-column: 1 / -1; margin: 0; min-width: 0; }
+  #view-dashboard .au-row { display: contents; }
+  #view-dashboard .au-balance { grid-column: span 3; align-self: stretch; flex-direction: column; align-items: flex-start; justify-content: space-between; margin: 0; }
+  #view-dashboard .au-balance .btn { align-self: stretch; justify-content: center; }
+  #view-dashboard .grid-balance { grid-column: span 9; }
+  #view-dashboard .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); height: 100%; }
+  #view-dashboard .au-popular { grid-column: span 7; }
+  #view-dashboard .au-promo { grid-column: span 5; align-self: stretch; display: flex; flex-direction: column; justify-content: center; margin: 0; }
+  #view-dashboard .page:has(.au-promo[hidden]) .au-popular { grid-column: 1 / -1; }
+  #view-dashboard .an-dash { grid-column: span 7; }
+  #view-dashboard .page > .panel:has(#dashboard-recent-orders) { grid-column: span 5; }
+  #view-dashboard .page > .panel:has(#dashboard-categories) { grid-column: span 7; }
+  #view-dashboard .page > .panel:has(#account-info-title) { grid-column: span 5; }
+  #view-dashboard .au-hero { min-height: 280px; margin: 0; }
+  #view-dashboard .au-hero__body { padding: 40px 44px; }
+}
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1099px) {
+  #view-dashboard .au-row { grid-template-columns: 1fr 1fr; }
+  #view-dashboard .au-row:not(:has(.au-promo:not([hidden]))) { grid-template-columns: 1fr; }
+  #view-dashboard .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  .au-pop-grid { grid-template-columns: repeat(4, 1fr); }
+}
+/* Mobile: kartu saldo kompak, statistik 2 kolom */
+@media (max-width: 767px) {
+  #view-dashboard .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { padding: 12px; column-gap: 10px; }
+  .stat .au-ico { width: 36px; height: 36px; }
+  .stat__value { font-size: 1.35rem; }
+  .au-hero__title { font-size: 1.5rem; }
+  .au-hero__ghost { display: none; }
+  .au-pop-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin-inline: -4px; padding: 4px; -webkit-overflow-scrolling: touch; }
+  .au-pop { flex: 0 0 62%; scroll-snap-align: start; }
+}
+
+/* Urutan blok dashboard (semua ukuran layar): hero → aksi cepat → saldo → statistik → populer → promo → sisanya */
+#view-dashboard .page { display: flex; flex-direction: column; }
+#view-dashboard .page > * { order: 20; }
+#view-dashboard .au-hero { order: 1; }
+#view-dashboard .au-quick { order: 2; }
+#view-dashboard .au-row { order: 3; }
+#view-dashboard .grid-balance { order: 4; }
+#view-dashboard .au-popular { order: 5; }
+@media (min-width: 1100px) {
+  #view-dashboard .page { display: grid; }
+  #view-dashboard .au-balance { order: 3; }
+  #view-dashboard .au-promo { order: 6; }
+  #view-dashboard .page > .panel:has(#dashboard-recent-orders), #view-dashboard .an-dash { order: 21; }
+}
+@media (max-width: 1099px) {
+  #view-dashboard .au-promo { order: 6; }
+  #view-dashboard .au-row { margin-bottom: 14px; }
+  #view-dashboard .grid-balance { margin-bottom: 14px; }
+}
+.au-pop-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 220px)); }
+@media (max-width: 767px) { .au-pop-grid { display: flex; } }
+#view-dashboard .au-row { display: contents; }
+#view-dashboard .au-balance { order: 3; margin-bottom: 14px; }
+#view-dashboard .au-promo { order: 6; margin-bottom: 14px; }
+#view-dashboard .au-popular { margin-bottom: 14px; }
+@media (min-width: 1100px) { #view-dashboard .au-balance, #view-dashboard .au-promo, #view-dashboard .au-popular, #view-dashboard .grid-balance { margin-bottom: 0; } }
+#view-dashboard .page > :first-child, #view-dashboard #connection-banner { order: 0; }
+@media (min-width: 1100px) {
+  #view-dashboard .grid-balance { align-self: stretch; }
+  #view-dashboard .stats-grid { grid-auto-rows: 1fr; }
+  #view-dashboard .stat { grid-template-columns: 1fr; grid-template-rows: auto auto auto; align-content: center; row-gap: 4px; padding: 18px; }
+  #view-dashboard .stat .au-ico { grid-row: auto; margin-bottom: 8px; }
+  #view-dashboard .stat__value { font-size: 1.9rem; }
+}

@@ -75,8 +75,22 @@
     rpc('my_active_promos').then(drawPromo).catch(function () { var b = $('au-promo'); if (b) b.hidden = true; });
   }
 
+  function bindSearch() {
+    var f = $('au-search'), i = $('au-search-input'); if (!f || !i) return;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = i.value.trim();
+      location.hash = '#catalog';
+      setTimeout(function () {
+        var c = $('catalog-search');
+        if (c) { c.value = q; c.dispatchEvent(new Event('input', { bubbles: true })); }
+      }, 250);
+    });
+  }
+
   function init() {
     watchBalance();
+    bindSearch();
     window.addEventListener('hashchange', function () { setTimeout(function () { load(false); }, 150); });
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-action="refresh-dashboard"]')) setTimeout(function () { load(true); }, 200); });
     setTimeout(function () { load(false); }, 600);

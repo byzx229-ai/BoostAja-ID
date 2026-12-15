@@ -59,24 +59,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
-  <link rel="stylesheet" href="style.css?v=20261213s">
-  <link rel="stylesheet" href="lite.css?v=20261213s">
-  <script src="theme.js?v=20261213s"></script>
-  <script src="mode.js?v=20261213s"></script>
-  <link rel="stylesheet" href="tema.css?v=20261213s">
-  <link rel="stylesheet" href="admin.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="info.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="halaman.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="landing.css?v=20261213s">
-  <link rel="stylesheet" href="bantuan.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="receipt.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="achievements.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="notify.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="explorer.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="onboarding.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="playground.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="analytics.css?v=20261213s" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="aurora.css?v=20261213s">
+  <link rel="stylesheet" href="style.css?v=20261213v">
+  <link rel="stylesheet" href="lite.css?v=20261213v">
+  <script src="theme.js?v=20261213v"></script>
+  <script src="mode.js?v=20261213v"></script>
+  <link rel="stylesheet" href="tema.css?v=20261213v">
+  <link rel="stylesheet" href="admin.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="info.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="halaman.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="landing.css?v=20261213v">
+  <link rel="stylesheet" href="bantuan.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="receipt.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="achievements.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="notify.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="explorer.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="onboarding.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="playground.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="analytics.css?v=20261213v" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="aurora.css?v=20261213v">
 </head>
 <body data-layout="public">
 
@@ -242,6 +242,7 @@
       </nav>
 
       <div class="sidebar__foot">
+        <a class="au-user" href="#profile" data-nav="profile"><span class="au-ico au-ico--sm"><svg class="icon"><use href="#i-user"/></svg></span><span class="au-user__txt"><strong data-mirror="profile-display-name">Akun saya</strong><small>Lihat profil</small></span></a>
         <a class="btn btn--ghost btn--block" href="https://wa.me/6289674334587" target="_blank" rel="noopener noreferrer">
           <svg class="icon"><use href="#i-chat"/></svg><span>Hubungi Admin</span>
         </a>
@@ -287,6 +288,7 @@
           <span class="brand__text">Boost<span>Aja</span>.ID</span>
         </a>
         <h1 class="topbar__title" id="page-title">Dashboard</h1>
+        <form class="au-search" id="au-search" role="search" autocomplete="off"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="au-search-input" placeholder="Cari layanan..." aria-label="Cari layanan"></form>
         <div class="topbar__actions">
           <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Beralih ke tema terang"><svg class="icon theme-btn__sun"><use href="#i-sun"/></svg><svg class="icon theme-btn__moon"><use href="#i-moon"/></svg></button>
           <button type="button" class="lang-btn" data-mode-toggle aria-label="Ganti mode Lite/Pro"><span data-mode-label>Lite</span></button>
@@ -592,6 +594,13 @@ action=services
               </div>
             </section>
 
+            <nav class="au-quick" aria-label="Aksi cepat">
+              <a href="#order" class="au-quick__item" data-nav="order"><span class="au-ico"><svg class="icon"><use href="#i-cart"/></svg></span><span>Pesan</span></a>
+              <a href="#catalog" class="au-quick__item" data-nav="catalog"><span class="au-ico"><svg class="icon"><use href="#i-grid"/></svg></span><span>Katalog</span></a>
+              <a href="#deposit" class="au-quick__item" data-nav="deposit"><span class="au-ico"><svg class="icon"><use href="#i-wallet"/></svg></span><span>Deposit</span></a>
+              <a href="#faq" class="au-quick__item" data-nav="faq"><span class="au-ico"><svg class="icon"><use href="#i-chat"/></svg></span><span>Bantuan</span></a>
+            </nav>
+
             <div class="au-row">
               <article class="au-balance card" aria-label="Saldo">
                 <span class="au-ico"><svg class="icon"><use href="#i-wallet"/></svg></span>
@@ -613,10 +622,10 @@ action=services
 
             <div class="grid-balance">
               <div class="stats-grid">
-                <article class="card stat"><p class="stat__label">Total Pesanan</p><p class="stat__value" id="stat-total">-</p></article>
-                <article class="card stat"><p class="stat__label">Diproses</p><p class="stat__value" id="stat-processing">-</p></article>
-                <article class="card stat"><p class="stat__label">Selesai</p><p class="stat__value stat__value--ok" id="stat-completed">-</p></article>
-                <article class="card stat"><p class="stat__label">Dibatalkan</p><p class="stat__value" id="stat-canceled">-</p></article>
+                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-cart"/></svg></span><p class="stat__label">Total Pesanan</p><p class="stat__value" id="stat-total">-</p></article>
+                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span><p class="stat__label">Diproses</p><p class="stat__value" id="stat-processing">-</p></article>
+                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><p class="stat__label">Selesai</p><p class="stat__value stat__value--ok" id="stat-completed">-</p></article>
+                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-x"/></svg></span><p class="stat__label">Dibatalkan</p><p class="stat__value" id="stat-canceled">-</p></article>
               </div>
             </div>
 
@@ -2132,23 +2141,23 @@ action=services
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-  <script src="bahasa.js?v=20261213s" defer></script>
-  <script src="supabase.js?v=20261213s" defer></script>
-  <script src="receipt.js?v=20261213s" defer></script>
-  <script src="achievements.js?v=20261213s" defer></script>
-  <script src="explorer.js?v=20261213s" defer></script>
-  <script src="playground.js?v=20261213s" defer></script>
-  <script src="analytics.js?v=20261213s" defer></script>
-  <script src="aurora.js?v=20261213s" defer></script>
-  <script src="halaman.js?v=20261213s" defer></script>
-  <script src="script.js?v=20261213s" defer></script>
-  <script src="tema.js?v=20261213s" defer></script>
+  <script src="bahasa.js?v=20261213v" defer></script>
+  <script src="supabase.js?v=20261213v" defer></script>
+  <script src="receipt.js?v=20261213v" defer></script>
+  <script src="achievements.js?v=20261213v" defer></script>
+  <script src="explorer.js?v=20261213v" defer></script>
+  <script src="playground.js?v=20261213v" defer></script>
+  <script src="analytics.js?v=20261213v" defer></script>
+  <script src="aurora.js?v=20261213v" defer></script>
+  <script src="halaman.js?v=20261213v" defer></script>
+  <script src="script.js?v=20261213v" defer></script>
+  <script src="tema.js?v=20261213v" defer></script>
   <script>
   /* Skrip fitur tambahan (notifikasi, panduan, asisten) dimuat setelah halaman tampil agar tampilan awal lebih cepat. */
   window.addEventListener('load', function () {
     setTimeout(function () {
       ['notify', 'onboarding', 'bantuan'].forEach(function (n) {
-        var s = document.createElement('script'); s.src = n + '.js?v=20261213s'; s.async = false; document.body.appendChild(s);
+        var s = document.createElement('script'); s.src = n + '.js?v=20261213v'; s.async = false; document.body.appendChild(s);
       });
     }, 120);
   });
