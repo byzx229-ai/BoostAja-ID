@@ -249,3 +249,8 @@ body::before {
   #view-dashboard .stat .au-ico { grid-row: auto; margin-bottom: 8px; }
   #view-dashboard .stat__value { font-size: 1.9rem; }
 }
+
+/* Logo baru */
+.brand__mark { width: 42px; height: 42px; background: #032734; border-radius: 12px; box-shadow: 0 4px 16px rgba(15, 164, 175, .35); }
+.au-logo-full { display: block; width: 200px; height: auto; margin-bottom: 14px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 20, 22, .35); }
+@media (min-width: 900px) { .au-logo-full { width: 260px; } }
