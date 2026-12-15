@@ -133,9 +133,9 @@
       var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'an-svg', role: 'img', 'aria-label': 'Grafik jumlah transaksi dan pengeluaran' });
       [0, .25, .5, .75, 1].forEach(function (g) {
         var y = PT + (H - PT - PB) * (1 - g);
-        svg.appendChild(sv('line', { x1: PL, x2: W - PR, y1: y, y2: y, stroke: '#252F42', 'stroke-width': 1 }));
-        var t = sv('text', { x: PL - 6, y: y + 3, 'text-anchor': 'end', fill: '#929DB2', 'font-size': 9 }); t.textContent = short(maxS * g); svg.appendChild(t);
-        if (line) { var t2 = sv('text', { x: W - PR + 6, y: y + 3, fill: '#FF8A24', 'font-size': 9 }); t2.textContent = String(Math.round(maxN * g)); svg.appendChild(t2); }
+        svg.appendChild(sv('line', { x1: PL, x2: W - PR, y1: y, y2: y, style: 'stroke:var(--border)', 'stroke-width': 1 }));
+        var t = sv('text', { x: PL - 6, y: y + 3, 'text-anchor': 'end', style: 'fill:var(--muted)', 'font-size': 9 }); t.textContent = short(maxS * g); svg.appendChild(t);
+        if (line) { var t2 = sv('text', { x: W - PR + 6, y: y + 3, fill: '#E58A6C', 'font-size': 9 }); t2.textContent = String(Math.round(maxN * g)); svg.appendChild(t2); }
       });
       var gBars = sv('g', { 'class': 'an-bars' });
       if (bars) items.forEach(function (x, i) {
@@ -143,19 +143,19 @@
         gBars.appendChild(sv('rect', { x: cx(i) - bw / 2, y: H - PB - hh, width: bw, height: hh, rx: 3, fill: 'url(#' + gid + ')', 'data-i': i, 'class': 'an-bar' }));
       });
       var defs = sv('defs', {}), lgd = sv('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 });
-      lgd.appendChild(sv('stop', { offset: 0, 'stop-color': '#4388FF' })); lgd.appendChild(sv('stop', { offset: 1, 'stop-color': '#246BFD' }));
+      lgd.appendChild(sv('stop', { offset: 0, style: 'stop-color:var(--blue-bright)' })); lgd.appendChild(sv('stop', { offset: 1, style: 'stop-color:var(--primary)' }));
       defs.appendChild(lgd); svg.appendChild(defs); svg.appendChild(gBars);
       if (line) {
-        svg.appendChild(sv('polyline', { points: items.map(function (x, i) { return cx(i).toFixed(1) + ',' + yn(Number(x.orders)).toFixed(1); }).join(' '), fill: 'none', stroke: '#FF8A24', 'stroke-width': 2.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'class': 'an-line' }));
-        items.forEach(function (x, i) { if (n <= 31 || Number(x.orders) > 0) svg.appendChild(sv('circle', { cx: cx(i), cy: yn(Number(x.orders)), r: 3, fill: '#080B12', stroke: '#FF8A24', 'stroke-width': 2, 'data-pt': i })); });
+        svg.appendChild(sv('polyline', { points: items.map(function (x, i) { return cx(i).toFixed(1) + ',' + yn(Number(x.orders)).toFixed(1); }).join(' '), fill: 'none', stroke: '#E58A6C', 'stroke-width': 2.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'class': 'an-line' }));
+        items.forEach(function (x, i) { if (n <= 31 || Number(x.orders) > 0) svg.appendChild(sv('circle', { cx: cx(i), cy: yn(Number(x.orders)), r: 3, style: 'fill:var(--card)', stroke: '#E58A6C', 'stroke-width': 2, 'data-pt': i })); });
       }
       var every = Math.ceil(n / 7);
       items.forEach(function (x, i) {
         if (i % every !== 0 && i !== n - 1) return;
-        var t = sv('text', { x: cx(i), y: H - 10, 'text-anchor': 'middle', fill: '#929DB2', 'font-size': 9 }); t.textContent = label(x.d, step); svg.appendChild(t);
+        var t = sv('text', { x: cx(i), y: H - 10, 'text-anchor': 'middle', style: 'fill:var(--muted)', 'font-size': 9 }); t.textContent = label(x.d, step); svg.appendChild(t);
       });
       var tip = h('div', 'an-tip'); tip.hidden = true; tip.setAttribute('role', 'status');
-      var hl = sv('line', { x1: 0, x2: 0, y1: PT, y2: H - PB, stroke: '#4388FF', 'stroke-width': 1, 'stroke-dasharray': '3 3', visibility: 'hidden' }); svg.appendChild(hl);
+      var hl = sv('line', { x1: 0, x2: 0, y1: PT, y2: H - PB, style: 'stroke:var(--blue-bright)', 'stroke-width': 1, 'stroke-dasharray': '3 3', visibility: 'hidden' }); svg.appendChild(hl);
       function showTip(i) {
         var x = items[i], leftPct = cx(i) / W * 100;
         hl.setAttribute('x1', cx(i)); hl.setAttribute('x2', cx(i)); hl.setAttribute('visibility', 'visible');

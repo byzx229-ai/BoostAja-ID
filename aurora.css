@@ -1,0 +1,123 @@
+/* aurora.css — Deep Teal Aurora: lapisan 3D, hero, saldo, populer, promo, tombol tema.
+   Dimuat terakhir; hanya memperhalus tampilan, tidak mengubah fungsi. */
+
+/* Tombol tema: matahari di mode gelap, bulan di mode terang */
+.theme-btn__moon { display: none; }
+:root[data-theme="light"] .theme-btn__sun { display: none; }
+:root[data-theme="light"] .theme-btn__moon { display: inline-block; }
+
+/* Latar aurora lembut */
+body::before {
+  background:
+    radial-gradient(60% 50% at 85% -10%, rgba(15, 164, 175, .22), transparent 70%),
+    radial-gradient(45% 40% at 0% 30%, rgba(150, 71, 52, .10), transparent 70%),
+    radial-gradient(50% 45% at 50% 110%, rgba(175, 221, 229, .10), transparent 70%);
+}
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(60% 50% at 85% -10%, rgba(15, 164, 175, .14), transparent 70%),
+    radial-gradient(45% 40% at 0% 30%, rgba(150, 71, 52, .06), transparent 70%),
+    radial-gradient(50% 45% at 50% 110%, rgba(175, 221, 229, .35), transparent 70%);
+}
+
+/* Kartu berlapis 3D */
+.card, .panel {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  background-image: linear-gradient(160deg, var(--card) 0%, color-mix(in srgb, var(--card-layer) 55%, var(--card)) 100%);
+  box-shadow: var(--shadow-layer);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+@media (hover: hover) {
+  html:not(.lite) .card:hover, html:not(.lite) .panel:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+}
+.stat { position: relative; overflow: hidden; }
+.stats-grid .stat:nth-child(1) { --st: var(--primary); }
+.stats-grid .stat:nth-child(2) { --st: var(--accent); }
+.stats-grid .stat:nth-child(3) { --st: var(--success); }
+.stats-grid .stat:nth-child(4) { --st: var(--terra); }
+.stats-grid .stat::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--st, var(--primary)); opacity: .85; }
+
+/* Ikon mengambang */
+.au-ico { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; color: var(--accent);
+  background: linear-gradient(145deg, var(--card-layer), var(--surface-3)); border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 18px rgba(0, 20, 22, .28), inset 0 1px 0 rgba(255, 255, 255, .08); }
+:root[data-theme="light"] .au-ico { color: var(--blue-bright); background: linear-gradient(145deg, #fff, var(--card-layer)); box-shadow: 0 8px 18px rgba(11, 137, 146, .16); }
+.au-ico .icon { width: 22px; height: 22px; }
+
+/* Hero — selalu teal gelap, teks terang di kedua tema */
+.au-hero { position: relative; overflow: hidden; isolation: isolate; border-radius: 24px; margin-bottom: 18px; min-height: 230px; display: flex; align-items: center;
+  background: #003135; border: 1px solid #185B61; box-shadow: var(--shadow-card); color: #F2FAFA; }
+.au-hero__art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.au-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0, 49, 53, .92) 0%, rgba(0, 49, 53, .65) 50%, rgba(0, 49, 53, 0) 85%); }
+.au-hero__body { padding: 28px 30px; max-width: 560px; }
+.au-chip { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .74rem; font-weight: 700; color: #AFDDE5; background: rgba(175, 221, 229, .12); border: 1px solid rgba(175, 221, 229, .3); }
+.au-hero__title { margin: 12px 0 8px; font-size: clamp(1.45rem, 4.4vw, 2.1rem); line-height: 1.18; font-weight: 800; color: #F2FAFA; letter-spacing: -.01em; }
+.au-hero__text { margin: 0 0 18px; color: #D3E9EA; font-size: .95rem; line-height: 1.55; max-width: 46ch; }
+.au-hero__cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.au-hero__ghost { color: #F2FAFA; border-color: rgba(175, 221, 229, .4); background: rgba(175, 221, 229, .08); }
+.au-hero .btn--primary .icon { width: 18px; height: 18px; }
+
+/* Saldo + promo */
+.au-row { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+.au-row:has(.au-promo:not([hidden])) { grid-template-columns: 1.2fr 1fr; }
+.au-balance { display: flex; align-items: center; gap: 14px; padding: 18px; }
+.au-balance__main { flex: 1; min-width: 0; }
+.au-label { margin: 0 0 2px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.au-balance__value { margin: 0; font-size: clamp(1.25rem, 4vw, 1.7rem); font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+.au-promo { padding: 18px; border-color: color-mix(in srgb, var(--terra) 60%, var(--border)); background: linear-gradient(150deg, color-mix(in srgb, var(--terra) 24%, var(--card)), var(--card)); }
+.au-promo[hidden] { display: none; }
+.au-promo .au-label { color: var(--orange); }
+.au-promo__title { margin: 0 0 4px; font-size: 1.05rem; color: var(--text); }
+.au-promo__body { margin: 0; color: var(--text-soft); font-size: .88rem; }
+.au-promo__time { margin: 10px 0 0; display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); background: color-mix(in srgb, var(--terra) 40%, transparent); }
+
+/* Layanan populer */
+.au-popular[hidden] { display: none; }
+.au-pop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.au-pop { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18px; text-decoration: none; color: var(--text);
+  background: linear-gradient(160deg, var(--card-layer), var(--card)); border: 1px solid var(--border); box-shadow: var(--shadow-layer); transition: transform .2s ease, border-color .2s ease; }
+@media (hover: hover) { html:not(.lite) .au-pop:hover { transform: translateY(-3px); border-color: var(--primary); } }
+.au-pop strong { font-size: .9rem; line-height: 1.3; overflow-wrap: anywhere; }
+.au-pop__meta { font-size: .78rem; color: var(--muted); }
+
+/* Sidebar & topbar */
+.nav-link.is-active, .nav-link[aria-current="page"] { background: linear-gradient(135deg, rgba(15, 164, 175, .28), rgba(15, 164, 175, .10)); border-radius: 14px; }
+.topbar { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* Responsif */
+@media (max-width: 900px) { .au-pop-grid { grid-template-columns: repeat(2, 1fr); } .au-row:has(.au-promo:not([hidden])) { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  .au-hero { min-height: 0; border-radius: 20px; }
+  .au-hero::after { background: linear-gradient(180deg, rgba(0, 49, 53, .75), rgba(0, 49, 53, .9)); }
+  .au-hero__body { padding: 22px 18px; }
+  .au-hero__cta .btn { flex: 1 1 100%; justify-content: center; }
+  .au-balance { padding: 14px; gap: 10px; }
+  .au-pop-grid { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .card, .panel, .au-pop { transition: none; transform: none !important; } }
+
+/* ===== Mode terang: teks yang sebelumnya diasumsikan di atas latar gelap ===== */
+:root[data-theme="light"] .btn--danger-ghost, :root[data-theme="light"] .btn--danger-ghost span { color: var(--danger); }
+:root[data-theme="light"] .balance-chip strong, :root[data-theme="light"] .balance-card__amount { color: var(--text); }
+:root[data-theme="light"] .balance-card__status { color: var(--text-soft); }
+:root[data-theme="light"] .help__bubble, :root[data-theme="light"] .help__bubble p, :root[data-theme="light"] .help__bubble strong { color: var(--text); }
+:root[data-theme="light"] .acc__h--warn { color: var(--terra); }
+:root[data-theme="light"] .callout--danger, :root[data-theme="light"] .callout--danger p, :root[data-theme="light"] .callout--danger strong { color: #8E1F2B; }
+:root[data-theme="light"] .acc__bul, :root[data-theme="light"] .acc__bul li, :root[data-theme="light"] .acc__bul strong, :root[data-theme="light"] .acc__warn, :root[data-theme="light"] .acc__warn strong { color: #6B2E20; }
+:root[data-theme="light"] .pay__badge { color: var(--blue-bright); }
+:root[data-theme="light"] .pay-opt__txt small { color: var(--muted); }
+:root[data-theme="light"] .pg-card__go { color: var(--blue-bright); }
+:root:not([data-theme="light"]) .callout--danger, :root:not([data-theme="light"]) .callout--danger p, :root:not([data-theme="light"]) .callout--danger strong { color: #FFB8BE; }
+:root:not([data-theme="light"]) .btn--danger-ghost, :root:not([data-theme="light"]) .btn--danger-ghost span { color: #FFA8AF; }
+:root:not([data-theme="light"]) .status--pending { color: #FFC7B3; }
+
+/* Topbar rapat di layar sangat sempit (360px) agar tidak melebar */
+@media (max-width: 400px) {
+  .topbar__actions { gap: 5px; }
+  .topbar__actions .icon-btn { width: 36px; height: 36px; }
+  .topbar__actions .lang-btn { padding-inline: 8px; min-width: 0; }
+  .topbar { gap: 8px; }
+}
+.au-hero .btn--primary .icon { transform: rotate(-90deg); }

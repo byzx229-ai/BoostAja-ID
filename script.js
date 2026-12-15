@@ -842,7 +842,7 @@
     { key: 'threads', label: 'Threads', color: '#C7CEE0', match: ['threads'], d: '<circle cx="12" cy="12" r="3"/><path d="M15 12v1.2a2.2 2.2 0 0 0 4.4 0V12a7.4 7.4 0 1 0-3 6"/>' },
     { key: 'website', label: 'Website', color: '#8B7BFF', match: ['website', 'web traffic', 'traffic', 'seo'], d: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>' },
     { key: 'shopee', label: 'Shopee', color: '#FF5A3C', match: ['shopee', 'tokopedia', 'lazada'], d: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>' },
-    { key: 'lainnya', label: 'Lainnya', color: '#929DB2', match: [], d: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>' }
+    { key: 'lainnya', label: 'Lainnya', color: '#8BA9AD', match: [], d: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>' }
   ];
 
   /* ===== Jenis layanan, urutan harga, folder kategori, favorit ===== */

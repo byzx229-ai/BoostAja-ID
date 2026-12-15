@@ -1,10 +1,10 @@
 /* BoostAja.ID - notifikasi: Dynamic Island (Pro) + toast sederhana (Lite) */
-:root{--nt-bg:#080B12;--nt-line:#252F42;--nt-blue:#246BFD;--nt-blue2:#4388FF;--nt-orange:#FF8A24;--nt-green:#16C784;--nt-red:#F04452;--nt-text:#F5F7FF;--nt-mute:#929DB2}
+:root{--nt-bg:var(--bg);--nt-line:var(--border);--nt-blue:var(--blue);--nt-blue2:var(--blue-bright);--nt-orange:var(--orange);--nt-green:var(--success);--nt-red:var(--danger);--nt-text:var(--text);--nt-mute:var(--muted)}
 .nt-ic{width:100%;height:100%;display:block}
 
 /* ---------- Dynamic Island ---------- */
 .isl-root{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;justify-content:center;z-index:2600;pointer-events:none}
-.isl{--c:var(--nt-blue2);pointer-events:auto;background:#05070C;color:var(--nt-text);border:1px solid var(--nt-line);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(36,107,253,.18);
+.isl{--c:var(--nt-blue2);pointer-events:auto;background:var(--bg-deep);color:var(--nt-text);border:1px solid var(--nt-line);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(15, 164, 175,.18);
   width:46px;min-height:26px;height:auto;border-radius:22px;overflow:hidden;opacity:0;transform:translateY(-14px) scale(.9);
   transition:width .38s cubic-bezier(.2,.9,.25,1),border-radius .38s cubic-bezier(.2,.9,.25,1),opacity .22s ease,transform .38s cubic-bezier(.2,.9,.25,1),box-shadow .3s;will-change:width,transform,opacity}
 .isl--green{--c:var(--nt-green)}.isl--red{--c:var(--nt-red)}.isl--orange{--c:var(--nt-orange)}.isl--blue{--c:var(--nt-blue2)}
@@ -31,18 +31,18 @@
 .isl[data-state=expanded] .isl__detail{grid-template-rows:1fr}
 .isl__detail-in{overflow:hidden;min-height:0;padding:0 16px}
 .isl[data-state=expanded] .isl__detail-in{padding:0 16px 14px}
-.isl__body{margin:0 0 8px;font-size:13px;line-height:1.5;color:#dbe2f2;word-break:break-word}
+.isl__body{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--text-soft);word-break:break-word}
 .isl__timer{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--nt-orange)}
 .isl__timer[hidden],.isl__go[hidden]{display:none}
 .isl__actions{display:flex;gap:8px;justify-content:flex-end}
 .isl__go,.isl__close{all:unset;box-sizing:border-box;cursor:pointer;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:999px;-webkit-tap-highlight-color:transparent}
 .isl__go{background:var(--nt-blue);color:#fff}
-.isl__close{background:#151C2B;color:var(--nt-mute);border:1px solid var(--nt-line)}
+.isl__close{background:var(--card);color:var(--nt-mute);border:1px solid var(--nt-line)}
 @keyframes islPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.7}}
 
 /* ---------- Toast sederhana (Mode Lite) ---------- */
 .nt-toasts{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2600;pointer-events:none;padding:0 12px}
-.nt-toast{pointer-events:auto;display:flex;align-items:center;gap:10px;width:min(100%,380px);box-sizing:border-box;background:#0D1220;color:var(--nt-text);border:1px solid var(--nt-line);border-left:3px solid var(--tc,var(--nt-blue2));border-radius:12px;padding:10px 10px 10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.nt-toast{pointer-events:auto;display:flex;align-items:center;gap:10px;width:min(100%,380px);box-sizing:border-box;background:var(--bg-2);color:var(--nt-text);border:1px solid var(--nt-line);border-left:3px solid var(--tc,var(--nt-blue2));border-radius:12px;padding:10px 10px 10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .nt-toast--green{--tc:var(--nt-green)}.nt-toast--red{--tc:var(--nt-red)}.nt-toast--orange{--tc:var(--nt-orange)}.nt-toast--blue{--tc:var(--nt-blue2)}
 .nt-toast__ic{flex:none;width:20px;height:20px;color:var(--tc)}
 .nt-toast__body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -81,3 +81,9 @@ html.lite .isl,html.lite .isl *{transition:none!important;animation:none!importa
 @media (min-width: 960px) {
   .nt-toasts { left: auto; right: 20px; top: 76px; align-items: flex-end; padding: 0; }
 }
+
+/* Dynamic Island selalu gelap (gaya iOS), di tema gelap maupun terang */
+.isl, .isl-root { --nt-text: #F2FAFA; --nt-mute: #B7D4D7; --nt-line: #185B61; --text: #F2FAFA; --muted: #B7D4D7; --text-soft: #D3E9EA; --blue: #0A7F88; --blue-bright: #5CCBD4; --card: #073D43; --border: #185B61; }
+.isl { background: #00191C; border-color: #185B61; }
+.isl__close { background: #073D43; color: #B7D4D7; border-color: #185B61; }
+.isl__go { background: #0A7F88; color: #fff; }

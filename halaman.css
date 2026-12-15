@@ -8,7 +8,7 @@
 .hl-card h4, .hl-sub { margin: 0; }
 .hl-sub { margin-top: 8px; }
 .hl-link { text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
-.hl-link:hover, .hl-link:focus-visible { border-color: #246BFD; }
+.hl-link:hover, .hl-link:focus-visible { border-color: var(--blue); }
 .hl-list, .hl-hist { display: grid; gap: 10px; }
 .hl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
 .hl-row > div { min-width: 0; overflow-wrap: anywhere; }
@@ -17,30 +17,30 @@
 .hl-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .hl-prose { padding: 18px; line-height: 1.65; }
 .hl-prose h3, .hl-prose h4 { margin: 14px 0 4px; }
-.hl-prose p { margin: 0 0 10px; color: #929DB2; }
+.hl-prose p { margin: 0 0 10px; color: var(--muted); }
 .hl-prose p:last-child { margin-bottom: 0; }
 .hl-faq { margin: 0; }
-.hl-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #252F42; color: #F5F7FF; }
-.hl-badge--ok { background: rgba(22,199,132,.16); color: #16C784; }
-.hl-badge--bad { background: rgba(240,68,82,.16); color: #F04452; }
-.hl-badge--warn { background: rgba(255,138,36,.16); color: #FF8A24; }
-.hl-badge--info { background: rgba(36,107,253,.16); color: #4388FF; }
-.hl-bar { height: 6px; border-radius: 6px; background: #252F42; overflow: hidden; }
-.hl-bar span { display: block; height: 100%; background: linear-gradient(90deg, #246BFD, #4388FF); }
+.hl-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--border); color: var(--text); }
+.hl-badge--ok { background: rgba(62, 213, 152,.16); color: var(--success); }
+.hl-badge--bad { background: rgba(242, 112, 123,.16); color: var(--danger); }
+.hl-badge--warn { background: rgba(229, 138, 108,.16); color: var(--orange); }
+.hl-badge--info { background: rgba(15, 164, 175,.16); color: var(--blue-bright); }
+.hl-bar { height: 6px; border-radius: 6px; background: var(--border); overflow: hidden; }
+.hl-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--blue-bright)); }
 .hl-kv { display: grid; gap: 8px; margin-top: 10px; }
-.hl-kv__row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #252F42; }
+.hl-kv__row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .hl-thread { display: grid; gap: 10px; margin: 12px 0; }
-.hl-msg { padding: 10px 14px; border-radius: 12px; background: #151C2B; border: 1px solid #252F42; max-width: 92%; justify-self: start; }
-.hl-msg--staff { background: rgba(36,107,253,.12); border-color: rgba(36,107,253,.4); justify-self: end; }
+.hl-msg { padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); max-width: 92%; justify-self: start; }
+.hl-msg--staff { background: rgba(15, 164, 175,.12); border-color: rgba(15, 164, 175,.4); justify-self: end; }
 .hl-msg p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .hl-loading { padding: 12px 0; }
 .hl-card textarea, .hl-card select, .hl-card input { width: 100%; }
 .hl-code { position: relative; margin: 8px 0 12px; }
-.hl-code pre { margin: 0; padding: 14px; padding-top: 44px; background: #080B12; border: 1px solid #252F42; border-radius: 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; color: #F5F7FF; }
+.hl-code pre { margin: 0; padding: 14px; padding-top: 44px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; color: var(--text); }
 .hl-code .btn { position: absolute; top: 8px; right: 8px; }
 .hl-params { display: grid; gap: 6px; margin: 8px 0 12px; }
-.hl-params__row { display: grid; grid-template-columns: minmax(110px, 160px) 70px 1fr; gap: 8px; align-items: baseline; padding: 8px 10px; border-radius: 10px; background: #0D1220; border: 1px solid #252F42; font-size: 13px; }
-.hl-params__row code { color: #4388FF; overflow-wrap: anywhere; }
+.hl-params__row { display: grid; grid-template-columns: minmax(110px, 160px) 70px 1fr; gap: 8px; align-items: baseline; padding: 8px 10px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); font-size: 13px; }
+.hl-params__row code { color: var(--blue-bright); overflow-wrap: anywhere; }
 @media (max-width: 560px) { .hl-params__row { grid-template-columns: 1fr; gap: 2px; } }
 .hl-body { grid-template-columns: minmax(0, 1fr); }
 .hl-body > * { min-width: 0; }
@@ -51,26 +51,26 @@
 /* Deposit via admin (kode voucher). QRIS disembunyikan sampai penyedia pembayaran aktif:
    untuk mengaktifkan kembali, tambahkan class "qris-on" pada <body>. */
 body:not(.qris-on) [data-qris] { display: none !important; }
-.dep-wa-steps { list-style: decimal; margin: 8px 0 14px; padding-left: 22px; display: grid; gap: 6px; color: #929DB2; font-size: 14px; line-height: 1.5; }
-.dep-wa-steps strong { color: #F5F7FF; }
-.dep-wa-top { display: grid; gap: 12px; border-color: rgba(255,138,36,.35); }
-.dep-wa-timer { font-size: 14px; color: #F5F7FF; }
-.dep-wa-timer strong { color: #FF8A24; font-size: 22px; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.dep-wa-steps { list-style: decimal; margin: 8px 0 14px; padding-left: 22px; display: grid; gap: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.dep-wa-steps strong { color: var(--text); }
+.dep-wa-top { display: grid; gap: 12px; border-color: rgba(229, 138, 108,.35); }
+.dep-wa-timer { font-size: 14px; color: var(--text); }
+.dep-wa-timer strong { color: var(--orange); font-size: 22px; font-variant-numeric: tabular-nums; margin-left: 4px; }
 .dep-wa-code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.dep-wa-code__v { font-size: 22px; letter-spacing: 1px; color: #4388FF; user-select: all; }
-.dep-wa-vc { font-weight: 700; letter-spacing: .5px; color: #16C784; user-select: all; word-break: break-all; }
+.dep-wa-code__v { font-size: 22px; letter-spacing: 1px; color: var(--blue-bright); user-select: all; }
+.dep-wa-vc { font-weight: 700; letter-spacing: .5px; color: var(--success); user-select: all; word-break: break-all; }
 .hl-note { font-size: 13px; margin: 8px 0; }
 
 /* Level pelanggan */
-.lv-hero { display: grid; gap: 12px; border-color: var(--lv, #246BFD); }
+.lv-hero { display: grid; gap: 12px; border-color: var(--lv, var(--blue)); }
 .lv-hero__top { display: flex; align-items: center; gap: 14px; }
-.lv-badge { display: grid; place-items: center; min-width: 64px; height: 64px; padding: 0 8px; border-radius: 18px; font-weight: 800; font-size: 18px; color: #080B12; background: var(--lv, #246BFD); }
-.lv-hero__tier { font-size: 22px; color: var(--lv, #F5F7FF); }
+.lv-badge { display: grid; place-items: center; min-width: 64px; height: 64px; padding: 0 8px; border-radius: 18px; font-weight: 800; font-size: 18px; color: var(--bg); background: var(--lv, var(--blue)); }
+.lv-hero__tier { font-size: 22px; color: var(--lv, var(--text)); }
 .lv-hero__note { font-size: 13px; }
-.lv-hero__next { font-size: 13px; color: #FF8A24; }
-.lv-bar { height: 10px; border-radius: 999px; background: #252F42; overflow: hidden; }
-.lv-bar span { display: block; height: 100%; border-radius: 999px; background: var(--lv, #246BFD); }
+.lv-hero__next { font-size: 13px; color: var(--orange); }
+.lv-bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.lv-bar span { display: block; height: 100%; border-radius: 999px; background: var(--lv, var(--blue)); }
 .lv--bronze { --lv: #CD7F32; } .lv--silver { --lv: #C0C8D6; } .lv--gold { --lv: #F5C542; }
-.lv--platinum { --lv: #7FE0D6; } .lv--diamond { --lv: #4388FF; } .lv--legend { --lv: #B07CFF; } .lv--sultan { --lv: #FF8A24; }
-.lv-row { border-left: 4px solid var(--lv, #246BFD); }
-.lv-row.is-now { background: rgba(36, 107, 253, .12); }
+.lv--platinum { --lv: #7FE0D6; } .lv--diamond { --lv: var(--blue-bright); } .lv--legend { --lv: #B07CFF; } .lv--sultan { --lv: var(--orange); }
+.lv-row { border-left: 4px solid var(--lv, var(--blue)); }
+.lv-row.is-now { background: rgba(15, 164, 175, .12); }

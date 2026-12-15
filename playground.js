@@ -167,11 +167,11 @@
       }
       var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'pg-chart', role: 'img', 'aria-label': 'Grafik simulasi menuju target' });
       [0, .5, 1].forEach(function (g) { svg.appendChild(sv('line', { x1: P, x2: W - P, y1: Y(c.v + gap * g), y2: Y(c.v + gap * g), stroke: '#252F42', 'stroke-width': '1' })); });
-      svg.appendChild(sv('polyline', { points: pts1.join(' '), fill: 'none', stroke: '#4388FF', 'stroke-width': '2.5', 'stroke-linecap': 'round', 'class': 'pg-chart__line' }));
+      svg.appendChild(sv('polyline', { points: pts1.join(' '), fill: 'none', style: 'stroke:var(--blue-bright)', 'stroke-width': '2.5', 'stroke-linecap': 'round', 'class': 'pg-chart__line' }));
       if (c.v > 0) svg.appendChild(sv('polyline', { points: pts2.join(' '), fill: 'none', stroke: '#FF8A24', 'stroke-width': '2', 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' }));
-      var t1 = sv('text', { x: P, y: H - 6, fill: '#929DB2', 'font-size': '10' }); t1.textContent = 'Hari 0';
-      var t2 = sv('text', { x: W - P, y: H - 6, fill: '#929DB2', 'font-size': '10', 'text-anchor': 'end' }); t2.textContent = 'Hari ' + nf(d.v);
-      var t3 = sv('text', { x: P, y: 12, fill: '#929DB2', 'font-size': '10' }); t3.textContent = nf(t.v);
+      var t1 = sv('text', { x: P, y: H - 6, style: 'fill:var(--muted)', 'font-size': '10' }); t1.textContent = 'Hari 0';
+      var t2 = sv('text', { x: W - P, y: H - 6, style: 'fill:var(--muted)', 'font-size': '10', 'text-anchor': 'end' }); t2.textContent = 'Hari ' + nf(d.v);
+      var t3 = sv('text', { x: P, y: 12, style: 'fill:var(--muted)', 'font-size': '10' }); t3.textContent = nf(t.v);
       svg.appendChild(t1); svg.appendChild(t2); svg.appendChild(t3);
       add(card, svg);
       var lg = h('div', 'pg-legend');
@@ -432,7 +432,7 @@
       var n = count(), pct = Math.round(n / total * 100), R = 42, C = 2 * Math.PI * R;
       var svg = sv('svg', { viewBox: '0 0 100 100', 'class': 'pg-ring', role: 'img', 'aria-label': 'Progress checklist ' + pct + ' persen' });
       svg.appendChild(sv('circle', { cx: 50, cy: 50, r: R, fill: 'none', stroke: '#252F42', 'stroke-width': 9 }));
-      svg.appendChild(sv('circle', { cx: 50, cy: 50, r: R, fill: 'none', stroke: '#16C784', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-dasharray': (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 50 50)', 'class': 'pg-ring__arc' }));
+      svg.appendChild(sv('circle', { cx: 50, cy: 50, r: R, fill: 'none', stroke: '#3ED598', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-dasharray': (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 50 50)', 'class': 'pg-ring__arc' }));
       var t = sv('text', { x: 50, y: 56, 'text-anchor': 'middle', fill: '#F5F7FF', 'font-size': 20, 'font-weight': 800 }); t.textContent = pct + '%'; svg.appendChild(t);
       var info = h('div', 'pg-ring__info');
       var msg = pct === 100 ? 'Profilmu sudah lengkap. Pertahankan!' : pct >= 60 ? 'Sedikit lagi. Lengkapi sisa item untuk profil yang maksimal.' : 'Mulai dari item yang paling mudah. Profil lengkap membantu pengunjung percaya.';
@@ -462,9 +462,9 @@
      6. Budget Simulator
      ========================================================= */
   var BUDGET_CATS = [
-    { id: 'ads', name: 'Iklan berbayar', color: '#246BFD' },
+    { id: 'ads', name: 'Iklan berbayar', color: '#0FA4AF' },
     { id: 'growth', name: 'Layanan pertumbuhan akun', color: '#FF8A24' },
-    { id: 'content', name: 'Produksi konten', color: '#16C784' },
+    { id: 'content', name: 'Produksi konten', color: '#3ED598' },
     { id: 'tools', name: 'Alat & aplikasi', color: '#A78BFA' },
     { id: 'reserve', name: 'Dana cadangan', color: '#4DD0E1' }
   ];

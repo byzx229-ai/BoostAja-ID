@@ -199,7 +199,7 @@
 
   function buildPdf(rc, logo) {
     var W = 420, M = 30, ops = [];
-    var C = { dark: '#080B12', blue: '#246BFD', orange: '#FF8A24', ink: '#0D1220', mute: '#6B7690', line: '#C9D1E3', ok: '#16A34A', okBg: '#E7F7EE', warn: '#C2670A', warnBg: '#FFF1E0', info: '#246BFD', infoBg: '#E8F0FF', foot: '#F3F5FA' };
+    var C = { dark: '#003135', blue: '#0A7F88', orange: '#964734', ink: '#16383B', mute: '#6B7690', line: '#C9D1E3', ok: '#16A34A', okBg: '#E7F7EE', warn: '#C2670A', warnBg: '#FFF1E0', info: '#246BFD', infoBg: '#E8F0FF', foot: '#F3F5FA' };
     var y = 0; // posisi dari atas
     var heroI = heroOf(rc), st = statusInfo(rc), rows = mainRows(rc).concat(detailRows(rc).filter(function (r) { return r[0] === 'Target' || r[0] === 'ID transaksi'; }));
     // Hitung tinggi
@@ -233,9 +233,9 @@
     fill(0, 108, W, 4, C.blue);
     if (logo) ops.push('q 46 0 0 46 ' + M + ' ' + (H - 24 - 46) + ' cm /Im1 Do Q');
     text('BoostAja.ID', M + 58, 44, 19, true, '#FFFFFF');
-    text('Bukti Transaksi Digital', M + 58, 60, 9.5, false, '#929DB2');
+    text('Bukti Transaksi Digital', M + 58, 60, 9.5, false, '#AFDDE5');
     text((KIND_LABEL[rc.kind] || 'RECEIPT').toUpperCase(), W - M, 44, 9.5, true, C.orange, 'right');
-    text('Interactive Digital Receipt', W - M, 60, 8.5, false, '#929DB2', 'right');
+    text('Interactive Digital Receipt', W - M, 60, 8.5, false, '#AFDDE5', 'right');
     // Hero
     y = 112 + 30;
     text(heroI.label, W / 2, y, 9.5, false, C.mute, 'center');
