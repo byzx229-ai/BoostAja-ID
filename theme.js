@@ -12,6 +12,7 @@
     for (var i = 0; i < els.length; i++) {
       els[i].setAttribute('aria-label', t === 'dark' ? 'Beralih ke tema terang' : 'Beralih ke tema gelap');
       els[i].setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+      els[i].setAttribute('aria-checked', t === 'dark' ? 'true' : 'false');
     }
   }
   function set(t) { t = t === 'light' ? 'light' : 'dark'; try { window.localStorage.setItem(KEY, t); } catch (e) { /* abaikan */ } apply(t); return t; }

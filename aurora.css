@@ -282,3 +282,34 @@ html.lite .auth-card { -webkit-backdrop-filter: none; backdrop-filter: none; bac
 .auth-card .btn--primary { box-shadow: 0 10px 26px -8px rgba(15, 164, 175, .65), inset 0 1px 0 rgba(255, 255, 255, .25); }
 .auth-card__alt { color: var(--text-soft); }
 @media (max-width: 480px) { .auth-card { padding: 26px 18px 22px; border-radius: 24px; } #view-login .auth-wrap, #view-register .auth-wrap { align-items: flex-start; padding-top: 18px; } }
+
+/* ===== Saklar tema "Aqua": saklar kaca laut yang terasa fisik ===== */
+.theme-switch { --w: 62px; --h: 34px; --pad: 3px; --knob: 28px; position: relative; flex: none; width: var(--w); height: var(--h); padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.theme-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.theme-switch__track { position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
+  background: linear-gradient(180deg, #00191C, #024950); box-shadow: inset 0 3px 7px rgba(0, 0, 0, .65), inset 0 -1px 0 rgba(175, 221, 229, .18), 0 0 0 1px #185B61;
+  transition: background .4s, box-shadow .4s; }
+/* cahaya turquoise yang mengisi saklar dari kiri saat mode gelap */
+.theme-switch__track::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(15, 164, 175, 0) 0%, rgba(15, 164, 175, .55) 55%, rgba(116, 216, 224, .85) 100%);
+  transform: translateX(-100%); transition: transform .5s cubic-bezier(.3, 1.2, .4, 1); }
+.theme-switch__track .icon { position: absolute; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; stroke-width: 2; color: #AFDDE5; transition: opacity .3s, transform .4s; }
+.theme-switch__sun { left: 9px; }
+.theme-switch__moon { right: 9px; }
+.theme-switch__thumb { position: absolute; top: var(--pad); left: var(--pad); width: var(--knob); height: var(--knob); border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 2.5px;
+  background: radial-gradient(circle at 34% 26%, #FFFFFF 0%, #E6F0EE 38%, #B7CFCB 100%);
+  box-shadow: 0 4px 9px rgba(0, 20, 22, .5), inset 0 -3px 4px rgba(2, 73, 80, .22), inset 0 2px 2px #fff;
+  transition: left .45s cubic-bezier(.34, 1.45, .5, 1), width .2s ease, box-shadow .3s; }
+.theme-switch__thumb i { width: 2px; height: 11px; border-radius: 2px; background: rgba(2, 73, 80, .42); box-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.theme-switch:active .theme-switch__thumb { width: calc(var(--knob) + 6px); }
+/* gelap = kenop di kanan + cahaya menyala */
+:root:not([data-theme="light"]) .theme-switch__thumb { left: calc(var(--w) - var(--knob) - var(--pad)); box-shadow: 0 4px 12px rgba(15, 164, 175, .55), inset 0 -3px 4px rgba(2, 73, 80, .22), inset 0 2px 2px #fff; }
+:root:not([data-theme="light"]) .theme-switch:active .theme-switch__thumb { left: calc(var(--w) - var(--knob) - var(--pad) - 6px); }
+:root:not([data-theme="light"]) .theme-switch__track::before { transform: translateX(0); }
+:root:not([data-theme="light"]) .theme-switch__moon { opacity: 0; transform: scale(.5); }
+:root[data-theme="light"] .theme-switch__sun { opacity: 0; transform: scale(.5); }
+/* terang */
+:root[data-theme="light"] .theme-switch__track { background: linear-gradient(180deg, #BFDDE0, #E5F3F3); box-shadow: inset 0 3px 6px rgba(11, 137, 146, .35), inset 0 -1px 0 #fff, 0 0 0 1px #A9CFD3; }
+:root[data-theme="light"] .theme-switch__track .icon { color: #0B6E78; }
+:root[data-theme="light"] .theme-switch__thumb { box-shadow: 0 4px 9px rgba(11, 137, 146, .35), inset 0 -3px 4px rgba(2, 73, 80, .18), inset 0 2px 2px #fff; }
+@media (max-width: 400px) { .theme-switch { --w: 50px; --h: 30px; --knob: 24px; --pad: 3px; } .theme-switch__track .icon { width: 13px; height: 13px; margin-top: -6.5px; } .theme-switch__sun { left: 7px; } .theme-switch__moon { right: 7px; } }
+@media (prefers-reduced-motion: reduce) { .theme-switch__thumb, .theme-switch__track, .theme-switch__track::before, .theme-switch__track .icon { transition: none; } }
