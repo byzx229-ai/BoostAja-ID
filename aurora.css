@@ -252,7 +252,10 @@ body::before {
 
 /* Logo baru */
 .brand__mark { width: 42px; height: 42px; background: #032734; border-radius: 12px; box-shadow: 0 4px 16px rgba(15, 164, 175, .35); }
-.au-logo-full { display: block; width: 200px; height: auto; margin-bottom: 14px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 20, 22, .35); }
-@media (min-width: 900px) { .au-logo-full { width: 260px; } }
 .category-card__icon .icon, .cat-btn__icon .icon { width: 26px; height: 26px; stroke-width: 1.8; }
 .cat-btn__icon .icon { width: 18px; height: 18px; }
+
+/* Tentang (konten teks untuk pengunjung dan mesin pencari) */
+.lp-about__list { list-style: none; margin: 0 auto; padding: 0; max-width: 760px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.lp-about__list li { padding: 14px 16px; border-radius: 18px; border: 1px solid var(--border); background-color: var(--card); color: var(--text-soft); font-size: .92rem; line-height: 1.5; box-shadow: var(--shadow-layer); }
+.lp-about__list strong { color: var(--text); }

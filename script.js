@@ -644,7 +644,7 @@
       State.view = name;
 
       $$('.view').forEach((v) => { v.hidden = v.dataset.view !== name; });
-      document.title = route.title + ' - BoostAja.ID';
+      document.title = name === 'home' ? 'BoostAja.ID – Layanan Followers, Likes & Views Sosial Media' : route.title + ' - BoostAja.ID';
       setText('page-title', route.title);
 
       $$('.nav-link, .bottom-nav__link, .public-nav__link').forEach((a) => {
