@@ -22,13 +22,15 @@
     root.setAttribute('data-sw', t);
     clearTimeout(set._t);
     set._t = setTimeout(function () {
-      var done = function () { apply(t); setTimeout(function () { root.classList.remove('theme-switching'); }, 200); };
+      var done = function () { apply(t); setTimeout(function () { root.classList.remove('theme-switching'); var v = document.querySelector('.vt-sw'); if (v) v.classList.remove('vt-sw'); }, 560); };
       root.classList.add('theme-switching');
+      var sw = document.querySelectorAll('.theme-switch'), one = null; for (var i = 0; i < sw.length; i++) if (sw[i].offsetParent) { one = sw[i]; break; }
+      if (one) one.classList.add('vt-sw');
       var small = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (document.startViewTransition && !small && !root.classList.contains('lite')) {
         try { document.startViewTransition(done); } catch (e) { done(); }
       } else done();
-    }, 330);
+    }, 110);
     return t;
   }
   apply(read());

@@ -287,17 +287,17 @@ html.lite .auth-card { -webkit-backdrop-filter: none; backdrop-filter: none; bac
 .theme-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .theme-switch__track { position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
   background: linear-gradient(180deg, #00191C, #024950); box-shadow: inset 0 3px 7px rgba(0, 0, 0, .65), inset 0 -1px 0 rgba(175, 221, 229, .18), 0 0 0 1px #185B61;
-  transition: background .4s, box-shadow .4s; }
+  transition: background .46s ease, box-shadow .46s ease; }
 /* cahaya turquoise yang mengisi saklar dari kiri saat mode gelap */
 .theme-switch__track::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(15, 164, 175, 0) 0%, rgba(15, 164, 175, .55) 55%, rgba(116, 216, 224, .85) 100%);
-  transform: translateX(-100%); transition: transform .32s cubic-bezier(.3, 1.2, .4, 1); }
+  transform: translateX(-100%); transition: transform .46s cubic-bezier(.34, 1.1, .64, 1); }
 .theme-switch__track .icon { position: absolute; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; stroke-width: 2; color: #AFDDE5; transition: opacity .3s, transform .4s; }
 .theme-switch__sun { left: 9px; }
 .theme-switch__moon { right: 9px; }
 .theme-switch__thumb { position: absolute; top: var(--pad); left: var(--pad); width: var(--knob); height: var(--knob); border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 2.5px;
   background: radial-gradient(circle at 34% 26%, #FFFFFF 0%, #E6F0EE 38%, #B7CFCB 100%);
   box-shadow: 0 4px 9px rgba(0, 20, 22, .5), inset 0 -3px 4px rgba(2, 73, 80, .22), inset 0 2px 2px #fff;
-  transition: transform .32s cubic-bezier(.3, 1.3, .5, 1), width .2s ease, box-shadow .3s; will-change: transform; }
+  transition: transform .46s cubic-bezier(.34, 1.18, .64, 1), width .22s ease, box-shadow .4s ease; will-change: transform; }
 .theme-switch__thumb i { width: 2px; height: 11px; border-radius: 2px; background: rgba(2, 73, 80, .42); box-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
 .theme-switch:active .theme-switch__thumb { width: calc(var(--knob) + 6px); }
 /* gelap = kenop di kanan + cahaya menyala */
@@ -330,5 +330,10 @@ html.theme-switching :not(.theme-switch):not(.theme-switch *), html.theme-switch
 }
 
 /* Pergantian tema: pudar halus (View Transitions bila didukung) */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; animation-timing-function: ease-in-out; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .5s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+/* saklar tetap hidup (tidak jadi gambar diam) selama pudar */
+.theme-switch.vt-sw { view-transition-name: tsw; }
+::view-transition-old(tsw) { display: none; }
+::view-transition-new(tsw) { animation: none; }
+::view-transition-group(tsw) { animation: none; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
