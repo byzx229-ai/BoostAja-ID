@@ -37,7 +37,7 @@
     'Kontak Kami': 'Contact Us', 'Dokumentasi API': 'API Documentation', 'Pertanyaan Umum': 'FAQ', 'Ketentuan Layanan': 'Terms of Service',
     'Beranda': 'Home', 'Katalog': 'Catalog', 'Masuk': 'Log in', 'Daftar': 'Sign up', 'Pesan': 'Order',
     /* beranda */
-    'Platform layanan media sosial': 'Social media services platform',
+    'Platform layanan media sosial': 'Social media services platform', 'Apa yang kami tawarkan?': 'What do we offer?', 'Layanan sosial media': 'Social media services', 'Harga jelas': 'Clear pricing',
     'Naikkan Pengaruh': 'Grow Your', 'Sosial Media Anda': 'Social Media Influence',
     'Pesan layanan Instagram, TikTok, YouTube dan banyak lagi dari satu dashboard. Harga jelas, pesanan massal, dan pantau status secara langsung.': 'Order Instagram, TikTok, YouTube and more services from a single dashboard. Clear pricing, bulk orders, and live status tracking.',
     'Daftar Gratis': 'Sign Up Free', 'Lihat Katalog': 'View Catalog', 'Keunggulan': 'Highlights',
