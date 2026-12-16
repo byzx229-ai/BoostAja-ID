@@ -108,3 +108,16 @@ html.lite .bottom-nav__link--main .dock__sphere, html.lite .dock__bubble { anima
   .dock__liquid { will-change: transform; }
   .dock__liquid::before { display: none; }
 }
+
+/* Desktop: dock ikut tampil, di tengah area konten (sidebar tetap ada) */
+@media (min-width: 960px) {
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch;
+    position: fixed; right: auto; bottom: 16px; height: 72px; padding: 0; z-index: 60; overflow: visible;
+    width: min(460px, calc(100vw - var(--sidebar-w) - 230px));
+    left: calc(var(--sidebar-w) + (100vw - var(--sidebar-w)) / 2 - min(460px, calc(100vw - var(--sidebar-w) - 230px)) / 2);
+    margin: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  body[data-layout="app"] .main { padding-bottom: 120px; }
+  body[data-layout="public"] .bottom-nav { display: none; }
+}
