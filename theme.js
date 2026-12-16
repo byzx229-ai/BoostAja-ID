@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var KEY = 'ba_theme', root = document.documentElement;
-  var COLORS = { dark: '#003135', light: '#F2FAFA' };
+  var COLORS = { dark: '#061A13', light: '#F2F8F3' };
   function read() { try { var v = window.localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     root.setAttribute('data-theme', t); root.setAttribute('data-sw', t);

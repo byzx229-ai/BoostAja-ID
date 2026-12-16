@@ -8,8 +8,8 @@ html.lite *, html.lite *::before, html.lite *::after {
 html.lite .spinner, html.lite .btn__spinner { animation: spin .8s linear infinite !important; }
 /* gradasi/glow berat diganti warna rata */
 html.lite body { background: var(--bg) !important; background-image: none !important; }
-html.lite .lp-hero, html.lite .lp-dark, html.lite .balance-card, html.lite .hero-card, html.lite [class*="glow"] { background-image: none !important; }
-html.lite .lp-hero { background: var(--bg-2) !important; }
+html.lite .lp-dark, html.lite .balance-card, html.lite .hero-card, html.lite [class*="glow"] { background-image: none !important; }
+/* hero beranda: gambar hutan statis ringan tetap dipakai di Lite */
 html.lite .lp-dark { background: var(--bg-2) !important; }
 html.lite .lp-hero__glow, html.lite .lp-float, html.lite .lp-marquee, html.lite .lp-preview { display: none !important; }
 html.lite .skeleton { background: var(--card) !important; }

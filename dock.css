@@ -1,25 +1,25 @@
 /* dock.css — AURORA FLUID DOCK: navigasi bawah mobile/tablet BoostAja.ID.
-   Palet Aurora Slate (khusus komponen ini). Desktop (>=1100px) tetap memakai sidebar. */
+   Palet Deep Forest Green - Emerald Aurora. Desktop (>=1100px) tetap memakai sidebar. */
 .bottom-nav {
-  --dk-body: #171D2B; --dk-l1: #252F42; --dk-l2: #2D394E; --dk-l3: #354258;
-  --dk-txt: #8BABC4; --dk-act: #D1DEE8; --dk-acc: #A4BED2; --dk-hi: #B8CCDC;
-  --dk-edge: rgba(139, 171, 196, .38); --dk-glow: rgba(184, 204, 220, .75);
-  --dk-shadow: rgba(8, 12, 22, .55);
-  --dk-glass-a: rgba(45, 57, 78, .96); --dk-glass-b: rgba(23, 29, 43, .98);
-  --dk-liquid-a: rgba(164, 190, 210, .30); --dk-liquid-b: rgba(139, 171, 196, .10);
-  --dk-sph-a: #354258; --dk-sph-b: #171D2B; --dk-sph-hi: #B8CCDC; --dk-sph-ic: #D1DEE8;
-  --dk-bub-bg: #B8CCDC; --dk-bub-tx: #171D2B;
+  --dk-body: #0B2B1E; --dk-l1: #102D20; --dk-l2: #163A2A; --dk-l3: #1D4A36;
+  --dk-txt: #9CCDB2; --dk-act: #F2F8F3; --dk-acc: #20C879; --dk-hi: #8AF5BD;
+  --dk-edge: rgba(32, 200, 121, .34); --dk-glow: rgba(138, 245, 189, .7);
+  --dk-shadow: rgba(0, 10, 6, .6);
+  --dk-glass-a: rgba(16, 45, 32, .96); --dk-glass-b: rgba(6, 26, 19, .98);
+  --dk-liquid-a: rgba(32, 200, 121, .28); --dk-liquid-b: rgba(32, 200, 121, .08);
+  --dk-sph-a: #20C879; --dk-sph-b: #087A49; --dk-sph-hi: #8AF5BD; --dk-sph-ic: #FFFFFF;
+  --dk-bub-bg: #8AF5BD; --dk-bub-tx: #061A13;
   --lx: 50%; --bn-x: 0px; --bn-w: 64px; --bn-o: 0;
 }
 :root[data-theme="light"] .bottom-nav {
-  --dk-body: #FFFFFF; --dk-l1: #F8FAFC; --dk-l2: #E8EEF5; --dk-l3: #DCE7F0;
-  --dk-txt: #426783; --dk-act: #426783; --dk-acc: #547B9A; --dk-hi: #6F91AC;
-  --dk-edge: rgba(84, 123, 154, .38); --dk-glow: rgba(84, 123, 154, .6);
-  --dk-shadow: rgba(84, 123, 154, .38);
-  --dk-glass-a: rgba(255, 255, 255, .97); --dk-glass-b: rgba(232, 238, 245, .98);
-  --dk-liquid-a: rgba(220, 231, 240, .95); --dk-liquid-b: rgba(255, 255, 255, .70);
-  --dk-sph-a: #6F91AC; --dk-sph-b: #426783; --dk-sph-hi: #FFFFFF; --dk-sph-ic: #FFFFFF;
-  --dk-bub-bg: #426783; --dk-bub-tx: #FFFFFF;
+  --dk-body: #FFFFFF; --dk-l1: #F3F9F5; --dk-l2: #E5F0E8; --dk-l3: #D3E8DA;
+  --dk-txt: #3F6B52; --dk-act: #087A49; --dk-acc: #087A49; --dk-hi: #20A96B;
+  --dk-edge: rgba(8, 122, 73, .3); --dk-glow: rgba(8, 122, 73, .5);
+  --dk-shadow: rgba(8, 122, 73, .3);
+  --dk-glass-a: rgba(255, 255, 255, .97); --dk-glass-b: rgba(229, 240, 232, .98);
+  --dk-liquid-a: rgba(184, 232, 205, .95); --dk-liquid-b: rgba(255, 255, 255, .7);
+  --dk-sph-a: #20A96B; --dk-sph-b: #087A49; --dk-sph-hi: #FFFFFF; --dk-sph-ic: #FFFFFF;
+  --dk-bub-bg: #087A49; --dk-bub-tx: #FFFFFF;
 }
 
 @media (max-width: 959.98px) {

@@ -833,7 +833,7 @@
     { key: 'facebook', label: 'Facebook', color: '#4388FF', match: ['facebook', 'fb '], d: '<path d="M7 11v9H4v-9zM7 11l4-7c1.6 0 2.6 1 2.2 2.5L12.8 10H19a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 18 20H7"/>' },
     { key: 'youtube', label: 'YouTube', color: '#F04452', match: ['youtube', 'yt '], d: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>' },
     { key: 'twitter', label: 'X (Twitter)', color: '#F5F7FF', match: ['twitter', 'x (', 'x-', 'x '], exact: ['x', 'twitter'], d: '<path d="M5 5l14 14M19 5L5 19"/>' },
-    { key: 'tiktok', label: 'TikTok', color: '#3DDCE0', match: ['tiktok', 'tik tok'], d: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>' },
+    { key: 'tiktok', label: 'TikTok', color: '#41DC94', match: ['tiktok', 'tik tok'], d: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>' },
     { key: 'telegram', label: 'Telegram', color: '#3AA7E8', match: ['telegram'], d: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 8l9 6 9-6"/>' },
     { key: 'spotify', label: 'Spotify', color: '#16C784', match: ['spotify'], d: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-1 6.5-.7 9 .8M8 12.5c2.5-.7 5.3-.5 7.5.8M8.6 15.4c2-.5 4-.3 5.7.6"/>' },
     { key: 'google', label: 'Google', color: '#5B9BFF', match: ['google', 'maps', 'review'], d: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>' },
@@ -842,7 +842,7 @@
     { key: 'threads', label: 'Threads', color: '#C7CEE0', match: ['threads'], d: '<circle cx="12" cy="12" r="3"/><path d="M15 12v1.2a2.2 2.2 0 0 0 4.4 0V12a7.4 7.4 0 1 0-3 6"/>' },
     { key: 'website', label: 'Website', color: '#8B7BFF', match: ['website', 'web traffic', 'traffic', 'seo'], d: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>' },
     { key: 'shopee', label: 'Shopee', color: '#FF5A3C', match: ['shopee', 'tokopedia', 'lazada'], d: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>' },
-    { key: 'lainnya', label: 'Lainnya', color: '#8BA9AD', match: [], d: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>' }
+    { key: 'lainnya', label: 'Lainnya', color: '#8CAC9D', match: [], d: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>' }
   ];
 
   /* ===== Jenis layanan, urutan harga, folder kategori, favorit ===== */

@@ -68,7 +68,7 @@
 
   var GRAD = {
     bronze: ['#E8A06A', '#8A4B22'], silver: ['#EEF2FA', '#7B8699'], gold: ['#FFE08A', '#C9871A'],
-    platinum: ['#9FE6FF', '#3F7BD8'], diamond: ['#9CC2FF', '#7B4DFF']
+    platinum: ['#A1FDD2', '#3F7BD8'], diamond: ['#9CC2FF', '#7B4DFF']
   };
   function ensureDefs() {
     if (document.getElementById('ach-defs')) return;
@@ -91,7 +91,7 @@
     var wrap = h('span', 'ach-badge ach-badge--' + tier + (locked ? ' is-locked' : '') + (big ? ' ach-badge--big' : ''));
     var s = svgEl('svg', { viewBox: '0 0 64 72', 'class': 'ach-badge__hex', 'aria-hidden': 'true' });
     s.appendChild(svgEl('path', { d: 'M32 2l27 15.5v37L32 70 5 54.5v-37z', fill: 'url(#ach-g-' + tier + ')', 'class': 'ach-badge__outer' }));
-    s.appendChild(svgEl('path', { d: 'M32 9l21 12v30L32 63 11 51V21z', fill: '#0D1220', 'class': 'ach-badge__inner' }));
+    s.appendChild(svgEl('path', { d: 'M32 9l21 12v30L32 63 11 51V21z', fill: '#0D2017', 'class': 'ach-badge__inner' }));
     s.appendChild(svgEl('path', { d: 'M32 2l27 15.5', stroke: 'rgba(255,255,255,.55)', 'stroke-width': '1.5', fill: 'none' }));
     wrap.appendChild(s);
     var ic = h('span', 'ach-badge__icon');

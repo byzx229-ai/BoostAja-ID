@@ -462,11 +462,11 @@
      6. Budget Simulator
      ========================================================= */
   var BUDGET_CATS = [
-    { id: 'ads', name: 'Iklan berbayar', color: '#0FA4AF' },
+    { id: 'ads', name: 'Iklan berbayar', color: '#13AB64' },
     { id: 'growth', name: 'Layanan pertumbuhan akun', color: '#FF8A24' },
     { id: 'content', name: 'Produksi konten', color: '#3ED598' },
     { id: 'tools', name: 'Alat & aplikasi', color: '#A78BFA' },
-    { id: 'reserve', name: 'Dana cadangan', color: '#4DD0E1' }
+    { id: 'reserve', name: 'Dana cadangan', color: '#51DD9C' }
   ];
   var PRESETS = { balanced: [30, 25, 25, 10, 10], ads: [50, 15, 20, 5, 10], organic: [10, 20, 45, 10, 15] };
   function toolBudget(body) {

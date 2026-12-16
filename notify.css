@@ -4,7 +4,7 @@
 
 /* ---------- Dynamic Island ---------- */
 .isl-root{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;justify-content:center;z-index:2600;pointer-events:none}
-.isl{--c:var(--nt-blue2);pointer-events:auto;background:var(--bg-deep);color:var(--nt-text);border:1px solid var(--nt-line);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(15, 164, 175,.18);
+.isl{--c:var(--nt-blue2);pointer-events:auto;background:var(--bg-deep);color:var(--nt-text);border:1px solid var(--nt-line);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(32, 200, 121,.18);
   width:46px;min-height:26px;height:auto;border-radius:22px;overflow:hidden;opacity:0;transform:translateY(-14px) scale(.9);
   transition:width .38s cubic-bezier(.2,.9,.25,1),border-radius .38s cubic-bezier(.2,.9,.25,1),opacity .22s ease,transform .38s cubic-bezier(.2,.9,.25,1),box-shadow .3s;will-change:width,transform,opacity}
 .isl--green{--c:var(--nt-green)}.isl--red{--c:var(--nt-red)}.isl--orange{--c:var(--nt-orange)}.isl--blue{--c:var(--nt-blue2)}
@@ -83,7 +83,7 @@ html.lite .isl,html.lite .isl *{transition:none!important;animation:none!importa
 }
 
 /* Dynamic Island selalu gelap (gaya iOS), di tema gelap maupun terang */
-.isl, .isl-root { --nt-text: #F2FAFA; --nt-mute: #B7D4D7; --nt-line: #185B61; --text: #F2FAFA; --muted: #B7D4D7; --text-soft: #D3E9EA; --blue: #0A7F88; --blue-bright: #5CCBD4; --card: #073D43; --border: #185B61; }
-.isl { background: #00191C; border-color: #185B61; }
-.isl__close { background: #073D43; color: #B7D4D7; border-color: #185B61; }
-.isl__go { background: #0A7F88; color: #fff; }
+.isl, .isl-root { --nt-text: #F2FAF6; --nt-mute: #B8D6C8; --nt-line: #1A5F3F; --text: #F2FAF6; --muted: #B8D6C8; --text-soft: #D4E9DF; --blue: #0D854D; --blue-bright: #5FD19C; --card: #084227; --border: #1A5F3F; }
+.isl { background: #011B0F; border-color: #1A5F3F; }
+.isl__close { background: #084227; color: #B8D6C8; border-color: #1A5F3F; }
+.isl__go { background: #0D854D; color: #fff; }

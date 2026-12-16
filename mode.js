@@ -39,17 +39,17 @@
   // Transisi: tirai halus menutup layar, mode diganti saat tertutup, lalu tirai dibuka.
   // Memakai Web Animations API supaya tetap berjalan walau Mode Lite mematikan animasi CSS.
   function veil(m, done) {
-    var en = isEn(), color = m === 'lite' ? '#E58A6C' : '#0FA4AF';
+    var en = isEn(), color = m === 'lite' ? '#E58A6C' : '#13AB64';
     var el = document.createElement('div');
     el.className = 'mode-veil'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-    el.style.cssText = 'position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,11,18,.94);color:#F5F7FF;font:600 16px/1.3 system-ui,sans-serif;opacity:0;pointer-events:all;touch-action:none';
+    el.style.cssText = 'position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8, 18, 13,.94);color:#F5F7FF;font:600 16px/1.3 system-ui,sans-serif;opacity:0;pointer-events:all;touch-action:none';
     var mark = document.createElement('div');
-    mark.style.cssText = 'width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:' + color + ';color:#080B12;font:800 26px/1 system-ui,sans-serif';
+    mark.style.cssText = 'width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:' + color + ';color:#08120D;font:800 26px/1 system-ui,sans-serif';
     mark.textContent = m === 'lite' ? 'L' : 'P';
     var txt = document.createElement('div');
     txt.textContent = m === 'lite' ? (en ? 'Switching to Lite mode' : 'Beralih ke Mode Lite') : (en ? 'Switching to Pro mode' : 'Beralih ke Mode Pro');
     var sub = document.createElement('div');
-    sub.style.cssText = 'font-weight:400;font-size:13px;color:#8BA9AD';
+    sub.style.cssText = 'font-weight:400;font-size:13px;color:#8CAC9D';
     sub.textContent = m === 'lite' ? (en ? 'Lighter and faster' : 'Lebih ringan dan cepat') : (en ? 'Full display and effects' : 'Tampilan dan efek lengkap');
     var track = document.createElement('div'); track.style.cssText = 'width:140px;height:4px;border-radius:4px;background:#252F42;overflow:hidden';
     var bar = document.createElement('div'); bar.style.cssText = 'height:100%;width:100%;border-radius:4px;transform-origin:left;transform:scaleX(0);background:' + color;

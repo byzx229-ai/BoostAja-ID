@@ -1,7 +1,7 @@
 /* BoostAja.ID - Achievements */
 .ach-hero { padding: 18px; display: grid; gap: 14px; background: linear-gradient(135deg, var(--bg-2), var(--card)); border: 1px solid var(--border); border-radius: 18px; }
 .ach-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.ach-stat { display: grid; gap: 2px; padding: 12px; background: rgba(15, 164, 175,.08); border: 1px solid var(--border); border-radius: 14px; text-align: center; min-width: 0; }
+.ach-stat { display: grid; gap: 2px; padding: 12px; background: rgba(32, 200, 121,.08); border: 1px solid var(--border); border-radius: 14px; text-align: center; min-width: 0; }
 .ach-stat strong { font-size: 1.25rem; color: var(--text); overflow-wrap: anywhere; }
 .ach-stat span { font-size: .74rem; color: var(--muted); }
 .ach-stat--pts strong { color: var(--orange); }
@@ -25,10 +25,10 @@
 .ach-badge__hex { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ach-badge__icon { position: relative; display: grid; place-items: center; width: 44%; height: 44%; color: var(--text); }
 .ach-badge--bronze .ach-badge__icon { color: var(--orange); } .ach-badge--silver .ach-badge__icon { color: var(--text); }
-.ach-badge--gold .ach-badge__icon { color: var(--orange); } .ach-badge--platinum .ach-badge__icon { color: #9FE6FF; }
+.ach-badge--gold .ach-badge__icon { color: var(--orange); } .ach-badge--platinum .ach-badge__icon { color: #A1FDD2; }
 .ach-badge--diamond .ach-badge__icon { color: var(--blue-bright); }
 .ach-ic { width: 100%; height: 100%; }
-.ach-badge:not(.is-locked).ach-badge--diamond, .ach-badge:not(.is-locked).ach-badge--platinum { filter: drop-shadow(0 0 10px rgba(15, 164, 175,.55)); }
+.ach-badge:not(.is-locked).ach-badge--diamond, .ach-badge:not(.is-locked).ach-badge--platinum { filter: drop-shadow(0 0 10px rgba(32, 200, 121,.55)); }
 .ach-badge:not(.is-locked).ach-badge--gold { filter: drop-shadow(0 0 10px rgba(229, 138, 108,.45)); }
 .ach-badge.is-locked { filter: grayscale(1) brightness(.55); opacity: .75; }
 .ach-badge.is-locked .ach-badge__icon { color: var(--muted); }
@@ -36,7 +36,7 @@
 /* kartu */
 .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .ach-card { display: grid; gap: 10px; padding: 14px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 16px; transition: border-color .2s, transform .2s; }
-.ach-card.is-unlocked { border-color: rgba(15, 164, 175,.5); background: linear-gradient(160deg, rgba(15, 164, 175,.12), var(--bg-2) 60%); }
+.ach-card.is-unlocked { border-color: rgba(32, 200, 121,.5); background: linear-gradient(160deg, rgba(32, 200, 121,.12), var(--bg-2) 60%); }
 .ach-card.is-locked { opacity: .92; }
 .ach-card:hover { transform: translateY(-2px); }
 .ach-card__top { display: flex; gap: 12px; align-items: center; }
@@ -49,18 +49,18 @@
 .ach-chip { padding: 3px 9px; font-size: .7rem; font-weight: 700; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 999px; }
 .ach-chip--pts { color: var(--orange); border-color: rgba(229, 138, 108,.4); }
 .ach-chip--bronze { color: var(--orange); } .ach-chip--silver { color: var(--text); } .ach-chip--gold { color: var(--orange); }
-.ach-chip--platinum { color: #9FE6FF; } .ach-chip--diamond { color: var(--blue-bright); }
+.ach-chip--platinum { color: #A1FDD2; } .ach-chip--diamond { color: var(--blue-bright); }
 .ach-hist__row { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); font-size: .86rem; flex-wrap: wrap; }
 .ach-hist__row:first-of-type { border-top: 0; }
 .ach-hist__row .muted { flex: 1; min-width: 80px; }
 .ach-hist__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--blue-bright); }
 .ach-hist__dot--bronze { background: #E8A06A; } .ach-hist__dot--silver { background: #EEF2FA; } .ach-hist__dot--gold { background: #FFE08A; }
-.ach-hist__dot--platinum { background: #9FE6FF; } .ach-hist__dot--diamond { background: #7B4DFF; }
+.ach-hist__dot--platinum { background: #A1FDD2; } .ach-hist__dot--diamond { background: #7B4DFF; }
 .ach-hist__pts { color: var(--orange); font-weight: 700; }
 
 /* animasi buka */
 .ach-pop { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg-deep) 82%, transparent); backdrop-filter: blur(6px); animation: achFade .25s ease; }
-.ach-pop__card { width: min(360px, 100%); display: grid; justify-items: center; gap: 10px; padding: 26px 20px 22px; text-align: center; background: linear-gradient(160deg, var(--card), var(--bg-2)); border: 1px solid rgba(15, 164, 175,.55); border-radius: 22px; box-shadow: 0 0 60px rgba(15, 164, 175,.35); animation: achRise .4s cubic-bezier(.2,.9,.3,1.2); }
+.ach-pop__card { width: min(360px, 100%); display: grid; justify-items: center; gap: 10px; padding: 26px 20px 22px; text-align: center; background: linear-gradient(160deg, var(--card), var(--bg-2)); border: 1px solid rgba(32, 200, 121,.55); border-radius: 22px; box-shadow: 0 0 60px rgba(32, 200, 121,.35); animation: achRise .4s cubic-bezier(.2,.9,.3,1.2); }
 .ach-pop__eyebrow { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); font-weight: 800; }
 .ach-pop__stage { position: relative; display: grid; place-items: center; width: 160px; height: 160px; }
 .ach-pop__stage .ach-badge { animation: achPop .7s cubic-bezier(.2,1.4,.4,1) both; }

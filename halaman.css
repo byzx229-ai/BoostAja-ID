@@ -24,14 +24,14 @@
 .hl-badge--ok { background: rgba(62, 213, 152,.16); color: var(--success); }
 .hl-badge--bad { background: rgba(242, 112, 123,.16); color: var(--danger); }
 .hl-badge--warn { background: rgba(229, 138, 108,.16); color: var(--orange); }
-.hl-badge--info { background: rgba(15, 164, 175,.16); color: var(--blue-bright); }
+.hl-badge--info { background: rgba(32, 200, 121,.16); color: var(--blue-bright); }
 .hl-bar { height: 6px; border-radius: 6px; background: var(--border); overflow: hidden; }
 .hl-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--blue-bright)); }
 .hl-kv { display: grid; gap: 8px; margin-top: 10px; }
 .hl-kv__row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .hl-thread { display: grid; gap: 10px; margin: 12px 0; }
 .hl-msg { padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); max-width: 92%; justify-self: start; }
-.hl-msg--staff { background: rgba(15, 164, 175,.12); border-color: rgba(15, 164, 175,.4); justify-self: end; }
+.hl-msg--staff { background: rgba(32, 200, 121,.12); border-color: rgba(32, 200, 121,.4); justify-self: end; }
 .hl-msg p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .hl-loading { padding: 12px 0; }
 .hl-card textarea, .hl-card select, .hl-card input { width: 100%; }
@@ -71,6 +71,6 @@ body:not(.qris-on) [data-qris] { display: none !important; }
 .lv-bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
 .lv-bar span { display: block; height: 100%; border-radius: 999px; background: var(--lv, var(--blue)); }
 .lv--bronze { --lv: #CD7F32; } .lv--silver { --lv: #C0C8D6; } .lv--gold { --lv: #F5C542; }
-.lv--platinum { --lv: #7FE0D6; } .lv--diamond { --lv: var(--blue-bright); } .lv--legend { --lv: #B07CFF; } .lv--sultan { --lv: var(--orange); }
+.lv--platinum { --lv: #81DEB3; } .lv--diamond { --lv: var(--blue-bright); } .lv--legend { --lv: #B07CFF; } .lv--sultan { --lv: var(--orange); }
 .lv-row { border-left: 4px solid var(--lv, var(--blue)); }
-.lv-row.is-now { background: rgba(15, 164, 175, .12); }
+.lv-row.is-now { background: rgba(32, 200, 121, .12); }

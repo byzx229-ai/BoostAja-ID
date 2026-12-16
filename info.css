@@ -1,5 +1,5 @@
 /* ===== Informasi pemesanan, video tutorial, kotak cooldown, halaman Anti Double Order ===== */
-.info-hub { margin-bottom: 20px; padding: 16px; background: linear-gradient(160deg, #121a2c 0%, var(--bg-2) 100%); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.info-hub { margin-bottom: 20px; padding: 16px; background: linear-gradient(160deg, #132B20 0%, var(--bg-2) 100%); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
 .info-hub__head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
 .info-hub__head h3 { margin: 0 0 4px; font-size: 1.05rem; color: var(--text); }
 .info-hub__head p { margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
@@ -32,8 +32,8 @@
 .tutorial { margin: 0 0 16px; }
 .tutorial__frame { position: relative; width: 100%; max-width: 640px; margin: 0 auto; overflow: hidden; background: #000; border: 1px solid var(--border-strong); border-radius: 14px; aspect-ratio: 1280 / 624; }
 .tutorial__frame video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
-.tutorial__play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; background: linear-gradient(180deg, rgba(0, 20, 22,.1), rgba(0, 20, 22,.55)); border: 0; cursor: pointer; color: #fff; transition: opacity .2s var(--ease); }
-.tutorial__play .icon { width: 64px; height: 64px; padding: 18px 16px 18px 20px; fill: #fff; stroke: none; background: linear-gradient(135deg, #7C5CFF, var(--blue)); border-radius: 50%; box-shadow: 0 8px 28px rgba(15, 164, 175,.55); transition: transform .2s var(--ease); }
+.tutorial__play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; background: linear-gradient(180deg, rgba(1, 21, 12,.1), rgba(1, 21, 12,.55)); border: 0; cursor: pointer; color: #fff; transition: opacity .2s var(--ease); }
+.tutorial__play .icon { width: 64px; height: 64px; padding: 18px 16px 18px 20px; fill: #fff; stroke: none; background: linear-gradient(135deg, #7C5CFF, var(--blue)); border-radius: 50%; box-shadow: 0 8px 28px rgba(32, 200, 121,.55); transition: transform .2s var(--ease); }
 .tutorial__play:hover .icon, .tutorial__play:focus-visible .icon { transform: scale(1.08); }
 .tutorial__frame.is-playing .tutorial__play { opacity: 0; pointer-events: none; }
 
@@ -176,7 +176,7 @@
 .order-mode { display: block; cursor: pointer; }
 .order-mode input { position: absolute; opacity: 0; pointer-events: none; }
 .order-mode span { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-2); color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.2; }
-.order-mode input:checked + span { background: rgba(15, 164, 175,.18); border-color: var(--blue); color: var(--text); }
+.order-mode input:checked + span { background: rgba(32, 200, 121,.18); border-color: var(--blue); color: var(--text); }
 .order-mode input:focus-visible + span { outline: 2px solid var(--blue-bright); outline-offset: 2px; }
 .folders { display: grid; gap: 8px; max-height: 420px; overflow-y: auto; padding-right: 2px; }
 .folders__empty { margin: 0; padding: 14px; border-radius: 12px; border: 1px dashed var(--border); color: var(--muted); font-size: 14px; }
@@ -189,9 +189,9 @@
 .folder__chev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform .15s; }
 .folder.is-open .folder__chev { transform: rotate(180deg); }
 .folder__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); max-height: 340px; overflow-y: auto; }
-.folder__item { display: flex; align-items: stretch; border-bottom: 1px solid #1a2233; }
+.folder__item { display: flex; align-items: stretch; border-bottom: 1px solid #1B3227; }
 .folder__item:last-child { border-bottom: 0; }
-.folder__item.is-on { background: rgba(15, 164, 175,.14); }
+.folder__item.is-on { background: rgba(32, 200, 121,.14); }
 .folder__pick { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 10px 12px; background: transparent; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .folder__name { font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
 .folder__price { font-size: 12px; color: var(--blue-bright); font-weight: 600; }
