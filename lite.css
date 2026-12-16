@@ -20,3 +20,8 @@ html.lite .lang-btn[data-mode-toggle] { border-color: var(--orange); color: var(
 .lang-btn[data-mode-toggle] { margin-right: 6px; }
 /* HP sempit: tombol Lite/Pro di topbar disembunyikan (ada di menu samping) agar topbar tidak sesak */
 @media (max-width: 520px) { .topbar__actions .lang-btn[data-mode-toggle] { display: none; } }
+
+/* Pita platform berjalan: hanya transform (ringan), tetap bergerak di Lite */
+@media (prefers-reduced-motion: no-preference) {
+  html.lite .lp-strip__track { animation: lpMarquee 28s linear infinite !important; will-change: transform; }
+}

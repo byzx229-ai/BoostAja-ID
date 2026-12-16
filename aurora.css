@@ -326,7 +326,7 @@ html.lite .auth-card { -webkit-backdrop-filter: none; backdrop-filter: none; bac
 html.theme-switching :not(.theme-switch):not(.theme-switch *), html.theme-switching :not(.theme-switch):not(.theme-switch *)::before, html.theme-switching :not(.theme-switch):not(.theme-switch *)::after { transition: none !important; animation-duration: .001s !important; }
 @media (max-width: 959.98px), (hover: none) {
   .ach-badge, .ach-badge:not(.is-locked) { filter: none !important; }
-  .lp-mock, .lp-float, .lp-strip__track, .help__fab::before { animation: none !important; }
+  .lp-mock, .lp-float, .help__fab::before { animation: none !important; }
 }
 
 /* Pergantian tema: pudar halus (View Transitions bila didukung) */
