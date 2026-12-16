@@ -63,7 +63,7 @@
 .bottom-nav__link .icon { width: 22px; height: 22px; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.34, 1.56, .5, 1), filter .3s; }
 .bottom-nav__link:active { transform: scale(.9); }
 .bottom-nav__link.is-active, .bottom-nav__link[aria-current="page"] { color: var(--dk-act); font-weight: 800; }
-.bottom-nav__link.is-active .icon, .bottom-nav__link[aria-current="page"] .icon { transform: translateY(-2px) scale(1.1); filter: drop-shadow(0 0 6px var(--dk-glow)); }
+.bottom-nav__link.is-active .icon, .bottom-nav__link[aria-current="page"] .icon { transform: translateY(-2px) scale(1.1); }
 @media (hover: hover) { .bottom-nav__link:hover { color: var(--dk-act); } }
 .bottom-nav__link:focus-visible { outline: 2px solid var(--dk-hi); outline-offset: -3px; }
 
@@ -83,7 +83,7 @@
     linear-gradient(150deg, var(--dk-sph-a), var(--dk-sph-b));
   box-shadow: inset 0 -9px 16px rgba(0, 0, 0, .28), inset 0 7px 12px rgba(255, 255, 255, .2), 0 0 0 4px color-mix(in srgb, var(--dk-body) 78%, transparent), 0 0 0 5px var(--dk-edge), 0 16px 26px -6px var(--dk-shadow);
   transition: scale .25s cubic-bezier(.34, 1.8, .5, 1), box-shadow .25s; }
-.bottom-nav__link--main .dock__sphere .icon { box-sizing: content-box; width: 27px; height: 27px; stroke-width: 2; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--dk-sph-ic); transform: rotate(-4deg); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); position: relative; z-index: 2; }
+.bottom-nav__link--main .dock__sphere .icon { box-sizing: content-box; width: 27px; height: 27px; stroke-width: 2; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--dk-sph-ic); transform: rotate(-4deg); position: relative; z-index: 2; }
 .bottom-nav__link--main:active { transform: none; }
 .bottom-nav__link--main:active .dock__sphere { scale: .92; }
 .bottom-nav__link--main.is-active .dock__sphere, .bottom-nav__link--main[aria-current="page"] .dock__sphere { box-shadow: inset 0 -9px 16px rgba(0, 0, 0, .28), inset 0 7px 12px rgba(255, 255, 255, .25), 0 0 0 4px color-mix(in srgb, var(--dk-body) 78%, transparent), 0 0 0 5px var(--dk-hi), 0 0 24px var(--dk-glow), 0 16px 26px -6px var(--dk-shadow); }
@@ -98,4 +98,13 @@ html.lite .dock__shadow { filter: none; opacity: .5; }
 html.lite .bottom-nav__link--main .dock__sphere, html.lite .dock__bubble { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav *, .bottom-nav { animation: none !important; transition: none !important; }
+}
+
+/* Performa: lapisan dock sendiri, tanpa repaint saat disentuh */
+@media (max-width: 959.98px) {
+  .bottom-nav { contain: layout style; }
+  .dock__glass { will-change: transform; transform: translateZ(0); background-image: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--dk-l1) 55%, transparent) 100%), linear-gradient(180deg, var(--dk-glass-a), var(--dk-glass-b)); }
+  :root[data-theme="light"] .dock__glass { background-image: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--dk-l3) 60%, transparent) 100%), linear-gradient(180deg, var(--dk-glass-a), var(--dk-glass-b)); }
+  .dock__liquid { will-change: transform; }
+  .dock__liquid::before { display: none; }
 }

@@ -321,3 +321,10 @@ html.lite .auth-card { -webkit-backdrop-filter: none; backdrop-filter: none; bac
   :root[data-theme="light"] .card, :root[data-theme="light"] .panel { box-shadow: 0 6px 14px -8px rgba(11, 137, 146, .3); }
   .card, .panel { transition: none; }
 }
+
+/* Performa tambahan: ganti tema tanpa animasi massal, kartu terisolasi */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; animation-duration: .001s !important; }
+@media (max-width: 959.98px), (hover: none) {
+  .ach-badge, .ach-badge:not(.is-locked) { filter: none !important; }
+  .lp-mock, .lp-float, .lp-strip__track, .help__fab::before { animation: none !important; }
+}

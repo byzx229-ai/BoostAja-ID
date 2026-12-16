@@ -15,7 +15,7 @@
       els[i].setAttribute('aria-checked', t === 'dark' ? 'true' : 'false');
     }
   }
-  function set(t) { t = t === 'light' ? 'light' : 'dark'; try { window.localStorage.setItem(KEY, t); } catch (e) { /* abaikan */ } apply(t); return t; }
+  function set(t) { t = t === 'light' ? 'light' : 'dark'; root.classList.add('theme-switching'); clearTimeout(set._t); set._t = setTimeout(function () { root.classList.remove('theme-switching'); }, 120); try { window.localStorage.setItem(KEY, t); } catch (e) { /* abaikan */ } apply(t); return t; }
   apply(read());
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-theme-toggle]');
