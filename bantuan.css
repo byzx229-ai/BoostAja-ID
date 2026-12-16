@@ -77,7 +77,7 @@ body.sp-open { overflow: hidden; }
 .sp-msg--me { flex-direction: row; justify-content: flex-end; }
 .sp-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; }
 .sp-msg--me .sp-col { align-items: flex-end; }
-.sp-avatar { flex: 0 0 26px; width: 26px; height: 26px; margin-bottom: 2px; background: #0d0a1c url(assets/logo-mark-96.webp?v=2) center/cover; border-radius: 50%; }
+.sp-avatar { flex: 0 0 26px; width: 26px; height: 26px; margin-bottom: 2px; background: #0d0a1c url(assets/logo-mark-96.webp?v=3) center/cover; border-radius: 50%; }
 .sp-msg--in { animation: spIn .3s cubic-bezier(.2, .9, .3, 1) both; }
 @keyframes spIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .sp-msg--bot .sp-bubble { background: #142C21; border-color: var(--border); }
