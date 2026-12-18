@@ -66,7 +66,7 @@
   <link rel="stylesheet" href="tema.css?v=20261217a">
   <link rel="stylesheet" href="admin.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="info.css?v=20261217a" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="halaman.css?v=20261218a" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="halaman.css?v=20261218b" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="landing.css?v=20261217a">
   <link rel="stylesheet" href="bantuan.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="receipt.css?v=20261217a" media="print" onload="this.media='all'">
@@ -733,6 +733,23 @@ action=services
               <span>Deposit otomatis belum diaktifkan. Hubungi admin lewat WhatsApp untuk isi saldo.</span>
             </div>
 
+            <details class="card panel-card dep-video" id="dep-video-card">
+              <summary class="dep-video__sum">
+                <span class="dep-video__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+                <span class="dep-video__txt"><strong id="dep-video-title">Video Tutorial Deposit</strong><small>5 langkah isi saldo lewat kode voucher, sekitar 1 menit 10 detik.</small></span>
+                <svg class="icon dep-video__chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+              </summary>
+              <div class="dep-video__body">
+                <p class="field__hint">Dari membuat kode deposit sampai menukar voucher. Nominal dan kode di video hanya contoh.</p>
+                <div class="dep-video__box" id="dep-video-box">
+                  <video id="dep-video" class="dep-video__player" controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="none" poster="assets/video/tutorial-deposit-16x9.jpg" aria-label="Video tutorial deposit lewat kode voucher"></video>
+                  <button type="button" class="dep-video__play" id="dep-video-play" aria-label="Putar video tutorial deposit">
+                    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                  </button>
+                </div>
+              </div>
+            </details>
+
             <div class="grid-two">
               <div class="stack">
               <article class="card balance-card" aria-label="Saldo Anda">
@@ -750,18 +767,6 @@ action=services
                   <li>Bayar sesuai arahan admin. Admin mengirim <strong>kode voucher</strong>, lalu tukarkan di menu Tukar Voucher.</li>
                 </ol>
                 <a class="btn btn--primary btn--block btn--lg" href="#deposit-wa" id="btn-dep-wa"><svg class="icon"><use href="#i-wallet"/></svg><span>Deposit via Admin</span></a>
-              </section>
-
-              <section class="card panel-card dep-video" id="dep-video-card" aria-labelledby="dep-video-title">
-                <h3 class="section-title" id="dep-video-title">Video Tutorial Deposit</h3>
-                <p class="field__hint">Lihat 5 langkah isi saldo lewat kode voucher, dari membuat kode deposit sampai menukar voucher. Nominal dan kode di video hanya contoh.</p>
-                <div class="dep-video__box" id="dep-video-box">
-                  <video id="dep-video" class="dep-video__player" controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="none" poster="assets/video/tutorial-deposit-16x9.jpg" aria-label="Video tutorial deposit lewat kode voucher"></video>
-                  <button type="button" class="dep-video__play" id="dep-video-play" aria-label="Putar video tutorial deposit">
-                    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-                  </button>
-                </div>
-                <p class="field__hint dep-video__meta">Durasi sekitar 1 menit 10 detik.</p>
               </section>
 
               <section class="card panel-card pay-card" id="deposit-method-card" aria-labelledby="pay-title">
@@ -2202,7 +2207,7 @@ action=services
   <script src="aurora.js?v=20261217a" defer></script>
   <script src="dock.js?v=20261217a" defer></script>
   <script src="halaman.js?v=20261217a" defer></script>
-  <script src="deposit-video.js?v=20261218b" defer></script>
+  <script src="deposit-video.js?v=20261218c" defer></script>
   <script src="script.js?v=20261217a" defer></script>
   <script src="tema.js?v=20261217a" defer></script>
   <script>

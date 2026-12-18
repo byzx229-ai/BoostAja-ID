@@ -41,6 +41,8 @@
   });
   vid.addEventListener('pause', function () { if (vid.ended) box.classList.remove('is-playing'); });
   vid.addEventListener('ended', function () { box.classList.remove('is-playing'); });
+  var card = document.getElementById('dep-video-card');
+  if (card) card.addEventListener('toggle', function () { if (!card.open && !vid.paused) vid.pause(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && !vid.paused) vid.pause(); });
   window.addEventListener('hashchange', function () { if (!vid.paused) vid.pause(); });
 })();
