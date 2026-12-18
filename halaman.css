@@ -74,3 +74,13 @@ body:not(.qris-on) [data-qris] { display: none !important; }
 .lv--platinum { --lv: #81DEB3; } .lv--diamond { --lv: var(--blue-bright); } .lv--legend { --lv: #B07CFF; } .lv--sultan { --lv: var(--orange); }
 .lv-row { border-left: 4px solid var(--lv, var(--blue)); }
 .lv-row.is-now { background: rgba(32, 200, 121, .12); }
+
+/* Video tutorial deposit */
+.dep-video__box { position: relative; margin-top: 12px; border-radius: 16px; overflow: hidden; background: #061a13; border: 1px solid var(--border, rgba(138,245,189,.25)); }
+.dep-video__box.is-portrait { max-width: 320px; margin-left: auto; margin-right: auto; }
+.dep-video__player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #061a13; object-fit: contain; }
+.dep-video__box.is-portrait .dep-video__player { aspect-ratio: 9 / 16; }
+.dep-video__play { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #087a49, #20c879); box-shadow: 0 8px 26px rgba(8,122,73,.55), 0 0 0 6px rgba(138,245,189,.25); transition: transform .2s ease; }
+.dep-video__play:hover { transform: scale(1.06); }
+.dep-video__box.is-playing .dep-video__play { display: none; }
+.dep-video__meta { margin-top: 10px; }
