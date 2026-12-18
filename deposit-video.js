@@ -1,3 +1,18 @@
+/* Semua video situs: sembunyikan tombol unduh dan blokir menu klik-kanan/tekan-lama pada video. */
+(function () {
+  'use strict';
+  function lock(v) {
+    v.setAttribute('controlslist', 'nodownload noremoteplayback');
+    v.setAttribute('disablepictureinpicture', '');
+    v.setAttribute('disableremoteplayback', '');
+  }
+  document.querySelectorAll('video').forEach(lock);
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('video, .dep-video__box, .tutorial__frame')) e.preventDefault();
+  });
+})();
+
 /* Video tutorial deposit: sumber dimuat hanya saat tombol putar ditekan (hemat kuota). */
 (function () {
   'use strict';
