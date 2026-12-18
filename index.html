@@ -66,7 +66,7 @@
   <link rel="stylesheet" href="tema.css?v=20261217a">
   <link rel="stylesheet" href="admin.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="info.css?v=20261217a" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="halaman.css?v=20261218b" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="halaman.css?v=20261218c" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="landing.css?v=20261217a">
   <link rel="stylesheet" href="bantuan.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="receipt.css?v=20261217a" media="print" onload="this.media='all'">
@@ -733,23 +733,6 @@ action=services
               <span>Deposit otomatis belum diaktifkan. Hubungi admin lewat WhatsApp untuk isi saldo.</span>
             </div>
 
-            <details class="card panel-card dep-video" id="dep-video-card">
-              <summary class="dep-video__sum">
-                <span class="dep-video__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
-                <span class="dep-video__txt"><strong id="dep-video-title">Video Tutorial Deposit</strong><small>5 langkah isi saldo lewat kode voucher, sekitar 1 menit 10 detik.</small></span>
-                <svg class="icon dep-video__chev" aria-hidden="true"><use href="#i-chevron"/></svg>
-              </summary>
-              <div class="dep-video__body">
-                <p class="field__hint">Dari membuat kode deposit sampai menukar voucher. Nominal dan kode di video hanya contoh.</p>
-                <div class="dep-video__box" id="dep-video-box">
-                  <video id="dep-video" class="dep-video__player" controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="none" poster="assets/video/tutorial-deposit-16x9.jpg" aria-label="Video tutorial deposit lewat kode voucher"></video>
-                  <button type="button" class="dep-video__play" id="dep-video-play" aria-label="Putar video tutorial deposit">
-                    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-                  </button>
-                </div>
-              </div>
-            </details>
-
             <div class="grid-two">
               <div class="stack">
               <article class="card balance-card" aria-label="Saldo Anda">
@@ -757,6 +740,19 @@ action=services
                 <p class="balance-card__amount" data-mirror="balance-amount">Rp -</p>
                 <p class="balance-card__status" data-mirror="balance-status">Belum terhubung ke server</p>
               </article>
+
+              <details class="acc dep-video" id="dep-video-card">
+                <summary><span class="acc__num" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="acc__title" id="dep-video-title">Video Tutorial Deposit via Kode Voucher</span><svg class="icon acc__chev"><use href="#i-chevron"/></svg></summary>
+                <div class="acc__body">
+                  <p>Lihat 5 langkah isi saldo lewat kode voucher, dari membuat kode deposit sampai menukar voucher (sekitar 1 menit 10 detik). Nominal dan kode di video hanya contoh.</p>
+                  <div class="dep-video__box" id="dep-video-box">
+                    <video id="dep-video" class="dep-video__player" controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="none" poster="assets/video/tutorial-deposit-16x9.jpg" aria-label="Video tutorial deposit lewat kode voucher"></video>
+                    <button type="button" class="dep-video__play" id="dep-video-play" aria-label="Putar video tutorial deposit">
+                      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </details>
 
               <section class="card panel-card" id="dep-wa-card" aria-labelledby="dep-wa-title">
                 <h3 class="section-title" id="dep-wa-title">Deposit via Admin (Kode Voucher)</h3>
@@ -2207,7 +2203,7 @@ action=services
   <script src="aurora.js?v=20261217a" defer></script>
   <script src="dock.js?v=20261217a" defer></script>
   <script src="halaman.js?v=20261217a" defer></script>
-  <script src="deposit-video.js?v=20261218c" defer></script>
+  <script src="deposit-video.js?v=20261218d" defer></script>
   <script src="script.js?v=20261217a" defer></script>
   <script src="tema.js?v=20261217a" defer></script>
   <script>

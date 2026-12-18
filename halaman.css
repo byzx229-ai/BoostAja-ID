@@ -85,15 +85,7 @@ body:not(.qris-on) [data-qris] { display: none !important; }
 .dep-video__box.is-playing .dep-video__play { display: none; }
 .dep-video__meta { margin-top: 10px; }
 
-/* Video tutorial deposit: bagian bisa dibuka-tutup, diletakkan paling atas */
-.dep-video { margin-bottom: 16px; padding: 0; overflow: hidden; }
-.dep-video__sum { display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer; list-style: none; }
-.dep-video__sum::-webkit-details-marker { display: none; }
-.dep-video__ico { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #087a49, #20c879); box-shadow: 0 0 0 4px rgba(138,245,189,.18); }
-.dep-video__txt { display: grid; gap: 2px; min-width: 0; }
-.dep-video__txt strong { font-size: 1.02rem; }
-.dep-video__txt small { color: var(--muted); font-size: .85rem; line-height: 1.35; }
-.dep-video__chev { margin-left: auto; flex: none; transition: transform .2s ease; }
-.dep-video[open] .dep-video__chev { transform: rotate(180deg); }
-.dep-video__body { padding: 0 18px 18px; }
-.dep-video__meta { display: none; }
+/* Video tutorial deposit memakai gaya accordion .acc (sama seperti halaman pesan) */
+.dep-video { margin: 0 0 16px; }
+.dep-video .acc__num { padding: 0; }
+.dep-video .acc__body { padding-top: 6px; }
