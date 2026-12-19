@@ -99,8 +99,18 @@ async function handleCreate(req: Request, userId: string, body: Record<string, u
     console.error("[deposit] app_create_deposit gagal:", created.error?.message);
     return fail(req, 500, "DB_ERROR", "Deposit tidak dapat dibuat saat ini. Coba lagi.");
   }
-  const dep = created.data as Record<string, unknown>;
+  let dep = created.data as Record<string, unknown>;
   const depositId = String(dep.id);
+
+  // Provider berbasis notifikasi HP mencocokkan pembayaran lewat nominal, jadi nominal harus unik per deposit menunggu.
+  if ((provider as { uniqueAmount?: boolean }).uniqueAmount) {
+    const u = await admin.rpc("app_make_payable_unique", { p_deposit: depositId });
+    if (u.error || !u.data) {
+      await admin.rpc("app_fail_deposit", { p_deposit: depositId, p_reason: "Nominal unik tidak tersedia" });
+      return fail(req, 429, "BUSY", "Sedang ramai, coba lagi beberapa menit.");
+    }
+    dep = u.data as Record<string, unknown>;
+  }
 
   try {
     const qr = await provider.createQris({
@@ -191,6 +201,9 @@ async function handleWebhook(req: Request) {
     console.error("[deposit] webhook tidak dapat dibaca:", (e as Error).message);
     return fail(req, 400, "BAD_REQUEST", "Webhook tidak dapat dibaca.");
   }
+
+  // Notifikasi HP yang bukan pembayaran (status pending) tidak perlu dicatat.
+  if (ev.status === "pending" && ev.providerRef.startsWith("unmatched:")) return json(req, 200, { ok: true, result: "ignored" });
 
   const r = await admin.rpc("app_process_payment_event", {
     p_provider: provider.name,
