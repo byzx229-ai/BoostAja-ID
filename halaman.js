@@ -97,8 +97,10 @@
   /* ---------------- TEKS STATIS ---------------- */
   var FAQ = [
     ['Berapa lama pesanan diproses?', 'Pesanan diteruskan ke sistem begitu dibuat. Waktu selesai berbeda tiap layanan; perkiraan rata-rata bisa dilihat di halaman Monitoring.'],
-    ['Apa arti status pesanan?', 'Menunggu: baru dibuat. Diproses / In Progress: sedang dikerjakan. Selesai: tuntas. Partial: sebagian terkirim, sisa saldo otomatis dikembalikan. Gagal/Dibatalkan: saldo otomatis dikembalikan.'],
-    ['Apakah saldo dikembalikan jika pesanan gagal?', 'Ya. Pesanan yang gagal, dibatalkan, atau partial dikembalikan otomatis ke saldo sesuai bagian yang tidak terkirim. Tidak perlu mengajukan apa pun.'],
+    ['Apa arti status pesanan?', 'Menunggu: baru dibuat. Diproses / In Progress: sedang dikerjakan. Selesai: tuntas. Partial: sebagian terkirim, sisa saldo otomatis dikembalikan (90%). Gagal/Dibatalkan: saldo otomatis dikembalikan (90%).'],
+    ['Apakah saldo dikembalikan jika pesanan gagal?', 'Ya. Pesanan yang gagal (error), dibatalkan, atau partial dikembalikan otomatis ke saldo sebesar 90% dari bagian yang tidak terkirim; 10% menjadi biaya penanganan. Contoh: pesan Rp10.000, yang masuk Rp5.000, maka Rp4.500 kembali ke saldo. Tidak perlu mengajukan apa pun.'],
+    ['Apa itu partial?', 'Partial berarti sebagian pesanan sudah masuk, sisanya tidak bisa dikerjakan. Bagian yang sudah masuk tetap dihitung, bagian yang tidak masuk dikembalikan ke saldo sebesar 90% (10% biaya).'],
+    ['Bagaimana cara membatalkan pesanan?', 'Buka menu Pesanan lalu tekan Batalkan pada pesanan berstatus Menunggu, Diproses, atau In Progress. Saldo dikembalikan 90% dari harga pesanan (10% biaya pembatalan). Bagian yang sudah terkirim tidak dikembalikan, dan pembatalan tidak bisa diulang atau dibatalkan lagi.'],
     ['Kenapa tidak boleh order link yang sama berulang kali?', 'Sistem anti double order menahan pesanan ke target yang sama selama pesanan sebelumnya belum selesai, agar jumlah tidak berlipat dan garansi tidak hangus.'],
     ['Bagaimana cara isi saldo?', 'Buka menu Deposit, masukkan nominal (minimal Rp1.000), lalu konfirmasi. Kamu mendapat kode deposit dan halaman panduan; hubungi admin lewat WhatsApp (tombol sudah terisi otomatis) maksimal 1 jam setelahnya. Biaya penanganan 0,7% ditambahkan ke total bayar. Setelah pembayaran dicek, admin mengirim kode voucher yang kamu tukar di menu Tukar Voucher, dan saldo masuk 100% sesuai nominal.'],
     ['Apa itu refill?', 'Pengisian ulang jika jumlah turun pada layanan yang bergaransi. Syarat lengkap ada di halaman Buat Pesanan bagian Ketentuan Refill.'],
@@ -110,7 +112,7 @@
     ['Penggunaan layanan', 'BoostAja.ID menyediakan layanan pemasaran media sosial. Dengan memesan, kamu menyatakan bertanggung jawab atas target yang dimasukkan dan setuju mengikuti ketentuan ini.'],
     ['Target pesanan', 'Pastikan link atau username benar dan akun tidak diprivat selama pesanan berjalan. Kesalahan target dari pihak pelanggan tidak bisa dikembalikan jika pesanan sudah diproses.'],
     ['Saldo dan deposit', 'Saldo dipakai untuk membeli layanan dan tidak dapat diuangkan kembali. Deposit minimal Rp1.000 dengan biaya layanan 0,7% yang ditambahkan ke tagihan. Saldo bertambah hanya setelah pembayaran terkonfirmasi.'],
-    ['Pengembalian dana', 'Pesanan gagal, dibatalkan, atau partial dikembalikan otomatis ke saldo sesuai bagian yang tidak terkirim.'],
+    ['Pengembalian dana', 'Pesanan gagal, dibatalkan, atau partial dikembalikan otomatis ke saldo sebesar 90% dari bagian yang tidak terkirim. 10% adalah biaya penanganan.'],
     ['Anti double order', 'Satu target tidak bisa dipesan lagi pada layanan yang sama selama pesanan sebelumnya belum selesai. Jangan membuat pesanan ganda lewat jalur lain karena dapat menghanguskan garansi.'],
     ['Refill dan garansi', 'Garansi hanya berlaku pada layanan yang mencantumkannya, selama masa garansi, dan mengikuti Ketentuan Refill di halaman Buat Pesanan. Layanan berlabel No Refill tidak bergaransi.'],
     ['Hasil layanan', 'Kecepatan dan kestabilan dapat berubah mengikuti kebijakan platform. Kami tidak menjamin hasil yang bergantung pada pihak ketiga di luar kendali kami.'],
