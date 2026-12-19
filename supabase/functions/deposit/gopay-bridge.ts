@@ -114,7 +114,8 @@ export const gopayBridge: PaymentProvider & { uniqueAmount: boolean } = {
     const amount = body.amount != null && Number.isInteger(Number(body.amount)) ? Number(body.amount) : parseAmount(full);
     const isPayment = kw.test(full) && amount != null;
 
-    const stamp = String(body.ts ?? body.time ?? tsH ?? "");
+    // Tanpa id/waktu dari HP, pakai jendela 2 menit supaya dua pembayaran terpisah dengan teks sama tidak dianggap satu kejadian.
+    const stamp = String(body.ts ?? body.time ?? tsH ?? "") || String(Math.floor(Date.now() / 120000));
     const eventId = String(body.id ?? "") ? "n:" + String(body.id).slice(0, 80) : "h:" + await sha256Hex(stamp + "|" + full);
 
     let providerRef = "unmatched:" + (amount ?? "none");
