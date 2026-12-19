@@ -15,7 +15,7 @@
   // Opsional: isi SITE_URL untuk memakai alamat tetap.
   var SITE_URL = '';
   var EMAIL_REDIRECT_URL = SITE_URL ||
-    (/^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, '') : undefined);
+    (/^https?:$/.test(location.protocol) ? location.origin + '/' : undefined);
 
   /* ----- Baca hasil klik tautan email sebelum klien dibuat ----- */
   var urlNotice = null;

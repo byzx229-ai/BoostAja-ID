@@ -73,7 +73,7 @@
     return d;
   }
   function busy(root, text) { clr(root); add(root, h('p', 'muted hl-loading', text || 'Memuat...')); }
-  function sub() { return (location.hash || '').replace(/^#/, '').split('/').slice(1).join('/').split('?')[0]; }
+  function sub() { return (BA_HASH() || '').replace(/^#/, '').split('/').slice(1).join('/').split('?')[0]; }
 
   var views = {};
   function makeView(name, title, subtitle, withRefresh) {
@@ -368,7 +368,7 @@
       B().siteRpc('create_ticket', { p_department: dep.value, p_subject: subj.value, p_body: msg.value }).then(function (tid) {
         ok('Tiket terkirim', 'Kami akan membalas secepatnya.');
         subj.value = ''; msg.value = '';
-        location.hash = 'tickets/' + tid;
+        BA_GO('tickets/' + tid);
       }).catch(function (e2) { err(e2, 'Tiket gagal dikirim'); }).then(function () { go.disabled = false; });
     });
     load();
@@ -445,7 +445,7 @@
         .catch(function (e2) { err(e2, 'Balasan gagal'); }).then(function () { go.disabled = false; });
     });
     close.addEventListener('click', function () {
-      B().siteRpc('close_ticket', { p_id: id }).then(function () { ok('Tiket ditutup'); location.hash = 'admin-tickets'; }).catch(function (e2) { err(e2, 'Gagal menutup'); });
+      B().siteRpc('close_ticket', { p_id: id }).then(function () { ok('Tiket ditutup'); BA_GO('admin-tickets'); }).catch(function (e2) { err(e2, 'Gagal menutup'); });
     });
     load();
   }
@@ -769,7 +769,7 @@
   function refStore(v) { try { if (v) localStorage.setItem(REF_KEY, v); else localStorage.removeItem(REF_KEY); } catch (e) { /* abaikan */ } }
   function refRead() { try { return localStorage.getItem(REF_KEY) || ''; } catch (e) { return ''; } }
   function captureRef() {
-    var m = /[?&]ref=([A-Za-z0-9]{8})\b/.exec(location.hash || '') || /[?&]ref=([A-Za-z0-9]{8})\b/.exec(location.search || '');
+    var m = /[?&]ref=([A-Za-z0-9]{8})\b/.exec(BA_HASH() || '') || /[?&]ref=([A-Za-z0-9]{8})\b/.exec(location.search || '');
     if (m) refStore(m[1].toUpperCase());
   }
   captureRef();
@@ -810,7 +810,7 @@
     busy(v.body);
     B().siteRpc('my_referral').then(function (info) {
       clr(v.body);
-      var link = location.origin + location.pathname + '#register?ref=' + info.code;
+      var link = location.origin + '/register?ref=' + info.code;
       var share = section('Kode & Tautan Referalmu');
       add(share, h('p', 'muted', 'Bagikan tautan ini. Setiap kali pesanan temanmu SELESAI, kamu mendapat komisi 1% dari nilai pesanannya, tanpa mengurangi apa pun dari temanmu.'));
       add(share, h('p', null, 'Kode: ' + info.code), code(link));
@@ -1063,7 +1063,7 @@
         go.disabled = true;
         B().siteRpc('create_wa_deposit', { p_amount: a }).then(function (d) {
           ok('Deposit dibuat', 'Kode deposit ' + d.code + '. Segera konfirmasi lewat WhatsApp admin.');
-          location.hash = 'deposit-wa/' + d.code;
+          BA_GO('deposit-wa/' + d.code);
         }).catch(function (e2) { err(e2, 'Deposit gagal dibuat'); }).then(function () { go.disabled = false; });
       };
       if (M && M.confirm) M.confirm({
@@ -1169,7 +1169,7 @@
       if (waPoll) clearInterval(waPoll);
       if (state.d && (state.d.status === 'waiting' || state.d.status === 'voucher_ready')) {
         waPoll = setInterval(function () {
-          if (!/^#deposit-wa\//.test(location.hash)) { waStop(); return; }
+          if (!/^#deposit-wa\//.test(BA_HASH())) { waStop(); return; }
           refresh();
         }, 15000);
       }
@@ -1211,7 +1211,7 @@
     q.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { load(); }, 300); });
     load();
     waPoll = setInterval(function () {
-      if (location.hash !== '#admin-wa-deposits') { waStop(); return; }
+      if (BA_HASH() !== '#admin-wa-deposits') { waStop(); return; }
       load(true);
     }, 20000);
   }

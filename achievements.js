@@ -253,7 +253,7 @@
     peeked = true;
     B().siteRpc('my_achievements').then(function (d) {
       var fresh = ((d && d.items) || []).filter(function (a) { return a.unlocked && !a.seen; });
-      if (fresh.length && (location.hash || '').indexOf('#achievements') !== 0) {
+      if (fresh.length && (BA_HASH() || '').indexOf('#achievements') !== 0) {
         toast('success', 'Achievement baru!', fresh[0].name + (fresh.length > 1 ? ' dan ' + (fresh.length - 1) + ' lainnya' : '') + ' - buka menu Achievements.');
       }
     }).catch(function () {});

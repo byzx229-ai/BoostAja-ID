@@ -9,7 +9,7 @@
 
   var UI = function () { return window.BoostAjaUI || {}; };
   var B = function () { return window.BoostAjaBackend || {}; };
-  var LOGO = 'assets/logo-mark.png?v=3';
+  var LOGO = '/assets/logo-mark.png?v=3';
 
   /* ---------- Pembantu DOM ---------- */
   function h(tag, cls, text) {
@@ -20,7 +20,7 @@
   }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
   function clr(e) { while (e && e.firstChild) e.removeChild(e.firstChild); }
-  function sub() { return (location.hash || '').replace(/^#/, '').split('/').slice(1).join('/').split('?')[0]; }
+  function sub() { return (BA_HASH() || '').replace(/^#/, '').split('/').slice(1).join('/').split('?')[0]; }
   function rp(n) { return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0)); }
   function num(n) { return new Intl.NumberFormat('id-ID').format(Number(n) || 0); }
   function when(v, withZone) {

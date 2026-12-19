@@ -607,13 +607,13 @@
       window.addEventListener('hashchange', () => Router.handle());
       Router.handle();
     },
-    current() { return (location.hash || '').replace(/^#/, '').split(/[?/]/)[0] || 'home'; },
+    current() { return (BA_HASH() || '').replace(/^#/, '').split(/[?/]/)[0] || 'home'; },
     go(name) {
-      if (location.hash === '#' + name) Router.handle();
-      else location.hash = name;
+      if (BA_HASH() === '#' + name) Router.handle();
+      else BA_GO(name);
     },
     replace(name) {
-      try { history.replaceState(null, '', '#' + name); } catch (_) { location.hash = name; return; }
+      try { history.replaceState(null, '', '/' + name); } catch (_) { location.hash = name; return; }
       Router.handle();
     },
     handle() {
@@ -1490,7 +1490,7 @@
         const d = byId('acc-refill');
         if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       };
-      if (location.hash !== '#order') { Router.go('order'); setTimeout(open, 250); } else open();
+      if (BA_HASH() !== '#order') { Router.go('order'); setTimeout(open, 250); } else open();
     },
     onTarget: debounce(() => Order.checkTarget(), 600),
     focusLock() {
@@ -2034,7 +2034,7 @@
 
   /* ===== Avatar gender ===== */
   const radioVal = (name) => { const el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
-  const AVATAR_SRC = { male: 'assets/avatar-male.png', female: 'assets/avatar-female.png' };
+  const AVATAR_SRC = { male: '/assets/avatar-male.png', female: '/assets/avatar-female.png' };
   const paintAvatar = (spanId, gender) => {
     const sp = byId(spanId); if (!sp || !sp.parentElement) return;
     const box = sp.parentElement;
@@ -2345,7 +2345,7 @@
   });
     /* ===== 19c. NOTIFIKASI GAYA CHAT (tambahan) ===== */
   (function () {
-    const LOGO_IMG = '<img src="assets/logo-mark-96.webp?v=3" alt="" width="38" height="38">';
+    const LOGO_IMG = '<img src="/assets/logo-mark-96.webp?v=3" alt="" width="38" height="38">';
     const ICON_X = '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
     const svg = (inner) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>';
 

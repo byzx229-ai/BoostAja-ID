@@ -87,9 +87,9 @@
       if (vw <= 600) { card.style.left = '12px'; card.style.right = '12px'; card.style.width = 'auto'; }
     }
   }
-  function hash() { return String(location.hash || '').replace(/^#/, '').split('/')[0].split('?')[0]; }
+  function hash() { return String(BA_HASH() || '').replace(/^#/, '').split('/')[0].split('?')[0]; }
   async function resolve(step) {
-    if (step.route && hash() !== step.route) { location.hash = step.route; await wait(520); }
+    if (step.route && hash() !== step.route) { BA_GO(step.route); await wait(520); }
     var fn = TARGETS[step.target]; if (!fn) return null;
     var el = null;
     for (var i = 0; i < 18; i++) {

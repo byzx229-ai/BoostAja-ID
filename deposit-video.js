@@ -20,8 +20,8 @@
   var vid = document.getElementById('dep-video');
   var btn = document.getElementById('dep-video-play');
   if (!box || !vid || !btn) return;
-  var SRC = 'assets/video/tutorial-deposit-v2.mp4';
-  var POSTER = 'assets/video/tutorial-deposit-v2.jpg';
+  var SRC = '/assets/video/tutorial-deposit-v2.mp4';
+  var POSTER = '/assets/video/tutorial-deposit-v2.jpg';
   function apply() {
     vid.poster = POSTER;
     box.classList.remove('is-portrait');

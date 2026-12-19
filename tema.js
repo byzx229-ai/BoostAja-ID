@@ -85,7 +85,7 @@
       t.type = 'button';
       t.lastChild.textContent = m[1];
       t.addEventListener('click', function () {
-        location.hash = 'order';
+        BA_GO('order');
         setTimeout(function () {
           var r = document.querySelector('input[name="order-mode"][value="' + m[0] + '"]');
           if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }

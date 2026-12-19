@@ -19,7 +19,7 @@
   function rp(n) { return 'Rp ' + nf(Math.round(Number(n) || 0)); }
   var NS = 'http://www.w3.org/2000/svg';
   function sv(name, attrs) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
-  function sub() { return (location.hash || '').replace(/^#/, '').split('?')[0].split('/').slice(1).join('/'); }
+  function sub() { return (BA_HASH() || '').replace(/^#/, '').split('?')[0].split('/').slice(1).join('/'); }
   function btn(label, cls) { var b = h('button', 'btn ' + (cls || 'btn--ghost') + ' btn--sm', label); b.type = 'button'; return b; }
 
   /* ---------- Penyimpanan lokal (aman bila diblokir) ---------- */

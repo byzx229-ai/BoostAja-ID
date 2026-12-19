@@ -80,7 +80,7 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var q = i.value.trim();
-      location.hash = '#catalog';
+      BA_GO('catalog');
       setTimeout(function () {
         var c = $('catalog-search');
         if (c) { c.value = q; c.dispatchEvent(new Event('input', { bubbles: true })); }
