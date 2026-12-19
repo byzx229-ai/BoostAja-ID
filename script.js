@@ -1579,6 +1579,27 @@
         submitError(err, 'Pengajuan refill');
       }
     },
+    async cancel(id) {
+      const o = State.orders.items.find((x) => x.uuid === id);
+      const back = o && Number.isFinite(o.amount) ? Math.floor(o.amount * 0.9) : null;
+      const yes = await Modal.confirm({
+        title: 'Batalkan pesanan?',
+        message: 'Pesanan akan dibatalkan dan saldo dikembalikan 90% dari harga pesanan (10% biaya pembatalan). Bagian yang sudah terkirim tidak dikembalikan. Tindakan ini tidak dapat dibatalkan.',
+        rows: o ? [['Pesanan', '#' + o.id], ['Target', o.target]].concat(back != null ? [['Saldo kembali', Fmt.rupiah(back)]] : []) : [],
+        confirmText: 'Ya, Batalkan'
+      });
+      if (!yes) return;
+      try {
+        const r = await Api.providerCancel({ id: id });
+        if (r && r.requested && r.status !== 'cancelled' && r.status !== 'partial') Toast.success('Permintaan dikirim', 'Pembatalan sedang diproses penyedia. Status akan diperbarui otomatis.');
+        else Toast.success('Pesanan dibatalkan', 'Saldo sudah dikembalikan (90%).');
+        State.orders.attempted = false;
+        Orders.load(true);
+        Api.me().then((fresh) => { if (fresh && fresh.user) Session.set(fresh.user); }).catch(() => {});
+      } catch (err) {
+        submitError(err, 'Pembatalan pesanan');
+      }
+    },
     load(manual) {
       fetchInto(State.orders, Api.orders, norm.order, {
         loading: (on) => {
@@ -1609,6 +1630,16 @@
       $$('#orders-list .list-item').forEach((el, i) => {
         const o = slice[i];
         const side = $('.list-item__side', el);
+        if (o && o.uuid && side && ['pending', 'processing', 'in_progress'].indexOf(o.status) !== -1) {
+          const cb = document.createElement('button');
+          cb.type = 'button';
+          cb.className = 'btn btn--ghost btn--sm';
+          cb.dataset.action = 'order-cancel';
+          cb.dataset.id = o.uuid;
+          cb.textContent = 'Batalkan';
+          side.appendChild(cb);
+          return;
+        }
         if (!o || !o.uuid || o.status !== 'completed' || o.refill || !side) return;
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2937,8 +2968,8 @@
       const qty = item && Number.isFinite(item.quantity) ? item.quantity : null;
       const yes = await Modal.confirm({
         title: 'Ubah status pesanan?',
-        message: refunds ? 'Dana pesanan (' + (item ? Fmt.rupiah(item.amount) : '') + ') akan otomatis dikembalikan penuh ke saldo pelanggan satu kali. Status akhir tidak dapat diubah lagi.'
-          : partial ? 'Isi jumlah yang BELUM terkirim. Saldo dikembalikan sebanding (dibulatkan ke bawah), satu kali, dan status akhir tidak dapat diubah lagi.'
+        message: refunds ? 'Dana pesanan (' + (item ? Fmt.rupiah(item.amount) : '') + ') akan otomatis dikembalikan 90% ke saldo pelanggan satu kali (10% biaya). Status akhir tidak dapat diubah lagi.'
+          : partial ? 'Isi jumlah yang BELUM terkirim. Saldo dikembalikan sebanding lalu dipotong 10% (dibulatkan ke bawah), satu kali, dan status akhir tidak dapat diubah lagi.'
           : to === 'in_progress' ? 'Cooldown In Progress pelanggan mulai dihitung saat status ini pertama kali dipasang.'
           : 'Perubahan dicatat di log aktivitas.',
         rows: [['Pesanan', '#' + (item ? item.short : id.slice(0, 8))], ['Status', (STATUS_LABELS[from] || from) + ' → ' + (STATUS_LABELS[to] || to)]],
@@ -4149,6 +4180,7 @@
     'platform-pick': (el) => Platform.choose(el.dataset.platform),
     'platform-toggle': () => { const g = byId('platform-grid'), t = byId('platform-toggle'); if (!g) return; g.hidden = !g.hidden; t.setAttribute('aria-expanded', g.hidden ? 'false' : 'true'); t.classList.toggle('is-closed', g.hidden); },
     'order-refill': (el) => Orders.refill(el.dataset.id),
+    'order-cancel': (el) => Orders.cancel(el.dataset.id),
     'provider-balance': () => Admin.providerBalance(),
     'provider-sync-all': () => Admin.providerSyncAll(),
     'provider-load-services': () => Admin.providerLoad(),

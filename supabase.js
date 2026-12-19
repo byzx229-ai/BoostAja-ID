@@ -608,6 +608,7 @@
     providerForward: function (p) { return callProvider({ action: 'forward', order_id: p.id }); },
     providerSync: function (p) { return callProvider({ action: 'sync', order_id: p && p.id }); },
     providerRefill: function (p) { return callProvider({ action: 'refill', order_id: p.id }); },
+    providerCancel: function (p) { return callProvider({ action: 'cancel', order_id: p.id }); },
     providerBalance: function () { return callProvider({ action: 'balance' }); },
     providerListServices: function () { return callProvider({ action: 'list_services' }); },
     providerImport: function (p) { return callProvider({ action: 'import_services', ids: p.ids, markup_percent: p.markup }); },

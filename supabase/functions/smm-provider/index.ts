@@ -96,6 +96,7 @@ const MEDAN_KEY = Deno.env.get("MEDAN_API_KEY") || "";
 const MEDAN = !!(MEDAN_ID && MEDAN_KEY);
 const MIRAI = MIRAI_ON && !MEDAN;
 const CONFIGURED = MEDAN || MIRAI || !!API_KEY;
+const MEDAN_CANCEL_PATH = (Deno.env.get("MEDAN_CANCEL_PATH") || "").trim(); // path endpoint batal Medanpedia (mis. "/cancel"); kosong = belum aktif
 const NO_REFILL = MEDAN || MIRAI; // refill otomatis belum didukung untuk penyedia ini
 
 async function medan(path: string, params: Record<string, string>): Promise<any> {
@@ -344,13 +345,37 @@ Deno.serve(async (req: Request) => {
     }
 
     // ===== Pesanan: pemilik pesanan atau panel =====
-    if (action === "forward" || action === "refill" || (action === "sync" && orderId)) {
+    if (action === "forward" || action === "refill" || action === "cancel" || (action === "sync" && orderId)) {
       if (!orderId) return fail(req, 400, "ID_INVALID", "ID pesanan wajib.");
       const o = await admin.from("orders").select("id, user_id, status, quantity, provider_order_id, provider_refill_id, provider_synced_at, refill_status").eq("id", orderId).maybeSingle();
       if (!o.data) return fail(req, 404, "NOT_FOUND", "Pesanan tidak ditemukan.");
       if (o.data.user_id !== uid && !canStatus) return fail(req, 403, "FORBIDDEN", "Bukan pesanan Anda.");
 
       if (action === "forward") return reply(req, 200, await forwardOrder(orderId));
+
+      // Pembatalan oleh pelanggan (pemilik pesanan saja). Refund 90% dihitung di database (app_apply_order_status).
+      if (action === "cancel") {
+        if (o.data.user_id !== uid) return fail(req, 403, "FORBIDDEN", "Bukan pesanan Anda.");
+        if (!["pending", "processing", "in_progress"].includes(o.data.status)) return fail(req, 400, "CANCEL_NOT_ALLOWED", "Pesanan ini sudah berstatus akhir dan tidak dapat dibatalkan.");
+        if (!o.data.provider_order_id) {
+          if (o.data.status !== "pending") return fail(req, 400, "CANCEL_NOT_ALLOWED", "Pesanan ini sedang diproses manual. Hubungi Customer Support untuk membatalkan.");
+          // Klaim atomik agar tidak bersamaan dengan pengiriman ke penyedia.
+          const c = await admin.from("orders").update({ provider_claimed_at: new Date().toISOString() })
+            .eq("id", orderId).eq("status", "pending").is("provider_order_id", null).is("provider_claimed_at", null).select("id").maybeSingle();
+          if (!c.data) return fail(req, 409, "CANCEL_BUSY", "Pesanan sedang dikirim ke penyedia. Coba lagi beberapa detik lagi.");
+          const r = await admin.rpc("app_apply_order_status", { p_id: orderId, p_status: "cancelled", p_remains: null, p_actor: uid });
+          if (r.error) return fail(req, 400, "CANCEL_FAILED", "Pembatalan gagal diproses.");
+          return reply(req, 200, { status: "cancelled", ...(r.data ?? {}) });
+        }
+        // Sudah di penyedia: harus dibatalkan di sana dulu.
+        if (!MEDAN || !MEDAN_CANCEL_PATH) return fail(req, 400, "CANCEL_UNAVAILABLE", "Pembatalan pesanan yang sudah diproses belum tersedia. Hubungi Customer Support.");
+        try { await medan(MEDAN_CANCEL_PATH.startsWith("/") ? MEDAN_CANCEL_PATH : "/" + MEDAN_CANCEL_PATH, { id: String(o.data.provider_order_id) }); }
+        catch (e) { return fail(req, 400, "CANCEL_REJECTED", e instanceof ProviderError ? e.message : "Penyedia menolak pembatalan."); }
+        // Ambil status terbaru dari penyedia (canceled / partial) dan terapkan refund.
+        await syncOrders([{ ...o.data, id: orderId }]);
+        const n = await admin.from("orders").select("status").eq("id", orderId).maybeSingle();
+        return reply(req, 200, { status: n.data?.status ?? o.data.status, requested: true });
+      }
 
       if (action === "sync") {
         const recent = o.data.provider_synced_at && Date.now() - new Date(o.data.provider_synced_at).getTime() < 30000;
