@@ -556,7 +556,7 @@ body[data-layout="app"] .main { padding-bottom: 92px; }
 .sidebar-backdrop {
   position: fixed;
   top: 0; right: 0; bottom: 0; left: 0;
-  z-index: 55;
+  z-index: 95;
   background: color-mix(in srgb, var(--bg-deep) 68%, transparent);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
@@ -566,7 +566,7 @@ body[data-layout="app"] .main { padding-bottom: 92px; }
 .sidebar {
   position: fixed;
   top: 0; bottom: 0; left: 0;
-  z-index: 60;
+  z-index: 100;
   display: flex;
   flex-direction: column;
   width: min(var(--sidebar-w), 86vw);
@@ -1174,3 +1174,6 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .field .gender-pick .gender-opt { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; margin: 0; padding: 10px 14px; min-height: 64px; }
 .field .gender-pick .gender-opt img { margin: 0; align-self: center; }
 .field .gender-pick .gender-opt span { margin: 0; padding: 0; line-height: 1.2; }
+
+/* Menu samping terbuka: dock bawah disembunyikan agar tidak menimpa menu (mobile) */
+@media (max-width: 959.98px) { body.sidebar-open .bottom-nav { transform: translateY(160%); opacity: 0; pointer-events: none; } .sidebar { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } }
