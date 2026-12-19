@@ -20,19 +20,16 @@
   var vid = document.getElementById('dep-video');
   var btn = document.getElementById('dep-video-play');
   if (!box || !vid || !btn) return;
-  var BASE = 'assets/video/tutorial-deposit-';
-  function portrait() {
-    try { return window.matchMedia('(max-width: 720px), (orientation: portrait)').matches; } catch (e) { return false; }
-  }
-  var shape = portrait() ? '9x16' : '16x9';
+  var SRC = 'assets/video/tutorial-deposit-v2.mp4';
+  var POSTER = 'assets/video/tutorial-deposit-v2.jpg';
   function apply() {
-    vid.poster = BASE + shape + '.jpg';
-    box.classList.toggle('is-portrait', shape === '9x16');
+    vid.poster = POSTER;
+    box.classList.remove('is-portrait');
   }
   apply();
   btn.addEventListener('click', function () {
     if (!vid.getAttribute('src')) {
-      vid.src = BASE + shape + '.mp4';
+      vid.src = SRC;
       vid.load();
     }
     box.classList.add('is-playing');
