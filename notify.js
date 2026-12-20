@@ -39,7 +39,7 @@
     order_completed: { icon: 'check', tone: 'green', label: 'Pesanan selesai' }, order_partial: { icon: 'warn', tone: 'orange', label: 'Pesanan sebagian' },
     order_failed: { icon: 'x', tone: 'red', label: 'Pesanan gagal' }, deposit_success: { icon: 'wallet', tone: 'green', label: 'Deposit berhasil' },
     balance_up: { icon: 'up', tone: 'green', label: 'Saldo bertambah' }, promo: { icon: 'tag', tone: 'orange', label: 'Promo' },
-    announcement: { icon: 'mega', tone: 'blue', label: 'Pengumuman' }, account: { icon: 'user', tone: 'blue', label: 'Akun' }
+    announcement: { icon: 'mega', tone: 'blue', label: 'Pengumuman' }, admin_message: { icon: 'mega', tone: 'orange', label: 'Pesan dari admin' }, account: { icon: 'user', tone: 'blue', label: 'Akun' }
   };
   function meta(kind) { return KINDS[kind] || KINDS.info; }
   function icon(kind) {
@@ -311,5 +311,126 @@
     load();
   }
 
-  window.BoostAjaNotify = { show: show, admin: admin, poll: poll, _kinds: KINDS, _state: function () { return { state: state, queue: queue.length, lite: isLite() }; } };
+
+  /* =========================================================
+     PANEL ADMIN: pesan template ke pelanggan (pesanan error / dibatalkan)
+     Pesan masuk ke menu notifikasi pelanggan lewat feed server.
+     ========================================================= */
+  var ST_LABEL = { failed: 'Gagal / error', cancelled: 'Dibatalkan', partial: 'Partial' };
+  function adminMsg(v) {
+    clr(v.body);
+    v.sub.textContent = 'Kabari pelanggan lewat notifikasi memakai template teks, misalnya saat pesanan error atau dibatalkan.';
+    var holder = h('div', 'nt-admin'); add(v.body, holder);
+    var st = { orders: [], tpls: [], order: null, raw: '', rawTitle: '' };
+    var selStatus = h('select', 'input'); [['', 'Semua (gagal, batal, partial)'], ['failed', 'Gagal / error'], ['cancelled', 'Dibatalkan'], ['partial', 'Partial']].forEach(function (o) { var op = h('option', null, o[1]); op.value = o[0]; selStatus.appendChild(op); });
+    var qIn = h('input', 'input'); qIn.type = 'search'; qIn.placeholder = 'Cari ID pesanan atau nama pelanggan'; qIn.autocomplete = 'off';
+    var list = h('div', 'nt-list');
+    var tplSel = h('select', 'input'), tTitle = h('input', 'input'), tBody = h('textarea', 'input'), count = h('span', 'muted nt-hint');
+    tTitle.type = 'text'; tTitle.maxLength = 80; tTitle.placeholder = 'Judul pesan'; tBody.rows = 5; tBody.maxLength = 300; tBody.placeholder = 'Isi pesan (maks. 300 karakter)';
+    var who = h('p', 'nt-hint muted', 'Pilih pesanan dulu.'), err = h('p', 'nt-err'); err.setAttribute('role', 'alert');
+    var hist = h('div', 'nt-list');
+
+    function resolve(t) {
+      var o = st.order || {};
+      return String(t || '').replace(/\{nama\}/g, o.nama || 'Pelanggan').replace(/\{id_pesanan\}/g, o.short ? '#' + o.short : '').replace(/\{layanan\}/g, o.layanan || 'layanan');
+    }
+    function applyTpl() {
+      var t = st.tpls.filter(function (x) { return x.id === tplSel.value; })[0];
+      if (t) { st.raw = t.body; st.rawTitle = t.title; } else { st.raw = ''; st.rawTitle = ''; }
+      if (t) { tTitle.value = resolve(st.rawTitle); tBody.value = resolve(st.raw); }
+      upd();
+    }
+    function upd() { count.textContent = tBody.value.length + '/300 karakter'; }
+    tBody.addEventListener('input', upd);
+    tplSel.addEventListener('change', applyTpl);
+
+    function drawOrders() {
+      clr(list);
+      if (!st.orders.length) { add(list, h('p', 'muted', 'Tidak ada pesanan bermasalah yang cocok.')); return; }
+      st.orders.forEach(function (o) {
+        var r = h('button', 'nt-row nt-pick' + (st.order && st.order.id === o.id ? ' is-on' : '')); r.type = 'button';
+        var info = h('div', 'nt-row__i');
+        add(info, h('strong', null, '#' + o.short + ' • ' + (ST_LABEL[o.status] || o.status)), h('span', 'muted', o.layanan + ' • ' + o.qty),
+          h('span', 'nt-row__m', o.nama + (o.username ? ' (@' + o.username + ')' : '') + ' • ' + fdate(o.at)));
+        add(r, info);
+        r.addEventListener('click', function () {
+          st.order = o; who.textContent = 'Penerima: ' + o.nama + ' • Pesanan #' + o.short; drawOrders();
+          if (tplSel.value) applyTpl(); else if (!tTitle.value && !tBody.value) { upd(); }
+          else if (st.raw) { tTitle.value = resolve(st.rawTitle); tBody.value = resolve(st.raw); upd(); }
+        });
+        add(list, r);
+      });
+    }
+    function loadOrders() {
+      clr(list); add(list, h('p', 'muted', 'Memuat...'));
+      B().siteRpc('admin_msg_orders', { p_status: selStatus.value || null, p_q: qIn.value.trim() || null })
+        .then(function (d) { st.orders = d || []; drawOrders(); })
+        .catch(function (e) { clr(list); add(list, h('p', 'muted', (e && e.message) || 'Tidak dapat dimuat.')); });
+    }
+    function loadTpls(keep) {
+      B().siteRpc('admin_msg_templates').then(function (d) {
+        st.tpls = d || []; var cur = keep || tplSel.value; clr(tplSel);
+        var op0 = h('option', null, 'Tulis sendiri (tanpa template)'); op0.value = ''; tplSel.appendChild(op0);
+        st.tpls.forEach(function (t) { var op = h('option', null, t.name); op.value = t.id; tplSel.appendChild(op); });
+        if (cur && st.tpls.some(function (t) { return t.id === cur; })) tplSel.value = cur;
+      }).catch(function () {});
+    }
+    function loadHist() {
+      B().siteRpc('admin_message_history').then(function (d) {
+        clr(hist); if (!(d || []).length) { add(hist, h('p', 'muted', 'Belum ada pesan terkirim.')); return; }
+        d.forEach(function (m) {
+          var r = h('div', 'nt-row'), info = h('div', 'nt-row__i');
+          add(info, h('strong', null, m.title), h('span', 'muted', m.body), h('span', 'nt-row__m', fdate(m.at) + ' • untuk ' + m.untuk + (m.order ? ' • #' + m.order : '')));
+          add(r, info); add(hist, r);
+        });
+      }).catch(function () { clr(hist); });
+    }
+
+    /* kartu 1: pilih pesanan */
+    var c1 = h('section', 'card nt-card'); add(c1, h('h3', 'nt-h', '1. Pilih Pesanan'));
+    var g1 = h('div', 'nt-grid'); add(g1, field('Status', selStatus), field('Cari', qIn));
+    var go = btn('Cari', 'btn--primary'); go.addEventListener('click', loadOrders);
+    qIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadOrders(); } });
+    selStatus.addEventListener('change', loadOrders);
+    add(c1, g1, add(h('div', 'nt-actions'), go), list); add(holder, c1);
+
+    /* kartu 2: template + kirim */
+    var c2 = h('section', 'card nt-card'); add(c2, h('h3', 'nt-h', '2. Pilih Template & Kirim'));
+    add(c2, h('p', 'muted nt-hint', 'Kode {nama}, {id_pesanan}, {layanan} otomatis diganti sesuai pesanan yang dipilih. Teks boleh diubah sebelum dikirim.'), who);
+    add(c2, field('Template', tplSel), field('Judul', tTitle), field('Isi pesan', tBody), count, err);
+    var send = btn('Kirim ke Pelanggan', 'btn--primary'), saveNew = btn('Simpan sebagai template baru'), upTpl = btn('Perbarui template ini'), delTpl = btn('Hapus template');
+    send.addEventListener('click', function () {
+      err.textContent = '';
+      if (!st.order) { err.textContent = 'Pilih pesanan dulu.'; return; }
+      var t = tTitle.value.trim(), b = tBody.value.trim();
+      if (t.length < 3 || t.length > 80) { err.textContent = 'Judul 3-80 karakter.'; return; }
+      if (b.length < 3 || b.length > 300) { err.textContent = 'Isi pesan 3-300 karakter.'; return; }
+      send.disabled = true;
+      B().siteRpc('admin_message_send', { p_user_id: st.order.user_id, p_order_id: st.order.id, p_title: t, p_body: b })
+        .then(function () { send.disabled = false; toastU('success', 'Terkirim', 'Pesan masuk ke notifikasi ' + st.order.nama + '.'); loadHist(); })
+        .catch(function (e) { send.disabled = false; err.textContent = (e && e.message) || 'Gagal mengirim.'; });
+    });
+    function saveTpl(id) {
+      err.textContent = '';
+      var name = id ? (st.tpls.filter(function (x) { return x.id === id; })[0] || {}).name : window.prompt('Nama template (3-60 karakter):');
+      if (!name) return;
+      // simpan teks mentah dengan kode {nama} dll. Jika teks sudah berisi nama asli, owner mengedit manual.
+      B().siteRpc('admin_msg_template_save', { p_id: id || null, p_name: name, p_title: tTitle.value.trim(), p_body: tBody.value.trim() })
+        .then(function (nid) { toastU('success', 'Tersimpan', 'Template diperbarui.'); loadTpls(nid); })
+        .catch(function (e) { err.textContent = (e && e.message) || 'Gagal menyimpan (hanya Owner).'; });
+    }
+    saveNew.addEventListener('click', function () { saveTpl(null); });
+    upTpl.addEventListener('click', function () { if (!tplSel.value) { err.textContent = 'Pilih template dulu.'; return; } saveTpl(tplSel.value); });
+    delTpl.addEventListener('click', function () {
+      if (!tplSel.value) { err.textContent = 'Pilih template dulu.'; return; }
+      if (!window.confirm('Hapus template ini?')) return;
+      B().siteRpc('admin_msg_template_delete', { p_id: tplSel.value }).then(function () { tplSel.value = ''; loadTpls(''); }).catch(function (e) { err.textContent = (e && e.message) || 'Gagal menghapus (hanya Owner).'; });
+    });
+    add(c2, add(h('div', 'nt-actions'), send), h('p', 'muted nt-hint', 'Kelola template (khusus Owner):'), add(h('div', 'nt-actions'), saveNew, upTpl, delTpl)); add(holder, c2);
+
+    var c3 = h('section', 'card nt-card'); add(c3, h('h3', 'nt-h', 'Riwayat Pesan Terkirim'), hist); add(holder, c3);
+    loadTpls(''); loadOrders(); loadHist(); upd();
+  }
+
+  window.BoostAjaNotify = { show: show, admin: admin, adminMsg: adminMsg, poll: poll, _kinds: KINDS, _state: function () { return { state: state, queue: queue.length, lite: isLite() }; } };
 })();

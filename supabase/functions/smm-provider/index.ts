@@ -353,7 +353,7 @@ Deno.serve(async (req: Request) => {
 
       if (action === "forward") return reply(req, 200, await forwardOrder(orderId));
 
-      // Pembatalan oleh pelanggan (pemilik pesanan saja). Refund 90% dihitung di database (app_apply_order_status).
+      // Pembatalan oleh pelanggan (pemilik pesanan saja). Refund 99% dihitung di database (app_apply_order_status).
       if (action === "cancel") {
         if (o.data.user_id !== uid) return fail(req, 403, "FORBIDDEN", "Bukan pesanan Anda.");
         if (!["pending", "processing", "in_progress"].includes(o.data.status)) return fail(req, 400, "CANCEL_NOT_ALLOWED", "Pesanan ini sudah berstatus akhir dan tidak dapat dibatalkan.");

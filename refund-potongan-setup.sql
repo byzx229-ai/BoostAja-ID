@@ -1,7 +1,7 @@
 -- =====================================================================
--- BoostAja.ID - Refund otomatis dengan potongan 10%
---   Pesanan dibatalkan / gagal (error) / partial: pelanggan menerima 90% dari bagian yang tidak terkirim,
---   10% menjadi biaya BoostAja. Berlaku untuk semua jalur (admin, sinkron penyedia, pembatalan pelanggan).
+-- BoostAja.ID - Refund otomatis dengan potongan 1%
+--   Pesanan dibatalkan / gagal (error) / partial: pelanggan menerima 99% dari bagian yang tidak terkirim,
+--   1% menjadi biaya BoostAja. Berlaku untuk semua jalur (admin, sinkron penyedia, pembatalan pelanggan).
 -- Aman dijalankan ulang. Tidak menyentuh RLS.
 -- =====================================================================
 create or replace function public.app_apply_order_status(p_id uuid, p_status text, p_remains integer, p_actor uuid)
@@ -9,7 +9,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   o public.orders; v_status text := case when p_status = 'canceled' then 'cancelled' else p_status end;
   v_refund numeric := 0; v_gross numeric := 0; v_refunding boolean := false;
-  v_back numeric := 0.90;   -- bagian yang dikembalikan ke pelanggan (90%)
+  v_back numeric := 0.99;   -- bagian yang dikembalikan ke pelanggan (99%)
 begin
   if v_status not in ('pending','processing','in_progress','completed','partial','failed','cancelled') then raise exception 'STATUS_INVALID'; end if;
   select * into o from public.orders where id = p_id for update;
@@ -37,7 +37,7 @@ begin
   if v_refunding and v_refund > 0 then
     insert into public.wallet_transactions (user_id, transaction_type, amount, status, reference_id, description)
     values (o.user_id, 'refund', v_refund, 'completed', 'refund:' || o.id::text,
-            'Pengembalian dana pesanan #' || left(o.id::text, 8) || ' (90% dari ' || v_gross::bigint || ')');
+            'Pengembalian dana pesanan #' || left(o.id::text, 8) || ' (99% dari ' || v_gross::bigint || ')');
     if p_actor is not null then
       perform public.app_audit(p_actor, 'order_refund', o.id::text,
         jsonb_build_object('status', v_status, 'amount', v_refund, 'gross', v_gross, 'remains', p_remains));

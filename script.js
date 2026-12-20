@@ -69,6 +69,7 @@
     achievements: { title: 'Achievements', access: 'auth' },
     'admin-achievements': { title: 'Kelola Achievements', access: 'auth', admin: true, owner: true },
     'admin-notify': { title: 'Kelola Notifikasi', access: 'auth', admin: true, owner: true },
+    'admin-message': { title: 'Pesan ke Pelanggan', access: 'auth', admin: true, perms: ['orders.manage', 'orders.status'] },
     explorer: { title: 'Service Explorer', access: 'mixed' },
     'admin-onboarding': { title: 'Kelola Onboarding', access: 'auth', admin: true, owner: true },
     receipts: { title: 'Receipt Saya', access: 'auth' },
@@ -1581,10 +1582,10 @@
     },
     async cancel(id) {
       const o = State.orders.items.find((x) => x.uuid === id);
-      const back = o && Number.isFinite(o.amount) ? Math.floor(o.amount * 0.9) : null;
+      const back = o && Number.isFinite(o.amount) ? Math.floor(o.amount * 0.99) : null;
       const yes = await Modal.confirm({
         title: 'Batalkan pesanan?',
-        message: 'Pesanan akan dibatalkan dan saldo dikembalikan 90% dari harga pesanan (10% biaya pembatalan). Bagian yang sudah terkirim tidak dikembalikan. Tindakan ini tidak dapat dibatalkan.',
+        message: 'Pesanan akan dibatalkan dan saldo dikembalikan 99% dari harga pesanan (1% biaya pembatalan). Bagian yang sudah terkirim tidak dikembalikan. Tindakan ini tidak dapat dibatalkan.',
         rows: o ? [['Pesanan', '#' + o.id], ['Target', o.target]].concat(back != null ? [['Saldo kembali', Fmt.rupiah(back)]] : []) : [],
         confirmText: 'Ya, Batalkan'
       });
@@ -1592,7 +1593,7 @@
       try {
         const r = await Api.providerCancel({ id: id });
         if (r && r.requested && r.status !== 'cancelled' && r.status !== 'partial') Toast.success('Permintaan dikirim', 'Pembatalan sedang diproses penyedia. Status akan diperbarui otomatis.');
-        else Toast.success('Pesanan dibatalkan', 'Saldo sudah dikembalikan (90%).');
+        else Toast.success('Pesanan dibatalkan', 'Saldo sudah dikembalikan (99%).');
         State.orders.attempted = false;
         Orders.load(true);
         Api.me().then((fresh) => { if (fresh && fresh.user) Session.set(fresh.user); }).catch(() => {});
@@ -2980,8 +2981,8 @@
       const qty = item && Number.isFinite(item.quantity) ? item.quantity : null;
       const yes = await Modal.confirm({
         title: 'Ubah status pesanan?',
-        message: refunds ? 'Dana pesanan (' + (item ? Fmt.rupiah(item.amount) : '') + ') akan otomatis dikembalikan 90% ke saldo pelanggan satu kali (10% biaya). Status akhir tidak dapat diubah lagi.'
-          : partial ? 'Isi jumlah yang BELUM terkirim. Saldo dikembalikan sebanding lalu dipotong 10% (dibulatkan ke bawah), satu kali, dan status akhir tidak dapat diubah lagi.'
+        message: refunds ? 'Dana pesanan (' + (item ? Fmt.rupiah(item.amount) : '') + ') akan otomatis dikembalikan 99% ke saldo pelanggan satu kali (1% biaya). Status akhir tidak dapat diubah lagi.'
+          : partial ? 'Isi jumlah yang BELUM terkirim. Saldo dikembalikan sebanding lalu dipotong 1% (dibulatkan ke bawah), satu kali, dan status akhir tidak dapat diubah lagi.'
           : to === 'in_progress' ? 'Cooldown In Progress pelanggan mulai dihitung saat status ini pertama kali dipasang.'
           : 'Perubahan dicatat di log aktivitas.',
         rows: [['Pesanan', '#' + (item ? item.short : id.slice(0, 8))], ['Status', (STATUS_LABELS[from] || from) + ' → ' + (STATUS_LABELS[to] || to)]],
@@ -4115,7 +4116,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'admin-notify', 'explorer', 'admin-onboarding', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'admin-notify', 'admin-message', 'explorer', 'admin-onboarding', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = {
