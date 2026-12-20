@@ -1004,7 +1004,7 @@
   /* ---------------- DEPOSIT VIA ADMIN (kode voucher) ---------------- */
   var WA_NUM = '6289674334587';
   var WST = {
-    waiting: ['Menunggu konfirmasi', 'warn'], voucher_ready: ['Voucher siap ditukar', 'info'],
+    waiting: ['Menunggu konfirmasi', 'warn'], paid_claimed: ['Menunggu dicek admin', 'info'], voucher_ready: ['Voucher siap ditukar', 'info'],
     redeemed: ['Selesai', 'ok'], expired: ['Waktu konfirmasi habis', 'bad'], cancelled: ['Dibatalkan', 'bad']
   };
   var waTimer = null, waPoll = null;
@@ -1051,8 +1051,17 @@
       b.addEventListener('click', function () { amt.value = String(n); upd(); });
       add(chips, b);
     });
+    var method = 'voucher', mBox = h('div', 'chip-row'); mBox.hidden = true;
+    var mQ = h('button', 'chip', 'Bayar via QRIS'), mV = h('button', 'chip', 'Lewat chat WhatsApp admin'); mQ.type = mV.type = 'button';
+    function setMethod(m) {
+      method = m; mQ.classList.toggle('is-active', m === 'qris'); mV.classList.toggle('is-active', m !== 'qris');
+      v.sub.textContent = m === 'qris' ? 'Bayar ke QRIS, lalu admin mengecek dan menambah saldo. Biaya penanganan 0,7%.' : 'Isi saldo lewat admin dengan kode voucher. Biaya penanganan 0,7%.';
+    }
+    mQ.addEventListener('click', function () { setMethod('qris'); }); mV.addEventListener('click', function () { setMethod('voucher'); });
+    add(mBox, mQ, mV);
+    B().siteRpc('qris_manual_info').then(function (c) { if (c && c.enabled === true) { mBox.hidden = false; setMethod('qris'); } }).catch(function () { /* tanpa QRIS: tetap jalur chat admin */ });
     var go = btn('Konfirmasi Deposit', 'btn--primary btn--block btn--lg'); go.type = 'submit';
-    add(form, field('Jumlah Deposit (Rp)', amt, 'wa-amt', 'Minimal Rp1.000. Saldo masuk 100% sesuai nominal, biaya penanganan ditambahkan ke total bayar.'), chips, sum, go);
+    add(form, mBox, field('Jumlah Deposit (Rp)', amt, 'wa-amt', 'Minimal Rp1.000. Saldo masuk 100% sesuai nominal, biaya penanganan ditambahkan ke total bayar.'), chips, sum, go);
     var hist = h('div', 'hl-hist');
     add(v.body, form, h('h4', 'hl-sub', 'Riwayat Deposit via Admin'), hist);
 
@@ -1063,13 +1072,13 @@
       var f = waFee(a), M = UI().Modal;
       var run = function () {
         go.disabled = true;
-        B().siteRpc('create_wa_deposit', { p_amount: a }).then(function (d) {
-          ok('Deposit dibuat', 'Kode deposit ' + d.code + '. Segera konfirmasi lewat WhatsApp admin.');
+        B().siteRpc(method === 'qris' ? 'create_qris_deposit' : 'create_wa_deposit', { p_amount: a }).then(function (d) {
+          ok('Deposit dibuat', method === 'qris' ? 'Kode deposit ' + d.code + '. Bayar sesuai total, lalu tekan Saya sudah bayar.' : 'Kode deposit ' + d.code + '. Segera konfirmasi lewat WhatsApp admin.');
           BA_GO('deposit-wa/' + d.code);
         }).catch(function (e2) { err(e2, 'Deposit gagal dibuat'); }).then(function () { go.disabled = false; });
       };
       if (M && M.confirm) M.confirm({
-        title: 'Konfirmasi deposit?', message: 'Setelah dikonfirmasi kamu mendapat kode deposit dan punya waktu 1 jam untuk menghubungi admin lewat WhatsApp.',
+        title: 'Konfirmasi deposit?', message: method === 'qris' ? 'Setelah dikonfirmasi kamu mendapat total bayar yang pasti (ditambah kode unik 1-99 yang ikut masuk ke saldo) dan QRIS untuk dibayar dalam 1 jam.' : 'Setelah dikonfirmasi kamu mendapat kode deposit dan punya waktu 1 jam untuk menghubungi admin lewat WhatsApp.',
         rows: [['Nominal deposit', rp(a)], ['Biaya penanganan 0,7%', rp(f)], ['Total bayar', rp(a + f)], ['Saldo masuk', rp(a)]], confirmText: 'Konfirmasi'
       }).then(function (y) { if (y) run(); }); else run();
     });
@@ -1094,14 +1103,14 @@
     var holder = h('div');
     add(v.body, holder);
 
-    function draw(d, wa) {
+    function draw(d, wa, cfg) {
       clr(holder);
       var k = WST[d.status] || [d.status, 'info'];
       var open = d.status === 'waiting', t0 = Date.parse(d.expires_at);
       var top = h('div', 'card hl-card dep-wa-top');
       var tl = h('div', 'dep-wa-timer');
       var tv = h('strong', null, '--:--');
-      if (open) add(tl, h('span', null, 'Konfirmasi ke admin via WhatsApp paling lama dalam '), tv);
+      if (open) add(tl, h('span', null, d.method === 'qris' ? 'Bayar paling lama dalam ' : 'Konfirmasi ke admin via WhatsApp paling lama dalam '), tv);
       else if (d.status === 'expired') add(tl, h('span', null, 'Waktu konfirmasi sudah habis. Jika kamu sudah membayar, tetap hubungi admin dengan kode ini.'));
       else add(tl, h('span', null, k[0]));
       var codeRow = h('div', 'dep-wa-code');
@@ -1119,10 +1128,11 @@
       }
 
       var sum = h('dl', 'deposit-summary card hl-card');
-      [['Nominal deposit', rp(d.amount)], ['Biaya penanganan 0,7%', rp(d.fee)], ['Total bayar', rp(d.total), 'deposit-summary__total'], ['Saldo masuk', rp(d.amount), 'deposit-summary__credit']].forEach(function (r) {
+      (d.method === 'qris' ? [['Nominal deposit', rp(d.amount)], ['Biaya penanganan 0,7%', rp(d.fee)], ['Kode unik (ikut masuk saldo)', rp(d.unique_code)], ['Total bayar', rp(d.total), 'deposit-summary__total'], ['Saldo masuk', rp(d.amount + d.unique_code), 'deposit-summary__credit']] : [['Nominal deposit', rp(d.amount)], ['Biaya penanganan 0,7%', rp(d.fee)], ['Total bayar', rp(d.total), 'deposit-summary__total'], ['Saldo masuk', rp(d.amount), 'deposit-summary__credit']]).forEach(function (r) {
         add(sum, add(h('div', r[2] || null), h('dt', null, r[0]), h('dd', null, r[1])));
       });
       add(holder, sum);
+      if (d.method === 'qris') { drawQris(d, wa, cfg); return; }
 
       if (d.status === 'waiting' || d.status === 'expired' || d.status === 'voucher_ready') {
         var a = h('a', 'btn btn--primary btn--block btn--lg');
@@ -1157,19 +1167,58 @@
       add(holder, back);
     }
 
+    function drawQris(d, wa, cfg) {
+      cfg = cfg || {};
+      var openPay = d.status === 'waiting' || d.status === 'expired';
+      if (openPay) {
+        var qc = h('section', 'card hl-card dep-qris');
+        add(qc, h('h3', null, 'Bayar dengan QRIS'));
+        if (cfg.image) {
+          var im = h('img', 'dep-qris__img'); im.src = cfg.image; im.alt = 'QRIS pembayaran'; im.loading = 'lazy';
+          im.style.cssText = 'display:block;width:100%;max-width:320px;margin:8px auto;border-radius:12px;background:#fff';
+          add(qc, im);
+        } else add(qc, h('p', 'muted', 'QRIS belum dipasang admin. Hubungi admin lewat WhatsApp.'));
+        if (cfg.name) add(qc, h('p', 'muted hl-note', 'Atas nama ' + cfg.name));
+        add(qc, h('p', null, 'Scan dengan e-wallet atau m-banking, lalu bayar tepat ' + rp(d.total) + '. Nominal harus sama persis agar admin bisa mencocokkan.'));
+        add(holder, qc);
+        var note = input('text', 60, 'Nama pengirim atau e-wallet (opsional)'); note.setAttribute('aria-label', 'Nama pengirim');
+        var claim = btn('Saya sudah bayar', 'btn--primary btn--block btn--lg', function () {
+          claim.disabled = true;
+          B().siteRpc('claim_qris_paid', { p_code: d.code, p_note: note.value.trim() || null }).then(function () { ok('Terkirim', 'Admin akan mengecek pembayaranmu.'); state.d = null; refresh(); })
+            .catch(function (e) { claim.disabled = false; err(e, 'Gagal mengirim'); });
+        });
+        var fc = h('div', 'card hl-card'); add(fc, field('Nama pengirim', note, 'qris-note', 'Membantu admin menemukan pembayaranmu. Tekan tombol hanya setelah benar-benar membayar.'), claim);
+        add(holder, fc);
+      } else if (d.status === 'paid_claimed') {
+        var pc = h('section', 'card hl-card');
+        add(pc, h('h3', null, 'Pembayaran sedang dicek'), h('p', null, 'Admin akan mencocokkan pembayaran ' + rp(d.total) + ' dengan mutasi. Saldo ' + rp(d.amount + d.unique_code) + ' masuk setelah dikonfirmasi. Halaman ini diperbarui otomatis.'));
+        var a2 = h('a', 'btn btn--ghost btn--block', 'Hubungi Admin via WhatsApp');
+        a2.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Deposit QRIS kode ' + d.code + ' sudah dibayar ' + rp(d.total)); a2.target = '_blank'; a2.rel = 'noopener noreferrer';
+        add(pc, a2); add(holder, pc);
+      } else if (d.status === 'redeemed') {
+        add(holder, add(h('section', 'card hl-card'), h('h3', null, 'Deposit berhasil'), h('p', null, 'Saldo ' + rp(d.amount + d.unique_code) + ' sudah masuk ke akunmu.')));
+      }
+      if (d.status === 'waiting') {
+        add(holder, btn('Batalkan Deposit', 'btn--danger-ghost btn--sm', function () {
+          B().siteRpc('cancel_wa_deposit', { p_code: d.code }).then(function () { ok('Deposit dibatalkan', ''); state.d = null; refresh(); }).catch(function (e) { err(e, 'Gagal membatalkan'); });
+        }));
+      }
+      var bk = h('a', 'btn btn--ghost btn--sm', 'Kembali ke Deposit'); bk.href = '#deposit-wa'; add(holder, bk);
+    }
+
     function refresh() {
-      return Promise.all([B().siteRpc('my_wa_deposit', { p_code: code }), waNumber()]).then(function (r) {
+      return Promise.all([B().siteRpc('my_wa_deposit', { p_code: code }), waNumber(), B().siteRpc('qris_manual_info').catch(function () { return {}; })]).then(function (r) {
         var d = r[0], st = Date.parse(d.server_time);
         if (isFinite(st)) state.offset = st - Date.now();
         var changed = !state.d || state.d.status !== d.status;
         state.d = d;
-        if (changed) { waStop(); draw(d, r[1]); startPoll(); }
+        if (changed) { waStop(); draw(d, r[1], r[2]); startPoll(); }
         if (d.status === 'redeemed' && UI().refreshBalance) UI().refreshBalance();
       }).catch(function (e) { clr(holder); err(e, 'Deposit gagal dimuat'); add(holder, empty('Deposit tidak ditemukan', 'Periksa kode deposit atau kembali ke halaman Deposit.')); });
     }
     function startPoll() {
       if (waPoll) clearInterval(waPoll);
-      if (state.d && (state.d.status === 'waiting' || state.d.status === 'voucher_ready')) {
+      if (state.d && (state.d.status === 'waiting' || state.d.status === 'voucher_ready' || state.d.status === 'paid_claimed')) {
         waPoll = setInterval(function () {
           if (!/^#deposit-wa\//.test(BA_HASH())) { waStop(); return; }
           refresh();
@@ -1185,12 +1234,13 @@
   function renderAdminWaDeposits(v) {
     waStop();
     clr(v.body);
+    add(v.body, qrisSettingsCard());
     var bar = h('div', 'card hl-card');
     var q = input('search', 40, 'Cari kode deposit, kode voucher, atau nama pelanggan');
     q.setAttribute('aria-label', 'Cari deposit');
     add(bar, q);
     var chips = h('div', 'chip-row chip-row--scroll');
-    var CH = [['', 'Semua'], ['waiting', 'Menunggu'], ['voucher_ready', 'Voucher siap'], ['redeemed', 'Selesai'], ['expired', 'Kedaluwarsa'], ['cancelled', 'Dibatalkan']];
+    var CH = [['', 'Semua'], ['waiting', 'Menunggu'], ['paid_claimed', 'Sudah bayar (QRIS)'], ['voucher_ready', 'Voucher siap'], ['redeemed', 'Selesai'], ['expired', 'Kedaluwarsa'], ['cancelled', 'Dibatalkan']];
     CH.forEach(function (c) {
       var b = h('button', 'chip' + (wafilter === c[0] ? ' is-active' : ''), c[1]); b.type = 'button'; b.dataset.st = c[0];
       b.addEventListener('click', function () { wafilter = c[0]; [].forEach.call(chips.children, function (x) { x.classList.toggle('is-active', x.dataset.st === wafilter); }); load(); });
@@ -1217,6 +1267,20 @@
       load(true);
     }, 20000);
   }
+  function qrisSettingsCard() {
+    var c = h('section', 'card hl-card');
+    add(c, h('h3', null, 'Pengaturan QRIS (konfirmasi manual)'), h('p', 'muted hl-note', 'Unggah gambar QRIS statis ke folder assets di GitHub (mis. assets/qris-static.png), tulis path-nya di bawah, lalu nyalakan. Selama mati, pelanggan hanya melihat jalur chat admin.'));
+    var img = input('text', 160, 'assets/qris-static.png'), nm = input('text', 40, 'Nama merchant (opsional)');
+    var en = h('input'); en.type = 'checkbox'; var lab = h('label', 'nt-sw'); add(lab, h('span', null, 'Aktifkan deposit QRIS manual'), en);
+    var save = btn('Simpan', 'btn--primary btn--sm', function () {
+      save.disabled = true;
+      B().siteRpc('admin_qris_set', { p_enabled: en.checked, p_image: img.value.trim(), p_name: nm.value.trim() })
+        .then(function () { ok('Tersimpan', en.checked ? 'Deposit QRIS aktif.' : 'Deposit QRIS nonaktif.'); }).catch(function (e) { err(e, 'Gagal menyimpan'); }).then(function () { save.disabled = false; });
+    });
+    add(c, field('Path gambar QRIS', img, 'qris-img', 'Berupa assets/nama-file atau alamat https.'), field('Nama merchant', nm, 'qris-name'), lab, save);
+    B().siteRpc('qris_manual_info').then(function (x) { if (x) { img.value = x.image || ''; nm.value = x.name || ''; en.checked = x.enabled === true; } }).catch(function () { /* biarkan kosong */ });
+    return c;
+  }
   function waRow(r, reload) {
     var k = WST[r.status] || [r.status, 'info'];
     var row = h('div', 'card hl-row hl-row--col');
@@ -1224,13 +1288,31 @@
     add(row, h('div', null, 'Pelanggan: ' + r.user_name + (r.username ? ' (@' + r.username + ')' : '') + (r.phone ? ' • ' + r.phone : '')),
       h('div', 'muted', 'Total bayar ' + rp(r.total) + ' (biaya ' + rp(r.fee) + ') • ' + dt(r.created_at)));
     var act = h('div', 'hl-actions');
-    if (r.voucher_code) {
+    if (r.method === 'qris') {
+      add(row, h('div', 'muted', 'QRIS • kode unik ' + rp(r.unique_code) + (r.payer_note ? ' • pengirim: ' + r.payer_note : '') + (r.claimed_at ? ' • klaim bayar ' + dt(r.claimed_at) : ' • belum menekan Sudah bayar')));
+      if (r.status === 'redeemed') add(row, h('div', 'dep-wa-vc', 'Saldo ' + rp(r.amount + r.unique_code) + ' sudah dimasukkan'));
+      else if (r.status !== 'cancelled') {
+        add(act, btn('Konfirmasi & Tambah Saldo', 'btn--primary btn--sm', function (ev) {
+          var b = ev.currentTarget, M = UI().Modal;
+          var run = function () {
+            b.disabled = true;
+            B().siteRpc('admin_confirm_qris_deposit', { p_id: r.id }).then(function () { ok('Saldo ditambahkan', rp(r.amount + r.unique_code) + ' untuk ' + r.user_name); reload(); })
+              .catch(function (e) { b.disabled = false; err(e, 'Gagal menambah saldo'); });
+          };
+          if (M && M.confirm) M.confirm({ title: 'Tambah saldo?', message: 'Pastikan uang ' + rp(r.total) + ' dari ' + r.user_name + ' sudah masuk di mutasi. Saldo ' + rp(r.amount + r.unique_code) + ' langsung ditambahkan dan tidak bisa dibatalkan dari sini.', confirmText: 'Tambah Saldo' }).then(function (y) { if (y) run(); });
+          else run();
+        }), btn('Batalkan', 'btn--danger-ghost btn--sm', function (ev) {
+          var b = ev.currentTarget; b.disabled = true;
+          B().siteRpc('admin_cancel_qris_deposit', { p_id: r.id }).then(function () { ok('Dibatalkan', r.code); reload(); }).catch(function (e) { b.disabled = false; err(e, 'Gagal membatalkan'); });
+        }));
+      }
+    } else if (r.voucher_code) {
       add(row, h('div', 'dep-wa-vc', 'Kode voucher: ' + r.voucher_code));
       add(act, btn('Salin Voucher', 'btn--primary btn--sm', function () { copyText(r.voucher_code, 'Kode voucher'); }),
         btn('Salin Pesan WA', 'btn--ghost btn--sm', function () {
           copyText('Deposit ' + r.code + ' sudah dicek. Kode voucher kamu: ' + r.voucher_code + '\nBuka menu Tukar Voucher di BoostAja.ID dan masukkan kode ini untuk menambah saldo ' + rp(r.amount) + '.', 'Pesan WA');
         }));
-    } else if (r.status !== 'cancelled') {
+    } else if (r.status !== 'cancelled' && r.method !== 'qris') {
       add(act, btn('Buat Kode Voucher', 'btn--primary btn--sm', function (ev) {
         var b = ev.currentTarget, M = UI().Modal;
         var run = function () {
