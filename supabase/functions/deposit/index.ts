@@ -185,6 +185,15 @@ async function handleStatus(req: Request, userId: string, body: Record<string, u
 async function handleWebhook(req: Request) {
   const provider = getProvider();
   if (!provider || !provider.isConfigured()) {
+    // Diagnosis aman: hanya nama provider, panjang, dan status ada/tidak. Nilai rahasia TIDAK dicatat.
+    const pp = Deno.env.get("PAYMENT_PROVIDER");
+    const qs = (Deno.env.get("QRIS_STATIC") || "").trim();
+    const bs = (Deno.env.get("BRIDGE_SECRET") || "").trim();
+    console.warn("[deposit] provider belum aktif:", JSON.stringify({
+      PAYMENT_PROVIDER: pp == null ? "(tidak ada)" : pp, provider_dikenal: !!provider,
+      QRIS_STATIC_ada: qs.length > 0, QRIS_STATIC_awalan_benar: qs.startsWith("000201"), QRIS_STATIC_panjang: qs.length,
+      BRIDGE_SECRET_ada: bs.length > 0, BRIDGE_SECRET_panjang: bs.length,
+    }));
     return fail(req, 503, "PROVIDER_NOT_CONFIGURED", "Provider belum dikonfigurasi.");
   }
   const raw = await req.text();
