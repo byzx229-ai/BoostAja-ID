@@ -61,7 +61,7 @@
     var type = o.type || (kind === 'error' || kind === 'order_failed' ? 'error' : kind === 'warning' || kind === 'order_partial' ? 'warning' : 'info');
     var ms = o.ms === undefined ? null : Number(o.ms);
     return {
-      kind: kind, type: type, title: clip(o.title, 90), message: clip(o.message, 320), href: /^#[a-z0-9\-\/:_]+$/i.test(o.href || '') ? o.href : '',
+      kind: kind, type: type, title: clip(o.title, 90), message: clip(o.message, 620), href: /^#[a-z0-9\-\/:_]+$/i.test(o.href || '') ? o.href : '',
       hrefLabel: clip(o.hrefLabel || 'Lihat', 24), endsAt: o.endsAt || null, ms: ms, bell: !!o.bell, at: Date.now()
     };
   }
@@ -214,7 +214,7 @@
       ev.forEach(function (e) {
         if (!e || !e.id || seen.indexOf(e.id) >= 0) return;
         seen.push(e.id);
-        show({ kind: e.kind, title: e.title, message: e.body, href: e.href, endsAt: e.ends_at, bell: true, hrefLabel: e.href === '#orders' ? 'Lihat pesanan' : e.href === '#transactions' ? 'Lihat riwayat' : 'Lihat' });
+        show({ kind: e.kind, title: e.title, message: e.body, href: e.href, endsAt: e.ends_at, bell: true, hrefLabel: e.cta_label ? e.cta_label : e.href === '#orders' ? 'Lihat pesanan' : e.href === '#transactions' ? 'Lihat riwayat' : 'Lihat' });
       });
       setSeen(user, seen);
       if (d.now) { var t = new Date(d.now).getTime(); if (!isNaN(t)) setSince(user, new Date(t - 5000).toISOString()); }
@@ -275,20 +275,23 @@
       var kind = h('select', 'input'); [['announcement', 'Pengumuman'], ['promo', 'Promo']].forEach(function (o) { var op = h('option', null, o[1]); op.value = o[0]; kind.appendChild(op); });
       var target = h('select', 'input'); Object.keys(TARGET).forEach(function (k) { var op = h('option', null, TARGET[k]); op.value = k; target.appendChild(op); });
       var title = h('input', 'input'); title.type = 'text'; title.maxLength = 80; title.placeholder = 'Judul singkat';
-      var body = h('textarea', 'input'); body.rows = 3; body.maxLength = 300; body.placeholder = 'Isi pengumuman (maks. 300 karakter)';
+      var body = h('textarea', 'input'); body.rows = 4; body.maxLength = 600; body.placeholder = 'Isi pengumuman (maks. 600 karakter)';
+      var ctaDest = h('select', 'input'); [['', 'Tanpa tombol'], ['#order', 'Buat Pesanan'], ['#deposit', 'Deposit'], ['#orders', 'Riwayat Pesanan'], ['#referral', 'Referal'], ['#voucher', 'Tukar Voucher'], ['#faq', 'Pertanyaan Umum']].forEach(function (o) { var op = h('option', null, o[1]); op.value = o[0]; ctaDest.appendChild(op); });
+      var ctaLab = h('input', 'input'); ctaLab.type = 'text'; ctaLab.maxLength = 24; ctaLab.placeholder = 'Teks tombol, mis. Pesan Sekarang';
       var ends = h('input', 'input'); ends.type = 'datetime-local';
       var err = h('p', 'nt-err'); err.setAttribute('role', 'alert');
-      var grid = h('div', 'nt-grid'); add(grid, field('Jenis', kind), field('Penerima', target), field('Judul', title), field('Berakhir (opsional, untuk hitung mundur promo)', ends));
+      var grid = h('div', 'nt-grid'); add(grid, field('Jenis', kind), field('Penerima', target), field('Judul', title), field('Berakhir (opsional, untuk hitung mundur promo)', ends), field('Tombol ke halaman', ctaDest), field('Teks tombol', ctaLab));
       var send = btn('Kirim Sekarang', 'btn--primary'), prev = btn('Pratinjau');
-      prev.addEventListener('click', function () { if (title.value.trim().length >= 3) show({ kind: kind.value, title: title.value.trim(), message: body.value.trim(), endsAt: ends.value ? new Date(ends.value).toISOString() : null, ms: 6000 }); else err.textContent = 'Isi judul minimal 3 karakter.'; });
+      prev.addEventListener('click', function () { if (title.value.trim().length >= 3) show({ kind: kind.value, title: title.value.trim(), message: body.value.trim(), href: ctaDest.value, hrefLabel: ctaLab.value.trim() || 'Lihat', endsAt: ends.value ? new Date(ends.value).toISOString() : null, ms: 6000 }); else err.textContent = 'Isi judul minimal 3 karakter.'; });
       send.addEventListener('click', function () {
         err.textContent = '';
         var t = title.value.trim();
         if (t.length < 3 || t.length > 80) { err.textContent = 'Judul 3-80 karakter.'; return; }
         var e = ends.value ? new Date(ends.value) : null;
+        if (ctaDest.value && !ctaLab.value.trim()) { err.textContent = 'Isi teks tombol (maks. 24 karakter).'; return; }
         if (e && (isNaN(e) || e.getTime() <= Date.now())) { err.textContent = 'Waktu berakhir harus di masa depan.'; return; }
         send.disabled = true;
-        B().siteRpc('admin_announcement_send', { p_kind: kind.value, p_title: t, p_body: body.value.trim(), p_target: target.value, p_ends_at: e ? e.toISOString() : null })
+        B().siteRpc('admin_announcement_send', { p_kind: kind.value, p_title: t, p_body: body.value.trim(), p_target: target.value, p_ends_at: e ? e.toISOString() : null, p_cta_label: ctaDest.value ? ctaLab.value.trim() : null, p_cta_href: ctaDest.value || null })
           .then(function () { toastU('success', 'Terkirim', 'Pengumuman akan muncul di perangkat pengguna dalam waktu singkat.'); load(); })
           .catch(function (er) { send.disabled = false; err.textContent = (er && er.message) || 'Gagal mengirim.'; });
       });
