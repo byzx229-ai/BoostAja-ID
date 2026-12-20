@@ -13,7 +13,7 @@ do $$ begin
     alter table public.wa_deposits add constraint wa_deposits_method_check check (method in ('voucher','qris'));
   end if;
   if not exists (select 1 from pg_constraint where conname = 'wa_deposits_unique_code_check') then
-    alter table public.wa_deposits add constraint wa_deposits_unique_code_check check (unique_code between 0 and 99);
+    alter table public.wa_deposits add constraint wa_deposits_unique_code_check check (unique_code between 0 and 150);
   end if;
 end $$;
 create table if not exists public.qris_manual_config (
@@ -74,9 +74,9 @@ begin
   end if;
   a := p_amount::int;
   f := floor((a * 70 + 5000) / 10000.0)::int;
-  -- kode unik 1-99 agar nominal bayar berbeda antar permintaan yang masih terbuka
+  -- kode unik 1-150 agar nominal bayar berbeda antar permintaan yang masih terbuka
   loop
-    u := 1 + floor(random() * 99)::int;
+    u := 1 + floor(random() * 150)::int;
     exit when not exists (select 1 from public.wa_deposits where method = 'qris' and status <> 'cancelled' and credited_at is null and total = a + f + u);
     n := n + 1; if n > 60 then raise exception 'SERVER_ERROR'; end if;
   end loop;

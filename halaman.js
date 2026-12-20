@@ -1078,7 +1078,7 @@
         }).catch(function (e2) { err(e2, 'Deposit gagal dibuat'); }).then(function () { go.disabled = false; });
       };
       if (M && M.confirm) M.confirm({
-        title: 'Konfirmasi deposit?', message: method === 'qris' ? 'Setelah dikonfirmasi kamu mendapat total bayar yang pasti (ditambah kode unik 1-99 yang ikut masuk ke saldo) dan QRIS untuk dibayar dalam 1 jam.' : 'Setelah dikonfirmasi kamu mendapat kode deposit dan punya waktu 1 jam untuk menghubungi admin lewat WhatsApp.',
+        title: 'Konfirmasi deposit?', message: method === 'qris' ? 'Setelah dikonfirmasi kamu mendapat total bayar yang pasti (ditambah kode unik 1-150 yang ikut masuk ke saldo) dan QRIS untuk dibayar dalam 1 jam.' : 'Setelah dikonfirmasi kamu mendapat kode deposit dan punya waktu 1 jam untuk menghubungi admin lewat WhatsApp.',
         rows: [['Nominal deposit', rp(a)], ['Biaya penanganan 0,7%', rp(f)], ['Total bayar', rp(a + f)], ['Saldo masuk', rp(a)]], confirmText: 'Konfirmasi'
       }).then(function (y) { if (y) run(); }); else run();
     });
@@ -1178,7 +1178,7 @@
           im.style.cssText = 'display:block;width:100%;max-width:320px;margin:8px auto;border-radius:12px;background:#fff';
           add(qc, im);
         } else add(qc, h('p', 'muted', 'QRIS belum dipasang admin. Hubungi admin lewat WhatsApp.'));
-        if (cfg.name) add(qc, h('p', 'muted hl-note', 'Atas nama ' + cfg.name));
+        if (cfg.name) add(qc, h('p', 'muted hl-note', 'Nama yang tampil saat scan: ' + cfg.name + '. Itu rekening penerima pembayaran BoostAja.ID.'));
         add(qc, h('p', null, 'Scan dengan e-wallet atau m-banking, lalu bayar tepat ' + rp(d.total) + '. Nominal harus sama persis agar admin bisa mencocokkan.'));
         add(holder, qc);
         var note = input('text', 60, 'Nama pengirim atau e-wallet (opsional)'); note.setAttribute('aria-label', 'Nama pengirim');
