@@ -1732,8 +1732,20 @@
           Deposit.preview();
         }
       }).catch(() => { /* pakai nilai bawaan, server tetap memvalidasi */ });
+      // QRIS hanya dibuka bila server melaporkan provider pembayaran sudah dikonfigurasi (tidak ada pembayaran palsu).
+      Promise.resolve().then(() => Api.depositConfig ? Api.depositConfig() : null).then((c) => { if (c && c.enabled === true) Deposit.unfreeze(); }).catch(() => {});
       if (Deposit.active) Deposit.show(Deposit.active, false);
       Promise.resolve().then(() => Api.expireMyDeposits()).catch(() => {}).then(() => Deposit.load());
+    },
+    unfreeze() {
+      document.body.classList.add('qris-on');
+      const d = document.querySelector('#deposit-method-card details.pay--frozen');
+      if (d && /QRIS/.test(d.textContent || '') && !d.dataset.live) {
+        d.dataset.live = '1';
+        d.classList.remove('pay--frozen');
+        const b = d.querySelector('.pay__badge'); if (b) { b.textContent = 'Aktif'; b.classList.remove('pay__badge--off'); }
+        const o = d.querySelector('.pay-opt'); if (o) { o.disabled = false; o.removeAttribute('aria-disabled'); o.setAttribute('aria-checked', 'true'); o.classList.add('is-on'); const sm = o.querySelector('small'); if (sm) sm.textContent = 'Scan dengan aplikasi bank atau e-wallet apa pun. Saldo masuk otomatis.'; const ob = o.querySelector('.pay__badge'); if (ob) ob.remove(); }
+      }
     },
     async load(manual) {
       await fetchInto(State.deposits, Api.deposits, norm.deposit,

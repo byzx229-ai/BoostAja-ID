@@ -242,6 +242,7 @@ Deno.serve(async (req: Request) => {
     let body: Record<string, unknown> = {};
     try { body = JSON.parse(text || "{}"); } catch { return fail(req, 400, "BAD_JSON", "Format permintaan salah."); }
 
+    if (body.action === "config") { const p = getProvider(); return json(req, 200, { enabled: !!(p && p.isConfigured()) }); }
     if (body.action === "create") return await handleCreate(req, userId, body);
     if (body.action === "status") return await handleStatus(req, userId, body);
     return fail(req, 400, "UNKNOWN_ACTION", "Aksi tidak dikenal.");

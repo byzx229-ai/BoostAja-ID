@@ -515,6 +515,9 @@
     async createDeposit(p) {
       return callDeposit({ action: 'create', amount: Number(p && p.amount) });
     },
+    async depositConfig() {
+      return callDeposit({ action: 'config' });
+    },
     async checkDeposit(p) {
       return callDeposit({ action: 'status', deposit_id: String(p && p.id || '') });
     },
