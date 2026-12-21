@@ -1174,8 +1174,9 @@
         var qc = h('section', 'card hl-card dep-qris');
         add(qc, h('h3', null, 'Bayar dengan QRIS'));
         if (cfg.image) {
-          var im = h('img', 'dep-qris__img'); im.src = cfg.image; im.alt = 'QRIS pembayaran'; im.loading = 'lazy';
-          im.style.cssText = 'display:block;width:100%;max-width:320px;margin:8px auto;border-radius:12px;background:#fff';
+          var im = h('img', 'dep-qris__img'); im.src = /^https:/.test(cfg.image) ? cfg.image : '/' + String(cfg.image).replace(/^\/+/, ''); im.alt = 'QRIS pembayaran'; im.loading = 'lazy';
+          im.style.cssText = 'display:block;width:100%;max-width:340px;min-height:120px;margin:8px auto;border-radius:12px';
+          im.addEventListener('error', function () { im.replaceWith(h('p', 'muted', 'Gambar QRIS gagal dimuat. Muat ulang halaman atau hubungi admin lewat WhatsApp.')); });
           add(qc, im);
         } else add(qc, h('p', 'muted', 'QRIS belum dipasang admin. Hubungi admin lewat WhatsApp.'));
         if (cfg.name) add(qc, h('p', 'muted hl-note', 'Nama yang tampil saat scan: ' + cfg.name + '. Itu rekening penerima pembayaran BoostAja.ID.'));
@@ -1416,6 +1417,33 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  /* Daftar metode di halaman Deposit: tampilkan QRIS manual sebagai metode aktif bila Owner menyalakannya. */
+  var qrisSyncAt = 0;
+  function syncQrisMethod() {
+    var hs = (BA_HASH() || '').replace(/^#/, '').split('/')[0];
+    var card = document.getElementById('deposit-method-card');
+    if (hs !== 'deposit' || !card || Date.now() - qrisSyncAt < 60000) return;
+    var u = UI(); if (!(u.loggedIn && u.loggedIn()) || !B().siteRpc) return;
+    qrisSyncAt = Date.now();
+    B().siteRpc('qris_manual_info').then(function (c) {
+      var ds = [].slice.call(card.querySelectorAll('details.pay')), d = null;
+      ds.forEach(function (x) { var n = x.querySelector('.pay__name'); if (n && /^\s*QRIS\s*$/.test(n.textContent || '')) d = x; });
+      if (!d) return;
+      var on = !!(c && c.enabled === true), had = d.querySelector('a[data-qris-manual]');
+      if (on && !had) {
+        d.classList.remove('pay--frozen');
+        var bd = d.querySelector('.pay__badge'); if (bd) { bd.textContent = 'Aktif'; bd.classList.remove('pay__badge--off'); }
+        var a = h('a', 'pay-opt'); a.href = '#deposit-wa'; a.setAttribute('data-qris-manual', '1'); a.setAttribute('role', 'radio'); a.setAttribute('aria-checked', 'false');
+        var tx = h('span', 'pay-opt__txt'); add(tx, h('strong', null, 'QRIS Manual'), h('small', null, 'Bayar ke QRIS, kirim bukti transfer, dicek admin (sekitar 0-2 jam). Biaya penanganan 0,7%.'));
+        add(a, h('span', 'pay-opt__dot'), tx);
+        var body = d.querySelector('.pay__body'); if (body) body.insertBefore(a, body.firstChild);
+        d.open = true;
+      } else if (!on && had) { had.remove(); }
+    }).catch(function () { qrisSyncAt = 0; });
+  }
+  setInterval(syncQrisMethod, 2000);
+  window.addEventListener('hashchange', function () { qrisSyncAt = 0; setTimeout(syncQrisMethod, 400); });
 
   window.BoostAjaPages = { names: Object.keys(PAGES), enter: render, afterLogin: afterLogin };
 })();
