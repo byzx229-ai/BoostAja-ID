@@ -59,9 +59,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
-  <link rel="stylesheet" href="/style.css?v=20261221f">
+  <link rel="stylesheet" href="/style.css?v=20261221g">
   <link rel="stylesheet" href="/lite.css?v=20261217a">
-  <script src="/route.js?v=20261221f"></script>
+  <script src="/route.js?v=20261221g"></script>
   <script src="/theme.js?v=20261217a"></script>
   <script src="/mode.js?v=20261217a"></script>
   <link rel="stylesheet" href="/tema.css?v=20261217a">
@@ -72,7 +72,7 @@
   <link rel="stylesheet" href="/bantuan.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/receipt.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/achievements.css?v=20261217a" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/notify.css?v=20261221f" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/notify.css?v=20261221g" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/explorer.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/onboarding.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/playground.css?v=20261217a" media="print" onload="this.media='all'">
@@ -224,28 +224,43 @@
           <a href="#faq" class="nav-link" data-nav="faq"><svg class="icon"><use href="#i-info"/></svg><span>Pertanyaan Umum</span></a>
           <a href="#terms" class="nav-link" data-nav="terms"><svg class="icon"><use href="#i-file"/></svg><span>Ketentuan Layanan</span></a>
         </div>
-        <div class="sidebar__section" data-admin-only hidden>
+        <div class="sidebar__section" data-admin-only data-admin-group hidden>
           <p class="sidebar__label" id="sidebar-panel-label">Panel</p>
           <a href="#admin" class="nav-link" data-nav="admin"><svg class="icon"><use href="#i-shield"/></svg><span>Ringkasan</span></a>
+          <a href="#admin-activity" class="nav-link" data-nav="admin-activity"><svg class="icon"><use href="#i-file"/></svg><span>Aktivitas</span></a>
+        </div>
+        <div class="sidebar__section" data-admin-only data-admin-group hidden>
+          <p class="sidebar__label">Layanan &amp; Pesanan</p>
           <a href="#admin-services" class="nav-link" data-nav="admin-services" data-perm="services.list services.create services.edit services.price services.delete" hidden><svg class="icon"><use href="#i-grid"/></svg><span>Kelola Layanan</span></a>
           <a href="#admin-orders" class="nav-link" data-nav="admin-orders" data-perm="orders.manage orders.status" hidden><svg class="icon"><use href="#i-clock"/></svg><span>Kelola Pesanan</span></a>
-          <a href="#admin-message" class="nav-link" data-nav="admin-message" data-perm="orders.manage orders.status" hidden><svg class="icon"><use href="#i-bell"/></svg><span>Pesan ke Pelanggan</span></a>
           <a href="#admin-guard" class="nav-link" data-nav="admin-guard" data-perm="orders.locks" hidden><svg class="icon"><use href="#i-shield"/></svg><span>Anti Double Order</span></a>
-          <a href="#admin-receipts" class="nav-link" data-nav="admin-receipts" data-perm="orders.manage orders.status deposits.list deposits.verify reports.transactions balances.view" hidden><svg class="icon"><use href="#i-check"/></svg><span>Cari Receipt</span></a>
+        </div>
+        <div class="sidebar__section" data-admin-only data-admin-group hidden>
+          <p class="sidebar__label">Deposit &amp; Saldo</p>
           <a href="#admin-deposits" class="nav-link" data-nav="admin-deposits" data-perm="deposits.list deposits.verify" hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Kelola Deposit</span></a>
+          <a href="#admin-qris-deposits" class="nav-link" data-nav="admin-qris-deposits" data-owner-only hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Deposit QRIS</span></a>
+          <a href="#admin-wa-deposits" class="nav-link" data-nav="admin-wa-deposits" data-owner-only hidden><svg class="icon"><use href="#i-chat"/></svg><span>Deposit Voucher</span></a>
+          <a href="#admin-vouchers" class="nav-link" data-nav="admin-vouchers" data-owner-only hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Kelola Voucher</span></a>
+          <a href="#admin-receipts" class="nav-link" data-nav="admin-receipts" data-perm="orders.manage orders.status deposits.list deposits.verify reports.transactions balances.view" hidden><svg class="icon"><use href="#i-check"/></svg><span>Cari Receipt</span></a>
+          <a href="#admin-payouts" class="nav-link" data-nav="admin-payouts" data-owner-only hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Penarikan Komisi</span></a>
+        </div>
+        <div class="sidebar__section" data-admin-only data-admin-group hidden>
+          <p class="sidebar__label">Pesan &amp; Notifikasi</p>
+          <a href="#admin-message" class="nav-link" data-nav="admin-message" data-perm="orders.manage orders.status" hidden><svg class="icon"><use href="#i-bell"/></svg><span>Pesan ke Pelanggan</span></a>
+          <a href="#admin-notify" class="nav-link" data-nav="admin-notify" data-owner-only hidden><svg class="icon"><use href="#i-bell"/></svg><span>Kelola Notifikasi</span></a>
+          <a href="#admin-tickets" class="nav-link" data-nav="admin-tickets" data-perm="support.manage" hidden><svg class="icon"><use href="#i-chat"/></svg><span>Tiket Pelanggan</span></a>
+        </div>
+        <div class="sidebar__section" data-admin-only data-admin-group hidden>
+          <p class="sidebar__label">Pelanggan &amp; Staff</p>
           <a href="#admin-customers" class="nav-link" data-nav="admin-customers" data-perm="customers.list" hidden><svg class="icon"><use href="#i-user"/></svg><span>Manajemen Pelanggan</span></a>
           <a href="#admin-staff" class="nav-link" data-nav="admin-staff" data-owner-only hidden><svg class="icon"><use href="#i-shield"/></svg><span>Manajemen Staff</span></a>
-          <a href="#admin-activity" class="nav-link" data-nav="admin-activity"><svg class="icon"><use href="#i-file"/></svg><span>Aktivitas</span></a>
-          <a href="#admin-tickets" class="nav-link" data-nav="admin-tickets" data-perm="support.manage" hidden><svg class="icon"><use href="#i-chat"/></svg><span>Tiket Pelanggan</span></a>
-          <a href="#admin-wa-deposits" class="nav-link" data-nav="admin-wa-deposits" data-owner-only hidden><svg class="icon"><use href="#i-chat"/></svg><span>Deposit WhatsApp</span></a>
-          <a href="#admin-qris-deposits" class="nav-link" data-nav="admin-qris-deposits" data-owner-only hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Deposit QRIS</span></a>
-          <a href="#admin-vouchers" class="nav-link" data-nav="admin-vouchers" data-owner-only hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Kelola Voucher</span></a>
-          <a href="#admin-payouts" class="nav-link" data-nav="admin-payouts" data-owner-only hidden><svg class="icon"><use href="#i-wallet"/></svg><span>Penarikan Komisi</span></a>
           <a href="#admin-achievements" class="nav-link" data-nav="admin-achievements" data-owner-only hidden><svg class="icon"><use href="#i-star"/></svg><span>Kelola Achievements</span></a>
-          <a href="#admin-notify" class="nav-link" data-nav="admin-notify" data-owner-only hidden><svg class="icon"><use href="#i-bell"/></svg><span>Kelola Notifikasi</span></a>
+        </div>
+        <div class="sidebar__section" data-admin-only data-admin-group hidden>
+          <p class="sidebar__label">Konten &amp; Situs</p>
+          <a href="#admin-blog" class="nav-link" data-nav="admin-blog" data-owner-only hidden><svg class="icon"><use href="#i-file"/></svg><span>Kelola Blog</span></a>
           <a href="#admin-onboarding" class="nav-link" data-nav="admin-onboarding" data-owner-only hidden><svg class="icon"><use href="#i-info"/></svg><span>Kelola Onboarding</span></a>
           <a href="#admin-ai" class="nav-link" data-nav="admin-ai" data-owner-only hidden><svg class="icon"><use href="#i-chat"/></svg><span>Pengetahuan AI</span></a>
-          <a href="#admin-blog" class="nav-link" data-nav="admin-blog" data-owner-only hidden><svg class="icon"><use href="#i-file"/></svg><span>Kelola Blog</span></a>
           <a href="#admin-site" class="nav-link" data-nav="admin-site" data-owner-only hidden><svg class="icon"><use href="#i-shield"/></svg><span>Pengaturan Situs</span></a>
         </div>
       </nav>
@@ -2203,7 +2218,7 @@ action=services
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
   <script src="/bahasa.js?v=20261217a" defer></script>
-  <script src="/supabase.js?v=20261221f" defer></script>
+  <script src="/supabase.js?v=20261221g" defer></script>
   <script src="/receipt.js?v=20261217a" defer></script>
   <script src="/achievements.js?v=20261217a" defer></script>
   <script src="/explorer.js?v=20261217a" defer></script>
@@ -2211,16 +2226,16 @@ action=services
   <script src="/analytics.js?v=20261217a" defer></script>
   <script src="/aurora.js?v=20261217a" defer></script>
   <script src="/dock.js?v=20261217a" defer></script>
-  <script src="/halaman.js?v=20261221f" defer></script>
+  <script src="/halaman.js?v=20261221g" defer></script>
   <script src="/deposit-video.js?v=20261219a" defer></script>
-  <script src="/script.js?v=20261221f" defer></script>
+  <script src="/script.js?v=20261221g" defer></script>
   <script src="/tema.js?v=20261217a" defer></script>
   <script>
   /* Skrip fitur tambahan (notifikasi, panduan, asisten) dimuat setelah halaman tampil agar tampilan awal lebih cepat. */
   window.addEventListener('load', function () {
     setTimeout(function () {
       ['notify', 'onboarding', 'bantuan'].forEach(function (n) {
-        var s = document.createElement('script'); s.src = n + ".js?v=20261221f"; s.async = false; document.body.appendChild(s);
+        var s = document.createElement('script'); s.src = n + ".js?v=20261221g"; s.async = false; document.body.appendChild(s);
       });
     }, 120);
   });

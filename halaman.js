@@ -1424,7 +1424,7 @@
     level: { t: 'Level Saya', s: 'Makin banyak transaksi, makin tinggi level dan hadiahmu.', r: renderLevel },
     'deposit-wa': { t: 'Deposit via Admin', s: 'Isi saldo lewat admin dengan kode voucher.', r: renderDepositWa },
     'deposit-qris': { t: 'Deposit QRIS', s: 'Bayar ke QRIS, kirim bukti transfer, admin menambah saldo.', r: renderDepositQris },
-    'admin-wa-deposits': { t: 'Deposit WhatsApp', s: 'Cari kode deposit atau voucher dan buat kode voucher untuk pelanggan (Owner).', r: renderAdminWaDeposits, refresh: true },
+    'admin-wa-deposits': { t: 'Deposit Voucher', s: 'Cari kode deposit atau voucher dan buat kode voucher untuk pelanggan (Owner).', r: renderAdminWaDeposits, refresh: true },
     'admin-qris-deposits': { t: 'Deposit QRIS', s: 'Cek bukti transfer, cocokkan dengan mutasi, lalu tambah saldo pelanggan (Owner).', r: renderAdminQrisDeposits, refresh: true },
     'admin-tickets': { t: 'Tiket Pelanggan', s: 'Balas dan tutup tiket bantuan.', r: renderAdminTickets, refresh: true },
     'admin-vouchers': { t: 'Kelola Voucher', s: 'Buat dan atur voucher saldo (Owner).', r: renderAdminVouchers },

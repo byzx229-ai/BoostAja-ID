@@ -63,7 +63,7 @@
     tickets: { title: 'Tiket Bantuan', access: 'auth' },
     voucher: { title: 'Tukar Voucher', access: 'auth' },
     'deposit-wa': { title: 'Deposit via Admin', access: 'auth' },
-    'admin-wa-deposits': { title: 'Deposit WhatsApp', access: 'auth', admin: true, owner: true },
+    'admin-wa-deposits': { title: 'Deposit Voucher', access: 'auth', admin: true, owner: true },
     'deposit-qris': { title: 'Deposit QRIS', access: 'auth' },
     'admin-qris-deposits': { title: 'Deposit QRIS (Admin)', access: 'auth', admin: true, owner: true },
     referral: { title: 'Referal', access: 'auth' },
@@ -136,6 +136,8 @@
     $$('[data-admin-only]', root).forEach((el) => { el.hidden = !isAdmin(); });
     $$('[data-owner-only]', root).forEach((el) => { el.hidden = !isOwner(); });
     $$('[data-perm]', root).forEach((el) => { el.hidden = !canAny(String(el.dataset.perm).split(' ')); });
+    // Grup menu admin yang semua tautannya tersembunyi (mis. staf tanpa izin) ikut disembunyikan beserta judulnya
+    $$('[data-admin-group]', root).forEach((g) => { if (isAdmin()) g.hidden = !$$('.nav-link', g).some((a) => !a.hidden); });
     if (root) return;
     const badge = byId('admin-role-badge');
     if (badge) {
