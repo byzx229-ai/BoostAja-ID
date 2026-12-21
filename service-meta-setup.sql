@@ -6,3 +6,4 @@ create table if not exists public.service_meta (
   synced_at timestamptz not null default now()
 );
 alter table public.service_meta enable row level security;
+alter table public.service_meta add column if not exists est_text text, add column if not exists orders_total bigint;

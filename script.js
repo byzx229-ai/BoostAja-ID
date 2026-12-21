@@ -3992,7 +3992,7 @@
         Loading.show('Mengambil info layanan dari penyedia...');
         const r = await Api.providerMetaSync();
         Loading.hide();
-        Toast.success('Info layanan diperbarui', r.saved + ' layanan: ' + r.with_note + ' ada deskripsi, ' + r.with_refill + ' refill, ' + r.with_cancel + ' bisa batal. Kolom dari penyedia: ' + (r.keys || []).join(', '));
+        Toast.success('Info layanan diperbarui', r.saved + ' layanan: ' + r.with_note + ' ada deskripsi, ' + r.with_refill + ' refill, ' + r.with_cancel + ' bisa batal, ' + (r.with_est || 0) + ' ada estimasi waktu, ' + (r.with_orders || 0) + ' ada total order. Kolom dari penyedia: ' + (r.keys || []).join(', '));
       } catch (err) {
         Loading.hide();
         submitError(err, 'Sinkron info layanan');

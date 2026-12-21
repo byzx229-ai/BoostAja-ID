@@ -35,21 +35,23 @@ Deno.serve(async (req: Request) => {
     if (!d.length) return fail(req, 502, "PROVIDER_BAD", "Daftar layanan penyedia kosong atau tidak dikenali.");
     const have = await admin.from("services").select("provider_service_id").not("provider_service_id", "is", null);
     const mine = new Set((have.data ?? []).map((r: any) => Number(r.provider_service_id)));
-    const keys = new Set<string>(); const rows: any[] = []; let withNote = 0, withRefill = 0, withCancel = 0;
+    const keys = new Set<string>(); const rows: any[] = []; let withNote = 0, withRefill = 0, withCancel = 0, withEst = 0, withOrders = 0;
     for (const x of d) {
       Object.keys(x ?? {}).forEach((k) => keys.add(k));
       const id = Number(x?.id); if (!mine.has(id)) continue;
       const note = pick(x, ["description", "note", "desc", "keterangan", "information", "info", "deskripsi"]);
       const rf = pick(x, ["refill", "refill_available", "can_refill", "garansi", "guarantee", "is_refill"]);
       const cc = pick(x, ["cancel", "can_cancel", "cancelable", "cancel_available", "is_cancel"]);
+      const et = pick(x, ["average_time", "avg_time", "estimated_time", "estimate_time", "estimasi", "waktu", "time", "process_time", "speed"]);
+      const oc = pick(x, ["orders", "total_orders", "order_count", "orders_count", "total_order", "sold", "terjual"]);
       const extra: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(x)) if (!SKIP.has(k) && (typeof v === "string" || typeof v === "number" || typeof v === "boolean") && String(v).length <= 200) extra[k] = v;
-      const row = { provider_service_id: id, note: note == null ? null : clean(String(note)) || null, refill: rf === undefined ? null : truthy(rf), cancel: cc === undefined ? null : truthy(cc), extra, synced_at: new Date().toISOString() };
-      if (row.note) withNote++; if (row.refill) withRefill++; if (row.cancel) withCancel++;
+      const row = { provider_service_id: id, note: note == null ? null : clean(String(note)) || null, refill: rf === undefined ? null : truthy(rf), cancel: cc === undefined ? null : truthy(cc), est_text: et == null ? null : String(et).trim().slice(0, 80) || null, orders_total: oc != null && Number.isFinite(Number(oc)) && Number(oc) >= 0 ? Math.floor(Number(oc)) : null, extra, synced_at: new Date().toISOString() };
+      if (row.note) withNote++; if (row.refill) withRefill++; if (row.cancel) withCancel++; if (row.est_text) withEst++; if (row.orders_total != null) withOrders++;
       rows.push(row);
     }
     for (let i = 0; i < rows.length; i += 400) { const r = await admin.from("service_meta").upsert(rows.slice(i, i + 400), { onConflict: "provider_service_id" }); if (r.error) return fail(req, 500, "SAVE_FAILED", "Gagal menyimpan info layanan."); }
     await admin.rpc("app_audit", { p_actor: uid, p_action: "provider_meta_sync", p_target: null, p_details: { saved: rows.length } });
-    return reply(req, 200, { saved: rows.length, with_note: withNote, with_refill: withRefill, with_cancel: withCancel, keys: [...keys] });
+    return reply(req, 200, { saved: rows.length, with_note: withNote, with_refill: withRefill, with_cancel: withCancel, with_est: withEst, with_orders: withOrders, keys: [...keys] });
   } catch { return fail(req, 500, "SERVER_ERROR", "Kesalahan server."); }
 });

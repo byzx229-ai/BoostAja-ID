@@ -65,12 +65,17 @@
       var sup = [];
       if (r.refill === true) sup.push('Refill'); if (r.cancel === true) sup.push('Bisa dibatalkan');
       if (sup.length) { var sw = h('div', 'ex-badges'); sup.forEach(function (x) { add(sw, h('span', 'ex-badge ex-badge--new', x)); }); add(st, sw); }
-      if (!total) { add(st, h('p', 'muted', 'Belum ada pesanan untuk layanan ini, jadi statistik belum tersedia.')); return; }
+      if (!total) {
+        if (r.orders_total != null || r.est_text) { var g0 = h('div', 'ex-facts'); if (r.orders_total != null) add(g0, add(h('div', 'ex-fact'), h('span', null, 'Total Terjual'), h('strong', null, nf(Number(r.orders_total))))); if (r.est_text && !/^[\d.,\s]+$/.test(String(r.est_text))) add(g0, add(h('div', 'ex-fact'), h('span', null, 'Estimasi Waktu'), h('strong', null, String(r.est_text)))); add(st, g0); }
+        add(st, h('p', 'muted', 'Belum ada pesanan di BoostAja.ID untuk layanan ini, jadi statistik lainnya belum tersedia.')); return;
+      }
       var g = h('div', 'ex-facts');
       function tile(l, v, sub) { add(g, add(h('div', 'ex-fact'), h('span', null, l), h('strong', null, v + (sub ? ' ' + sub : '')))); }
       tile('Total Order', nf(total)); tile('Sukses Rate', pct.toFixed(1) + '%', '(' + nf(done) + ')');
       tile('Proses', nf(Number(r.active) || 0)); tile('Gagal / Batal', nf(Number(r.failed) || 0));
       if (Number(r.partial) > 0) tile('Sebagian', nf(Number(r.partial)));
+      if (r.orders_total != null) tile('Total Terjual', nf(Number(r.orders_total)));
+      if (r.avg_minutes == null && r.est_text && !/^[\d.,\s]+$/.test(String(r.est_text))) tile('Estimasi Waktu', String(r.est_text));
       tile('Jumlah Rata-Rata', r.avg_qty == null ? 'Belum ada data' : nf(Number(r.avg_qty)));
       tile('Waktu Rata-Rata', r.avg_minutes == null ? 'Belum ada data' : (est(Number(r.avg_minutes)) || 'Belum ada data'));
       tile('Pesanan Terakhir', ago(r.last_order_at));
