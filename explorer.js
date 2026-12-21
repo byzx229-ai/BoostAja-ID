@@ -49,37 +49,54 @@
 
   /* ---------- Statistik pesanan per layanan (dipakai di detail & halaman pesan) ---------- */
   var statSeq = 0;
+  /* Teks estimasi penyedia, mis. "Jumlah pesan rata-rata 341. Waktu proses rata-rata 14 jam 28 menit 9 detik." -> {qty, time} */
+  function parseEst(t) {
+    var out = { qty: null, time: null }; if (!t) return out; t = String(t);
+    var q = /jumlah\s+pesan\s+rata-?rata\s*([\d.,]+)/i.exec(t); if (q) { var n = Number(q[1].replace(/\./g, '').replace(',', '.')); if (isFinite(n) && n > 0) out.qty = Math.round(n); }
+    var w = /waktu\s+proses\s+rata-?rata\s*(.+)$/i.exec(t);
+    if (w) {
+      function g(re) { var m = re.exec(w[1]); return m ? Number(m[1]) : 0; }
+      var d = g(/(\d+)\s*hari/i), hr = g(/(\d+)\s*jam/i), mn = g(/(\d+)\s*menit/i), sc = g(/(\d+)\s*detik/i);
+      if (d) out.time = d + ' hari' + (hr ? ' ' + hr + ' jam' : '');
+      else if (hr) out.time = hr + ' jam' + (mn ? ' ' + mn + ' menit' : '');
+      else if (mn) out.time = mn + ' menit'; else if (sc) out.time = sc + ' detik';
+      if (out.time) out.time = '± ' + out.time;
+    }
+    return out;
+  }
   function statsInto(st, id) {
-    var my = ++statSeq; clr(st); add(st, h('h4', 'ex-stats__t', 'Statistik Pesanan'), h('p', 'muted', 'Memuat statistik...'));
+    var my = ++statSeq; clr(st); add(st, h('h4', 'ex-stats__t', 'Statistik Pesanan'), h('p', 'muted ex-note', 'Memuat statistik...'));
     B().siteRpc('service_stats', { p_id: Number(id) }).then(function (r) {
-      if (my !== statSeq) return; clr(st); add(st, h('h4', 'ex-stats__t', 'Statistik Pesanan'));
-      var total = Number(r && r.total) || 0;
-      var done = Number(r.completed) || 0, pct = (done / total * 100);
+      if (my !== statSeq) return; clr(st);
+      r = r || {};
+      var total = Number(r.total) || 0, done = Number(r.completed) || 0, pct = total ? (done / total * 100) : 0;
+      var pe = parseEst(r.est_text);
       function ago(iso) {
         if (!iso) return 'Belum ada data';
         var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
         if (m < 1) return 'Baru saja'; if (m < 60) return m + ' menit yang lalu';
         var hh = Math.round(m / 60); if (hh < 48) return hh + ' jam yang lalu'; return Math.round(hh / 24) + ' hari yang lalu';
       }
-      if (r.note) add(st, h('p', 'ex-sheet__desc', String(r.note)));
+      if (r.note) { add(st, h('h4', 'ex-stats__t', 'Deskripsi'), h('p', 'ex-desc', String(r.note))); }
       var sup = [];
       if (r.refill === true) sup.push('Refill'); if (r.cancel === true) sup.push('Bisa dibatalkan');
       if (sup.length) { var sw = h('div', 'ex-badges'); sup.forEach(function (x) { add(sw, h('span', 'ex-badge ex-badge--new', x)); }); add(st, sw); }
-      if (!total) {
-        if (r.orders_total != null || r.est_text) { var g0 = h('div', 'ex-facts'); if (r.orders_total != null) add(g0, add(h('div', 'ex-fact'), h('span', null, 'Total Terjual'), h('strong', null, nf(Number(r.orders_total))))); if (r.est_text && !/^[\d.,\s]+$/.test(String(r.est_text))) add(g0, add(h('div', 'ex-fact'), h('span', null, 'Estimasi Waktu'), h('strong', null, String(r.est_text)))); add(st, g0); }
-        add(st, h('p', 'muted', 'Belum ada pesanan di BoostAja.ID untuk layanan ini, jadi statistik lainnya belum tersedia.')); return;
-      }
+      add(st, h('h4', 'ex-stats__t', 'Statistik Pesanan'));
       var g = h('div', 'ex-facts');
       function tile(l, v, sub) { add(g, add(h('div', 'ex-fact'), h('span', null, l), h('strong', null, v + (sub ? ' ' + sub : '')))); }
-      tile('Total Order', nf(total)); tile('Sukses Rate', pct.toFixed(1) + '%', '(' + nf(done) + ')');
-      tile('Proses', nf(Number(r.active) || 0)); tile('Gagal / Batal', nf(Number(r.failed) || 0));
-      if (Number(r.partial) > 0) tile('Sebagian', nf(Number(r.partial)));
+      if (total) {
+        tile('Total Order', nf(total)); var fin = done + (Number(r.failed) || 0) + (Number(r.partial) || 0); if (fin > 0) tile('Sukses Rate', (done / fin * 100).toFixed(1) + '%', '(' + nf(done) + ')'); else tile('Sukses Rate', 'Belum ada data');
+        tile('Proses', nf(Number(r.active) || 0)); tile('Gagal / Batal', nf(Number(r.failed) || 0));
+        if (Number(r.partial) > 0) tile('Sebagian', nf(Number(r.partial)));
+      }
       if (r.orders_total != null) tile('Total Terjual', nf(Number(r.orders_total)));
-      if (r.avg_minutes == null && r.est_text && !/^[\d.,\s]+$/.test(String(r.est_text))) tile('Estimasi Waktu', String(r.est_text));
-      tile('Jumlah Rata-Rata', r.avg_qty == null ? 'Belum ada data' : nf(Number(r.avg_qty)));
-      tile('Waktu Rata-Rata', r.avg_minutes == null ? 'Belum ada data' : (est(Number(r.avg_minutes)) || 'Belum ada data'));
-      tile('Pesanan Terakhir', ago(r.last_order_at));
-      add(st, g, h('p', 'muted ex-note', 'Dihitung dari seluruh pesanan layanan ini di BoostAja.ID. Waktu rata-rata tampil setelah minimal 3 pesanan selesai.'));
+      var qty = pe.qty != null ? pe.qty : (r.avg_qty == null ? null : Number(r.avg_qty));
+      var tm = pe.time || (r.avg_minutes == null ? null : est(Number(r.avg_minutes)));
+      tile('Jumlah Rata-Rata', qty == null ? 'Belum ada data' : nf(qty));
+      tile('Waktu Rata-Rata', tm || 'Belum ada data');
+      if (total) tile('Pesanan Terakhir', ago(r.last_order_at));
+      add(st, g);
+      add(st, h('p', 'muted ex-note', total ? 'Order, sukses rate, proses, dan gagal dihitung dari pesanan di BoostAja.ID. Jumlah dan waktu rata-rata mengikuti data layanan, dan dapat berubah.' : 'Belum ada pesanan di BoostAja.ID untuk layanan ini, jadi statistik order belum tersedia. Jumlah dan waktu rata-rata mengikuti data layanan.'));
     }).catch(function () { clr(st); });
   }
   window.BoostAjaServiceStats = statsInto;
