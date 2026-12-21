@@ -47,6 +47,34 @@
     return rows.sort(by[S.sort] || by.relevan);
   }
 
+  /* ---------- Statistik pesanan per layanan (dipakai di detail & halaman pesan) ---------- */
+  var statSeq = 0;
+  function statsInto(st, id) {
+    var my = ++statSeq; clr(st); add(st, h('h4', 'ex-stats__t', 'Statistik Pesanan'), h('p', 'muted', 'Memuat statistik...'));
+    B().siteRpc('service_stats', { p_id: Number(id) }).then(function (r) {
+      if (my !== statSeq) return; clr(st); add(st, h('h4', 'ex-stats__t', 'Statistik Pesanan'));
+      var total = Number(r && r.total) || 0;
+      if (!total) { add(st, h('p', 'muted', 'Belum ada pesanan untuk layanan ini, jadi statistik belum tersedia.')); return; }
+      var done = Number(r.completed) || 0, pct = (done / total * 100);
+      function ago(iso) {
+        if (!iso) return 'Belum ada data';
+        var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+        if (m < 1) return 'Baru saja'; if (m < 60) return m + ' menit yang lalu';
+        var hh = Math.round(m / 60); if (hh < 48) return hh + ' jam yang lalu'; return Math.round(hh / 24) + ' hari yang lalu';
+      }
+      var g = h('div', 'ex-facts');
+      function tile(l, v, sub) { add(g, add(h('div', 'ex-fact'), h('span', null, l), h('strong', null, v + (sub ? ' ' + sub : '')))); }
+      tile('Total Order', nf(total)); tile('Sukses Rate', pct.toFixed(1) + '%', '(' + nf(done) + ')');
+      tile('Proses', nf(Number(r.active) || 0)); tile('Gagal / Batal', nf(Number(r.failed) || 0));
+      if (Number(r.partial) > 0) tile('Sebagian', nf(Number(r.partial)));
+      tile('Jumlah Rata-Rata', r.avg_qty == null ? 'Belum ada data' : nf(Number(r.avg_qty)));
+      tile('Waktu Rata-Rata', r.avg_minutes == null ? 'Belum ada data' : (est(Number(r.avg_minutes)) || 'Belum ada data'));
+      tile('Pesanan Terakhir', ago(r.last_order_at));
+      add(st, g, h('p', 'muted ex-note', 'Dihitung dari seluruh pesanan layanan ini di BoostAja.ID. Waktu rata-rata tampil setelah minimal 3 pesanan selesai.'));
+    }).catch(function () { clr(st); });
+  }
+  window.BoostAjaServiceStats = statsInto;
+
   /* ---------- Detail ---------- */
   var sheet = null;
   function closeDetail() { if (sheet) { sheet.remove(); sheet = null; document.removeEventListener('keydown', onKey); } }
@@ -68,12 +96,13 @@
     fact('Minimum', nf(s.min)); fact('Maksimum', nf(s.max));
     fact('Estimasi', est(s.est_minutes) || 'Belum ada data'); fact('Status', s.active ? 'Tersedia' : 'Tidak tersedia');
     fact('ID Layanan', '#' + s.id); fact('Pesanan 30 hari', nf(s.orders30));
+    var st = h('div', 'ex-stats'); statsInto(st, s.id);
     var desc = h('p', 'ex-sheet__desc', s.description || 'Belum ada deskripsi untuk layanan ini.');
     var note = h('p', 'muted ex-note', 'Estimasi dihitung dari rata-rata waktu pesanan selesai sebelumnya (minimal 3 pesanan). Kecepatan dapat berubah mengikuti kebijakan platform.');
     var act = h('div', 'ex-sheet__act'), go = h('button', 'btn btn--primary', s.active ? 'Pesan Layanan Ini' : 'Tidak Tersedia'); go.type = 'button'; go.disabled = !s.active;
     go.addEventListener('click', function () { order(s); });
     var cl = h('button', 'btn btn--ghost', 'Tutup'); cl.type = 'button'; cl.addEventListener('click', closeDetail);
-    add(act, go, cl); add(box, head, grid, desc, note, act); add(sheet, bd, box); document.body.appendChild(sheet);
+    add(act, go, cl); add(box, head, grid, st, desc, note, act); add(sheet, bd, box); document.body.appendChild(sheet);
     document.addEventListener('keydown', onKey); go.focus();
   }
   function badges(s) {

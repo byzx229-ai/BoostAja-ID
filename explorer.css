@@ -45,3 +45,5 @@
 @media (max-width:640px){.ex-bar{grid-template-columns:1fr auto}.ex-bar select{grid-column:1/2}.ex-panel.is-open{grid-template-columns:1fr 1fr}.ex-grid{grid-template-columns:1fr}}
 html.lite .ex-card,html.lite .ex-sheet__box{transition:none;animation:none}
 html.lite .ex-panel{backdrop-filter:none}
+
+.ex-stats{margin:6px 0 10px}.ex-stats__t{margin:0 0 4px;font-size:14px}

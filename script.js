@@ -1258,6 +1258,8 @@
         setText('order-info-price', Number.isFinite(s.price) ? Fmt.rupiah(s.price) + ' / 1.000' : '-');
         setText('order-info-min', Fmt.number(s.min));
         setText('order-info-max', Fmt.number(s.max));
+        const stEl = byId('order-service-stats');
+        if (stEl && window.BoostAjaServiceStats && s.id != null) window.BoostAjaServiceStats(stEl, s.id);
       }
       if (qty) {
         qty.min = s && Number.isFinite(s.min) ? s.min : 1;
