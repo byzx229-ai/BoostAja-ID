@@ -463,7 +463,16 @@
     var exp = input('date', 0);
     var note = input('text', 200, 'Catatan internal (opsional)');
     var go = btn('Buat Voucher', 'btn--primary'); go.type = 'submit';
-    add(form, h('h4', null, 'Buat Voucher'), field('Kode', code, 'av-code'), field('Nominal (Rp)', amt, 'av-amt', 'Minimal Rp1.000, maksimal Rp5.000.000. Nominal ini masuk ke saldo penukar.'),
+    var rnd = h('div', 'hl-actions');
+    var lenSel = h('select'); [4, 5, 6, 8, 10].forEach(function (n) { var o = h('option', null, n + ' angka'); o.value = n; if (n === 6) o.selected = true; lenSel.appendChild(o); });
+    var rndBtn = btn('Angka acak', 'btn--ghost btn--sm', function () {
+      var n = Number(lenSel.value) || 6, arr = new Uint32Array(n), out = '';
+      (window.crypto || window.msCrypto).getRandomValues(arr);
+      for (var i = 0; i < n; i++) out += String(arr[i] % 10);
+      code.value = out;
+    }); rndBtn.type = 'button';
+    add(rnd, lenSel, rndBtn);
+    add(form, h('h4', null, 'Buat Voucher'), field('Kode', code, 'av-code', 'Boleh angka saja, mis. 8567 (minimal 4 karakter). Kode 4 angka mudah ditebak, disarankan 6 angka atau lebih.'), rnd, field('Nominal (Rp)', amt, 'av-amt', 'Minimal Rp1.000, maksimal Rp5.000.000. Nominal ini masuk ke saldo penukar.'),
       field('Batas pemakaian (jumlah akun)', uses, 'av-uses'), field('Kedaluwarsa (opsional)', exp, 'av-exp'), field('Catatan', note, 'av-note'), go);
     var list = h('div', 'hl-list');
     add(v.body, form, h('h4', 'hl-sub', 'Daftar Voucher'), list);
