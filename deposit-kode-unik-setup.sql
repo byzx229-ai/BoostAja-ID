@@ -1,0 +1,9 @@
+-- Kode unik 1-150 untuk SEMUA deposit manual (voucher dan QRIS). Sudah diterapkan ke Supabase sebagai migrasi
+-- "deposit_kode_unik_semua_metode". Isi ringkas:
+--   _free_unique(base, want)            : pilih kode unik 1-150 yang belum dipakai deposit terbuka (2 hari terakhir)
+--   preview_deposit_unique(amount)      : pratinjau kode unik + total untuk form nominal
+--   create_qris_deposit(amount, unique) : jalur QRIS (method 'qris'), total = nominal + biaya 0,7% + kode unik
+--   create_wa_deposit(amount, unique)   : jalur voucher (method 'voucher'), total sama
+--   admin_issue_wa_deposit_voucher(id)  : voucher bernilai nominal + kode unik (hanya method 'voucher')
+--   admin_list_wa_deposits(q, status, method) : daftar admin dipisah per metode
+-- Saldo masuk = nominal + kode unik. Deposit lama (kode unik 0) tidak berubah.
