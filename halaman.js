@@ -458,7 +458,7 @@
     var form = h('form', 'card hl-card');
     var code = input('text', 32, 'Kosongkan = kode acak');
     code.style.textTransform = 'uppercase';
-    var amt = input('number', 0); amt.min = 1000; amt.max = 5000000; amt.step = 1000; amt.placeholder = 'Nominal (Rp)';
+    var amt = input('number', 0); amt.min = 1000; amt.max = 5000000; amt.step = 1; amt.placeholder = 'Nominal (Rp)';
     var uses = input('number', 0); uses.min = 1; uses.max = 100000; uses.value = 1;
     var exp = input('date', 0);
     var note = input('text', 200, 'Catatan internal (opsional)');
@@ -472,7 +472,16 @@
       code.value = out;
     }); rndBtn.type = 'button';
     add(rnd, lenSel, rndBtn);
-    add(form, h('h4', null, 'Buat Voucher'), field('Kode', code, 'av-code', 'Boleh angka saja, mis. 8567 (minimal 4 karakter). Kode 4 angka mudah ditebak, disarankan 6 angka atau lebih.'), rnd, field('Nominal (Rp)', amt, 'av-amt', 'Minimal Rp1.000, maksimal Rp5.000.000. Nominal ini masuk ke saldo penukar.'),
+    var rmin = input('number', 0); rmin.min = 1000; rmin.max = 5000000; rmin.step = 1; rmin.value = 1000; rmin.style.maxWidth = '120px';
+    var rmax = input('number', 0); rmax.min = 1000; rmax.max = 5000000; rmax.step = 1; rmax.value = 10000; rmax.style.maxWidth = '120px';
+    var rndAmt = btn('Nominal acak', 'btn--ghost btn--sm', function () {
+      var lo = Math.max(1000, Math.floor(Number(rmin.value) || 1000)), hi = Math.min(5000000, Math.floor(Number(rmax.value) || 10000));
+      if (hi < lo) { var t = lo; lo = hi; hi = t; }
+      var a = new Uint32Array(1); (window.crypto || window.msCrypto).getRandomValues(a);
+      amt.value = lo + (a[0] % (hi - lo + 1));
+    }); rndAmt.type = 'button';
+    var rnd2 = h('div', 'hl-actions'); add(rnd2, rmin, h('span', 'muted', 's/d'), rmax, rndAmt);
+    add(form, h('h4', null, 'Buat Voucher'), field('Kode', code, 'av-code', 'Boleh angka saja, mis. 8567 (minimal 4 karakter). Kode 4 angka mudah ditebak, disarankan 6 angka atau lebih.'), rnd, field('Nominal (Rp)', amt, 'av-amt', 'Minimal Rp1.000, maksimal Rp5.000.000. Boleh angka bebas, mis. 8567. Atur rentang lalu tekan Nominal acak.'), rnd2,
       field('Batas pemakaian (jumlah akun)', uses, 'av-uses'), field('Kedaluwarsa (opsional)', exp, 'av-exp'), field('Catatan', note, 'av-note'), go);
     var list = h('div', 'hl-list');
     add(v.body, form, h('h4', 'hl-sub', 'Daftar Voucher'), list);
