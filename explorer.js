@@ -84,13 +84,16 @@
       add(st, h('h4', 'ex-stats__t', 'Statistik Pesanan'));
       var g = h('div', 'ex-facts');
       function tile(l, v, sub) { add(g, add(h('div', 'ex-fact'), h('span', null, l), h('strong', null, v + (sub ? ' ' + sub : '')))); }
-      var ownOk = total >= 10; /* statistik pesanan sendiri hanya tampil bila contohnya sudah cukup banyak */
+      var finAll = done + (Number(r.failed) || 0) + (Number(r.partial) || 0);
+      /* statistik pesanan tampil hanya jika ada pesanan selesai dan sukses rate minimal 50% */
+      var ownOk = total > 0 && finAll > 0 && (done / finAll) >= 0.5;
       if (ownOk) {
         tile('Total Order', nf(total)); var fin = done + (Number(r.failed) || 0) + (Number(r.partial) || 0); if (fin > 0) tile('Sukses Rate', (done / fin * 100).toFixed(1) + '%', '(' + nf(done) + ')'); else tile('Sukses Rate', 'Belum ada data');
         tile('Proses', nf(Number(r.active) || 0)); tile('Gagal / Batal', nf(Number(r.failed) || 0));
         if (Number(r.partial) > 0) tile('Sebagian', nf(Number(r.partial)));
       }
       if (r.orders_total != null) tile('Total Terjual', nf(Number(r.orders_total)));
+      if (!ownOk) add(g, add(h('div', 'ex-fact ex-fact--wide'), h('span', null, 'Pesanan'), h('strong', null, 'Belum ada data pesanan')));
       var qty = pe.qty != null ? pe.qty : (r.avg_qty == null ? null : Number(r.avg_qty));
       var tm = pe.time || (r.avg_minutes == null ? null : est(Number(r.avg_minutes)));
       tile('Jumlah Rata-Rata', qty == null ? 'Belum ada data' : nf(qty));
@@ -98,7 +101,7 @@
       if (r.refill != null) tile('Refill', r.refill ? 'Ada' : 'Tidak ada');
       if (ownOk) tile('Pesanan Terakhir', ago(r.last_order_at));
       add(st, g);
-      add(st, h('p', 'muted ex-note', ownOk ? 'Order, sukses rate, proses, dan gagal dihitung dari pesanan di BoostAja.ID. Jumlah dan waktu rata-rata mengikuti data layanan, dan dapat berubah.' : 'Jumlah rata-rata, waktu rata-rata, dan refill mengikuti data layanan dan dapat berubah. Statistik order tampil setelah layanan ini punya cukup banyak pesanan.'));
+      add(st, h('p', 'muted ex-note', ownOk ? 'Order, sukses rate, proses, dan gagal dihitung dari pesanan di BoostAja.ID. Jumlah dan waktu rata-rata mengikuti data layanan, dan dapat berubah.' : 'Jumlah rata-rata, waktu rata-rata, dan refill mengikuti data layanan dan dapat berubah. Statistik order tampil setelah layanan ini punya data pesanan yang cukup.'));
     }).catch(function () { clr(st); });
   }
   window.BoostAjaServiceStats = statsInto;
