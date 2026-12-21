@@ -54,7 +54,6 @@
     B().siteRpc('service_stats', { p_id: Number(id) }).then(function (r) {
       if (my !== statSeq) return; clr(st); add(st, h('h4', 'ex-stats__t', 'Statistik Pesanan'));
       var total = Number(r && r.total) || 0;
-      if (!total) { add(st, h('p', 'muted', 'Belum ada pesanan untuk layanan ini, jadi statistik belum tersedia.')); return; }
       var done = Number(r.completed) || 0, pct = (done / total * 100);
       function ago(iso) {
         if (!iso) return 'Belum ada data';
@@ -62,6 +61,11 @@
         if (m < 1) return 'Baru saja'; if (m < 60) return m + ' menit yang lalu';
         var hh = Math.round(m / 60); if (hh < 48) return hh + ' jam yang lalu'; return Math.round(hh / 24) + ' hari yang lalu';
       }
+      if (r.note) add(st, h('p', 'ex-sheet__desc', String(r.note)));
+      var sup = [];
+      if (r.refill === true) sup.push('Refill'); if (r.cancel === true) sup.push('Bisa dibatalkan');
+      if (sup.length) { var sw = h('div', 'ex-badges'); sup.forEach(function (x) { add(sw, h('span', 'ex-badge ex-badge--new', x)); }); add(st, sw); }
+      if (!total) { add(st, h('p', 'muted', 'Belum ada pesanan untuk layanan ini, jadi statistik belum tersedia.')); return; }
       var g = h('div', 'ex-facts');
       function tile(l, v, sub) { add(g, add(h('div', 'ex-fact'), h('span', null, l), h('strong', null, v + (sub ? ' ' + sub : '')))); }
       tile('Total Order', nf(total)); tile('Sukses Rate', pct.toFixed(1) + '%', '(' + nf(done) + ')');

@@ -250,10 +250,10 @@
     VALUE_INVALID: 'Nilai pengaturan tidak valid.'
   };
   // Penghubung ke panel penyedia (Edge Function smm-provider). Kunci API hanya ada di server.
-  async function callProvider(body) {
+  async function callProvider(body, fnName) {
     var r;
     try {
-      r = await sb.functions.invoke('smm-provider', { body: body });
+      r = await sb.functions.invoke(fnName || 'smm-provider', { body: body });
     } catch (e) {
       throw makeError('NETWORK', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
     }
@@ -613,6 +613,7 @@
     providerRefill: function (p) { return callProvider({ action: 'refill', order_id: p.id }); },
     providerCancel: function (p) { return callProvider({ action: 'cancel', order_id: p.id }); },
     providerBalance: function () { return callProvider({ action: 'balance' }); },
+    providerMetaSync: function () { return callProvider({}, 'smm-meta'); },
     providerListServices: function () { return callProvider({ action: 'list_services' }); },
     providerImport: function (p) { return callProvider({ action: 'import_services', ids: p.ids, markup_percent: p.markup }); },
     providerImportAll: function (p) { return callProvider({ action: 'import_services', all: true, activate: true, markup_percent: p.markup }); },

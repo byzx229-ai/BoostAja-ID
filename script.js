@@ -208,7 +208,7 @@
     'adminDepositStats', 'adminDeposits', 'adminDepositSettings', 'adminSaveDepositSettings', 'adminAuditLog',
     'adminListCustomers', 'adminCustomerDetail', 'adminUpdateCustomer', 'adminListStaff', 'adminSetRole',
     'adminSetPermissions', 'adminSetStaffActive', 'adminResetPassword', 'adminSetAccountStatus', 'adminDeleteService',
-    'providerBalance', 'providerListServices', 'providerImport', 'providerImportAll', 'ownerDeleteAllServices', 'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
+    'providerBalance', 'providerMetaSync', 'providerListServices', 'providerImport', 'providerImportAll', 'ownerDeleteAllServices', 'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
   const GUARD_API = ['checkOrderTarget', 'orderGuardSettings', 'providerForward', 'providerSync', 'providerRefill'];
   // Fungsi deposit QRIS (dibuat dan diverifikasi oleh Edge Function, bukan oleh browser)
   const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits', 'favList', 'favAdd', 'favRemove'];
@@ -3987,6 +3987,17 @@
         submitError(err, 'Pengecekan saldo penyedia');
       }
     },
+    async providerMetaSync() {
+      try {
+        Loading.show('Mengambil info layanan dari penyedia...');
+        const r = await Api.providerMetaSync();
+        Loading.hide();
+        Toast.success('Info layanan diperbarui', r.saved + ' layanan: ' + r.with_note + ' ada deskripsi, ' + r.with_refill + ' refill, ' + r.with_cancel + ' bisa batal. Kolom dari penyedia: ' + (r.keys || []).join(', '));
+      } catch (err) {
+        Loading.hide();
+        submitError(err, 'Sinkron info layanan');
+      }
+    },
     async providerSyncAll() {
       try {
         const r = await Api.providerSync({});
@@ -4205,6 +4216,7 @@
     'provider-load-services': () => Admin.providerLoad(),
     'provider-import-run': () => Admin.providerImportRun(),
     'provider-import-all': () => Admin.providerImportAll(),
+    'provider-meta-sync': () => Admin.providerMetaSync(),
     'services-delete-all': () => Admin.deleteAllServices(),
     'open-refill-terms': (el, e) => { e.preventDefault(); Menu.closeSidebar(); Order.openRefillTerms(); },
     'flag-tool': (el, e) => { if (!/^https:/i.test(el.getAttribute('href') || '')) { e.preventDefault(); Toast.info('Alat cek belum tersedia', 'Tautan alat cek Flag of Review belum diatur oleh admin.'); } }
