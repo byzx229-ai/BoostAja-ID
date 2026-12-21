@@ -223,7 +223,7 @@
     WA_AMOUNT_INVALID: 'Nominal deposit harus angka bulat 1.000 sampai 5.000.000.',
     WA_DEPOSIT_LIMIT: 'Kamu masih punya 3 deposit yang menunggu konfirmasi. Selesaikan atau batalkan dulu salah satunya.',
     WA_DEPOSIT_NOT_FOUND: 'Kode deposit tidak ditemukan.',
-    WA_DEPOSIT_LOCKED: 'Deposit ini sudah diproses admin dan tidak bisa diubah lagi.', QRIS_MANUAL_OFF: 'Deposit QRIS sedang tidak aktif. Gunakan jalur chat admin.', QRIS_SETTING_INVALID: 'Path gambar atau nama merchant tidak valid.', QRIS_IMAGE_REQUIRED: 'Isi path gambar QRIS sebelum mengaktifkan.',
+    WA_DEPOSIT_LOCKED: 'Deposit ini sudah diproses admin dan tidak bisa diubah lagi.', QRIS_MANUAL_OFF: 'Deposit QRIS sedang tidak aktif. Gunakan jalur chat admin.', QRIS_SETTING_INVALID: 'Path gambar atau nama merchant tidak valid.', QRIS_PROOF_REQUIRED: 'Unggah bukti transfer (gambar) dulu.', QRIS_IMAGE_REQUIRED: 'Isi path gambar QRIS sebelum mengaktifkan.',
     WA_DEPOSIT_CANCELLED: 'Deposit ini sudah dibatalkan pelanggan.',
     VOUCHER_AMOUNT_INVALID: 'Nominal voucher 1.000 sampai 5.000.000.',
     VOUCHER_USES_INVALID: 'Batas pemakaian 1 sampai 100.000.',

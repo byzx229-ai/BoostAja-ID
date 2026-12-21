@@ -1182,16 +1182,41 @@
         add(qc, h('p', null, 'Scan dengan e-wallet atau m-banking, lalu bayar tepat ' + rp(d.total) + '. Nominal harus sama persis agar admin bisa mencocokkan.'));
         add(holder, qc);
         var note = input('text', 60, 'Nama pengirim atau e-wallet (opsional)'); note.setAttribute('aria-label', 'Nama pengirim');
+        var file = h('input'); file.type = 'file'; file.accept = 'image/*'; file.setAttribute('aria-label', 'Bukti transfer');
+        var prev = h('img'); prev.alt = 'Pratinjau bukti transfer'; prev.hidden = true; prev.style.cssText = 'max-width:220px;max-height:260px;border-radius:10px;margin-top:8px';
+        var proof = null;
+        file.addEventListener('change', function () {
+          proof = null; prev.hidden = true;
+          var f = file.files && file.files[0]; if (!f) return;
+          if (!/^image\//.test(f.type)) { err({ message: 'Pilih file gambar (foto atau screenshot).' }, 'Bukti tidak valid'); file.value = ''; return; }
+          var url = URL.createObjectURL(f), im = new Image();
+          im.onload = function () {
+            var sc = Math.min(1, 1100 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(im.width * sc)); cv.height = Math.max(1, Math.round(im.height * sc));
+            var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+            var q = 0.72, out = cv.toDataURL('image/jpeg', q);
+            while (out.length > 420000 && q > 0.3) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+            URL.revokeObjectURL(url);
+            if (out.length > 440000) { err({ message: 'Gambar terlalu besar. Coba screenshot bukti transfer.' }, 'Bukti terlalu besar'); file.value = ''; return; }
+            proof = out; prev.src = out; prev.hidden = false;
+          };
+          im.onerror = function () { URL.revokeObjectURL(url); err({ message: 'Gambar tidak bisa dibaca. Coba file lain.' }, 'Bukti tidak valid'); file.value = ''; };
+          im.src = url;
+        });
         var claim = btn('Saya sudah bayar', 'btn--primary btn--block btn--lg', function () {
+          if (!proof) { err({ message: 'Unggah foto atau screenshot bukti transfer dulu.' }, 'Bukti transfer wajib'); return; }
           claim.disabled = true;
-          B().siteRpc('claim_qris_paid', { p_code: d.code, p_note: note.value.trim() || null }).then(function () { ok('Terkirim', 'Admin akan mengecek pembayaranmu.'); state.d = null; refresh(); })
+          B().siteRpc('claim_qris_paid', { p_code: d.code, p_note: note.value.trim() || null, p_proof: proof }).then(function () { ok('Terkirim', 'Admin akan mengecek pembayaranmu.'); state.d = null; refresh(); })
             .catch(function (e) { claim.disabled = false; err(e, 'Gagal mengirim'); });
         });
-        var fc = h('div', 'card hl-card'); add(fc, field('Nama pengirim', note, 'qris-note', 'Membantu admin menemukan pembayaranmu. Tekan tombol hanya setelah benar-benar membayar.'), claim);
+        var fc = h('div', 'card hl-card');
+        add(fc, h('h3', null, 'Kirim Bukti Transfer'), h('p', 'muted hl-note', 'Setelah membayar, unggah bukti transfer lalu tekan tombol di bawah. Pengecekan oleh admin biasanya 0-2 jam.'),
+          field('Bukti transfer (wajib)', file, 'qris-proof', 'Foto atau screenshot dari e-wallet atau m-banking. Pastikan nominal dan waktunya terlihat.'), prev,
+          field('Nama pengirim', note, 'qris-note', 'Opsional. Membantu admin menemukan pembayaranmu.'), claim);
         add(holder, fc);
       } else if (d.status === 'paid_claimed') {
         var pc = h('section', 'card hl-card');
-        add(pc, h('h3', null, 'Pembayaran sedang dicek'), h('p', null, 'Admin akan mencocokkan pembayaran ' + rp(d.total) + ' dengan mutasi. Saldo ' + rp(d.amount + d.unique_code) + ' masuk setelah dikonfirmasi. Halaman ini diperbarui otomatis.'));
+        add(pc, h('h3', null, 'Pembayaran sedang dicek'), h('p', null, 'Bukti transfer sudah diterima. Admin mencocokkan pembayaran ' + rp(d.total) + ' dengan mutasi, biasanya 0-2 jam. Saldo ' + rp(d.amount + d.unique_code) + ' masuk setelah dikonfirmasi. Halaman ini diperbarui otomatis.'));
         var a2 = h('a', 'btn btn--ghost btn--block', 'Hubungi Admin via WhatsApp');
         a2.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Deposit QRIS kode ' + d.code + ' sudah dibayar ' + rp(d.total)); a2.target = '_blank'; a2.rel = 'noopener noreferrer';
         add(pc, a2); add(holder, pc);
@@ -1290,6 +1315,18 @@
     var act = h('div', 'hl-actions');
     if (r.method === 'qris') {
       add(row, h('div', 'muted', 'QRIS • kode unik ' + rp(r.unique_code) + (r.payer_note ? ' • pengirim: ' + r.payer_note : '') + (r.claimed_at ? ' • klaim bayar ' + dt(r.claimed_at) : ' • belum menekan Sudah bayar')));
+      if (r.claimed_at) {
+        var pimg = h('img'); pimg.alt = 'Bukti transfer'; pimg.hidden = true; pimg.style.cssText = 'display:block;max-width:100%;max-height:520px;margin-top:8px;border-radius:10px';
+        add(act, btn('Lihat Bukti', 'btn--ghost btn--sm', function (ev) {
+          var b = ev.currentTarget;
+          if (pimg.src && !pimg.hidden) { pimg.hidden = true; return; }
+          if (pimg.src) { pimg.hidden = false; return; }
+          b.disabled = true;
+          B().siteRpc('admin_qris_proof', { p_id: r.id }).then(function (x) { if (!x) { err({ message: 'Bukti tidak ada.' }, 'Bukti kosong'); return; } pimg.src = x; pimg.hidden = false; })
+            .catch(function (e) { err(e, 'Bukti gagal dimuat'); }).then(function () { b.disabled = false; });
+        }));
+        add(row, pimg);
+      }
       if (r.status === 'redeemed') add(row, h('div', 'dep-wa-vc', 'Saldo ' + rp(r.amount + r.unique_code) + ' sudah dimasukkan'));
       else if (r.status !== 'cancelled') {
         add(act, btn('Konfirmasi & Tambah Saldo', 'btn--primary btn--sm', function (ev) {

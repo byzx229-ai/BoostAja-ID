@@ -151,3 +151,13 @@ revoke all on function public.qris_manual_info(), public.admin_qris_set(boolean,
   public.admin_confirm_qris_deposit(uuid), public.admin_cancel_qris_deposit(uuid) from public, anon;
 grant execute on function public.qris_manual_info(), public.admin_qris_set(boolean,text,text), public.create_qris_deposit(numeric), public.claim_qris_paid(text,text),
   public.admin_confirm_qris_deposit(uuid), public.admin_cancel_qris_deposit(uuid) to authenticated;
+
+-- Bukti transfer wajib sebelum "Saya sudah bayar" (gambar JPEG hasil kompres di browser, maks ~450 KB, RLS tanpa policy).
+create table if not exists public.deposit_proofs (
+  deposit_id uuid primary key references public.wa_deposits(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  image text not null check (char_length(image) <= 450000 and image like 'data:image/jpeg;base64,/9j/%'),
+  created_at timestamptz not null default now()
+);
+alter table public.deposit_proofs enable row level security;
+-- fungsi claim_qris_paid(p_code, p_note, p_proof) dan admin_qris_proof(p_id): lihat migrasi qris_proof_required di Supabase.
