@@ -65,6 +65,8 @@
     'deposit-wa': { title: 'Deposit via Admin', access: 'auth' },
     'admin-wa-deposits': { title: 'Deposit Voucher', access: 'auth', admin: true, owner: true },
     'deposit-qris': { title: 'Deposit QRIS', access: 'auth' },
+    nokos: { title: 'Beli Nomor', access: 'auth' },
+    'admin-nokos': { title: 'Beli Nomor (Admin)', access: 'auth', admin: true, owner: true },
     'admin-qris-deposits': { title: 'Deposit QRIS (Admin)', access: 'auth', admin: true, owner: true },
     referral: { title: 'Referal', access: 'auth' },
     level: { title: 'Level Saya', access: 'auth' },
@@ -4133,7 +4135,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'admin-notify', 'admin-message', 'explorer', 'admin-onboarding', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'deposit-qris', 'admin-qris-deposits', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'admin-notify', 'admin-message', 'explorer', 'admin-onboarding', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'deposit-qris', 'admin-qris-deposits', 'nokos', 'admin-nokos', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = {

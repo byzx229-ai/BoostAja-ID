@@ -614,6 +614,7 @@
     providerCancel: function (p) { return callProvider({ action: 'cancel', order_id: p.id }); },
     providerBalance: function () { return callProvider({ action: 'balance' }); },
     providerMetaSync: function () { return callProvider({}, 'smm-meta'); },
+    nokosCall: function (body) { return callProvider(body, 'nokos'); },
     providerListServices: function () { return callProvider({ action: 'list_services' }); },
     providerImport: function (p) { return callProvider({ action: 'import_services', ids: p.ids, markup_percent: p.markup }); },
     providerImportAll: function (p) { return callProvider({ action: 'import_services', all: true, activate: true, markup_percent: p.markup }); },

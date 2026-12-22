@@ -89,3 +89,16 @@ body:not(.qris-on) [data-qris] { display: none !important; }
 .dep-video { margin: 0 0 16px; }
 .dep-video .acc__num { padding: 0; }
 .dep-video .acc__body { padding-top: 6px; }
+
+/* Beli Nomor */
+.nk-h { margin: 18px 0 8px; }
+.nk-apps { margin: 8px 0 4px; }
+.nk-prods { display: grid; gap: 8px; margin-top: 10px; }
+.nk-prod { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--border, rgba(255,255,255,.12)); border-radius: 14px; }
+.nk-prod__i { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nk-order__h { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.nk-phone, .nk-otp { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+.nk-phone__n { font-size: 20px; font-weight: 700; letter-spacing: .02em; }
+.nk-otp__c { font-size: 30px; letter-spacing: .12em; }
+.nk-sms { font-size: 12px; word-break: break-word; }
+.hl-check { display: flex; align-items: center; gap: 8px; margin: 10px 0; }

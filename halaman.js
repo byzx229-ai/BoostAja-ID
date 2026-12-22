@@ -1300,6 +1300,169 @@
     refresh();
   }
 
+
+  /* ---------------- BELI NOMOR (OTP) ---------------- */
+  var nkPoll = null, nkSeq = 0;
+  function nkStop() { if (nkPoll) { clearInterval(nkPoll); nkPoll = null; } nkSeq++; }
+  function nkCall(body) { return B().nokosCall(body); }
+  var NK_ST = { creating: ['Membuat...', 'info'], pending: ['Menunggu kode', 'warn'], received: ['Kode masuk', 'ok'], finished: ['Selesai', 'ok'], cancelled: ['Dibatalkan', 'err'], expired: ['Kedaluwarsa', 'err'], failed: ['Gagal', 'err'] };
+  function copyText(t, label) {
+    function done() { ok('Disalin', label || t); }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, done); return; } } catch (e) { /* lanjut */ }
+    var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { /* abaikan */ } document.body.removeChild(ta); done();
+  }
+  function renderNokos(v) {
+    nkStop();
+    clr(v.body);
+    var my = nkSeq;
+    var wrap = h('div', 'nk'); add(v.body, wrap);
+    busy(wrap);
+    B().siteRpc('nokos_public').then(function (p) {
+      if (my !== nkSeq) return;
+      clr(wrap);
+      if (!p || !p.enabled) { add(wrap, empty('Beli Nomor belum aktif', 'Fitur ini sedang disiapkan. Silakan cek lagi nanti.')); return; }
+      nokosUi(wrap, my);
+    }).catch(function (e) { clr(wrap); err(e, 'Gagal memuat'); });
+  }
+  function nokosUi(wrap, my) {
+    var buy = h('div', 'card hl-card');
+    add(buy, h('h4', null, 'Pesan nomor'), h('p', 'muted', 'Pilih negara dan aplikasi. Kode OTP dikirim ke nomor yang kamu dapat. Kalau tidak ada kode dalam 20 menit, saldo kembali otomatis.'));
+    var cSel = document.createElement('select'); cSel.setAttribute('aria-label', 'Negara');
+    var q = input('search', 40, 'Cari aplikasi (WhatsApp, Telegram, Shopee, ...)'); q.setAttribute('aria-label', 'Cari aplikasi');
+    var apps = h('div', 'chip-row chip-row--scroll nk-apps');
+    var prods = h('div', 'nk-prods');
+    add(buy, field('Negara', cSel), field('Aplikasi', q), apps, prods);
+    var cur = { country: null, countryName: '', app: null, appName: '' };
+    var orders = h('div', 'hl-hist');
+    add(wrap, buy, h('h4', 'nk-h', 'Pesanan nomor saya'), orders);
+
+    function loadApps() {
+      busy(apps, 'Memuat aplikasi...');
+      nkCall({ action: 'apps', search: q.value.trim() }).then(function (r) {
+        clr(apps);
+        var list = (r && r.data) || [];
+        if (!list.length) { add(apps, h('p', 'muted', 'Aplikasi tidak ditemukan.')); return; }
+        list.slice(0, 40).forEach(function (a) {
+          var b = h('button', 'chip' + (cur.app === a.id ? ' is-active' : ''), a.name); b.type = 'button';
+          b.addEventListener('click', function () { cur.app = a.id; cur.appName = a.name; [].forEach.call(apps.children, function (x) { x.classList.remove('is-active'); }); b.classList.add('is-active'); loadProds(); });
+          add(apps, b);
+        });
+      }).catch(function (e) { clr(apps); err(e, 'Gagal memuat aplikasi'); });
+    }
+    function loadProds() {
+      if (!cur.country || !cur.app) return;
+      busy(prods, 'Memuat harga...');
+      nkCall({ action: 'products', country_id: cur.country, platform_id: cur.app }).then(function (r) {
+        clr(prods);
+        var list = (r && r.data) || [];
+        if (!list.length) { add(prods, empty('Stok kosong', 'Belum ada nomor tersedia untuk pilihan ini. Coba negara atau aplikasi lain.')); return; }
+        list.forEach(function (p) {
+          var row = h('div', 'nk-prod');
+          var info = h('div', 'nk-prod__i');
+          add(info, h('strong', null, p.name || cur.appName), h('span', 'muted', (p.operator && p.operator !== 'Semua operator' ? p.operator + ' · ' : '') + 'Stok ' + new Intl.NumberFormat('id-ID').format(p.stock)));
+          var go = btn(rp(p.price), 'btn--primary btn--sm', function () {
+            if (!window.confirm('Beli nomor ' + cur.appName + ' (' + cur.countryName + ') seharga ' + rp(p.price) + '? Saldo dipotong sekarang. Jika tidak ada kode dalam 20 menit, saldo kembali.')) return;
+            go.disabled = true;
+            nkCall({ action: 'order', country_id: cur.country, platform_id: cur.app, product_id: p.id, service_name: cur.appName, country_name: cur.countryName }).then(function (r) {
+              ok('Nomor didapat', r.phone); loadOrders(); if (UI().refreshBalance) UI().refreshBalance();
+            }).catch(function (e) { err(e, 'Pesanan gagal'); loadProds(); }).then(function () { go.disabled = false; });
+          });
+          add(row, info, go); add(prods, row);
+        });
+      }).catch(function (e) { clr(prods); err(e, 'Gagal memuat harga'); });
+    }
+    var qt = null;
+    q.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(loadApps, 400); });
+    cSel.addEventListener('change', function () { var o = cSel.options[cSel.selectedIndex]; cur.country = Number(cSel.value); cur.countryName = o ? o.getAttribute('data-n') : ''; loadProds(); });
+    nkCall({ action: 'countries' }).then(function (r) {
+      var list = (r && r.data) || [];
+      list.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.setAttribute('data-n', c.name); o.textContent = (c.flag ? c.flag + ' ' : '') + c.name; cSel.appendChild(o); });
+      var idn = list.filter(function (c) { return /indonesia/i.test(c.name); })[0] || list[0];
+      if (idn) { cSel.value = idn.id; cur.country = Number(idn.id); cur.countryName = idn.name; }
+      loadApps();
+    }).catch(function (e) { err(e, 'Gagal memuat negara'); });
+
+    /* ----- Daftar pesanan + polling ----- */
+    var lastCheck = {}, extra = {};
+    function orderCard(o) {
+      var c = h('div', 'card hl-card nk-order');
+      var st = NK_ST[o.status] || [o.status, 'info'];
+      var head = h('div', 'nk-order__h');
+      add(head, h('strong', null, o.service + (o.country ? ' · ' + o.country : '')), badge(st[0], st[1]));
+      add(c, head);
+      if (o.phone) {
+        var ph = h('div', 'nk-phone'); add(ph, h('span', 'nk-phone__n', o.phone), btn('Salin nomor', 'btn--ghost btn--sm', function () { copyText(o.phone, o.phone); })); add(c, ph);
+      }
+      if (o.otp) {
+        var ot = h('div', 'nk-otp'); add(ot, h('span', 'muted', 'Kode OTP'), h('strong', 'nk-otp__c', o.otp), btn('Salin kode', 'btn--ghost btn--sm', function () { copyText(o.otp, o.otp); })); add(c, ot);
+        if (o.sms) add(c, h('p', 'muted nk-sms', o.sms));
+      }
+      var meta = h('p', 'muted'); meta.textContent = rp(o.price) + ' · ' + dt(o.created_at); add(c, meta);
+      var act = h('div', 'hl-actions');
+      if (o.status === 'pending') {
+        var left = Math.max(0, Math.round((new Date(o.expires_at).getTime() - Date.now()) / 1000));
+        add(c, h('p', 'muted', 'Menunggu kode SMS... sisa waktu ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')));
+        add(act, btn('Batalkan & kembalikan saldo', 'btn--ghost btn--sm', function () { nkCall({ action: 'cancel', order_id: o.id }).then(function () { ok('Dibatalkan', 'Saldo dikembalikan.'); loadOrders(); if (UI().refreshBalance) UI().refreshBalance(); }).catch(function (e) { err(e, 'Belum bisa dibatalkan'); }); }));
+      }
+      if (o.status === 'received') {
+        add(act, btn('Kirim ulang kode', 'btn--ghost btn--sm', function () { nkCall({ action: 'resend', order_id: o.id }).then(function () { ok('Diminta', 'Kode baru akan masuk sebentar lagi.'); extra[o.id] = Date.now() + 120000; }).catch(function (e) { err(e, 'Belum bisa kirim ulang'); }); }));
+        add(act, btn('Selesai', 'btn--primary btn--sm', function () { nkCall({ action: 'finish', order_id: o.id }).then(function () { loadOrders(); }).catch(function (e) { err(e, 'Gagal'); }); }));
+      }
+      if (act.firstChild) add(c, act);
+      return c;
+    }
+    function loadOrders(quiet) {
+      var m = nkSeq;
+      B().siteRpc('nokos_my_orders', { p_limit: 30 }).then(function (rows) {
+        if (m !== nkSeq) return;
+        clr(orders);
+        if (!rows || !rows.length) { add(orders, empty('Belum ada pesanan nomor', 'Nomor yang kamu beli akan tampil di sini.')); return; }
+        rows.forEach(function (o) { add(orders, orderCard(o)); });
+        window.__nkRows = rows;
+      }).catch(function (e) { if (!quiet) { clr(orders); err(e, 'Pesanan gagal dimuat'); } });
+    }
+    busy(orders);
+    loadOrders();
+    nkPoll = setInterval(function () {
+      if (BA_HASH() !== '#nokos') { nkStop(); return; }
+      var rows = window.__nkRows || [], todo = rows.filter(function (o) { return o.status === 'pending' || (extra[o.id] && extra[o.id] > Date.now()); });
+      if (!todo.length) { loadOrders(true); return; }
+      Promise.all(todo.map(function (o) { return nkCall({ action: 'check', order_id: o.id }).catch(function () { return null; }); })).then(function () { loadOrders(true); if (UI().refreshBalance) UI().refreshBalance(); });
+    }, 5000);
+  }
+
+  /* ---------------- ADMIN: BELI NOMOR (Owner) ---------------- */
+  function renderAdminNokos(v) {
+    clr(v.body);
+    var cfg = h('div', 'card hl-card'); var list = h('div', 'hl-hist');
+    add(v.body, cfg, h('h4', 'nk-h', 'Pesanan terbaru'), list);
+    busy(cfg); busy(list);
+    function load() {
+      B().siteRpc('admin_nokos_get').then(function (d) {
+        clr(cfg); clr(list);
+        add(cfg, h('h4', null, 'Pengaturan Beli Nomor'), h('p', 'muted', 'Kunci penyedia dipasang di Supabase Edge Function Secrets (NOKOS_API_KEY), bukan di sini. Harga jual = harga penyedia + markup, dibulatkan ke atas.'));
+        var en = document.createElement('input'); en.type = 'checkbox'; en.checked = !!d.enabled;
+        var lab = h('label', 'hl-check'); add(lab, en, h('span', null, ' Aktifkan fitur Beli Nomor untuk pelanggan'));
+        var mk = input('number', 6, '30'); mk.min = 0; mk.max = 500; mk.step = 0.5; mk.value = d.markup_percent;
+        var save = btn('Simpan', 'btn--primary', function () {
+          save.disabled = true;
+          B().siteRpc('admin_nokos_set', { p_enabled: en.checked, p_markup: Number(mk.value) }).then(function () { ok('Tersimpan', en.checked ? 'Beli Nomor aktif.' : 'Beli Nomor nonaktif.'); load(); }).catch(function (e) { err(e, 'Gagal menyimpan'); }).then(function () { save.disabled = false; });
+        });
+        add(cfg, lab, field('Markup (%)', mk, 'nk-mk', 'Contoh 30 berarti harga penyedia Rp1.000 dijual Rp1.300.'), save);
+        var rows = d.orders || [];
+        if (!rows.length) { add(list, empty('Belum ada pesanan', 'Pesanan Beli Nomor pelanggan akan tampil di sini.')); return; }
+        rows.forEach(function (o) {
+          var c = h('div', 'card hl-card nk-order'); var st = NK_ST[o.status] || [o.status, 'info'];
+          var head = h('div', 'nk-order__h'); add(head, h('strong', null, o.service_name + ' · ' + o.country_name), badge(st[0], st[1])); add(c, head);
+          var profit = (o.cost != null && !o.refunded && (o.status === 'received' || o.status === 'finished')) ? ' · Untung ' + rp(Number(o.price) - Number(o.cost)) : '';
+          add(c, h('p', 'muted', (o.customer || 'Pelanggan') + ' · ' + (o.phone || '-') + ' · Bayar ' + rp(o.price) + (o.cost != null ? ' · Modal ' + rp(o.cost) : '') + profit + (o.refunded ? ' · Sudah direfund' : '') + ' · ' + dt(o.created_at)));
+          add(list, c);
+        });
+      }).catch(function (e) { clr(cfg); clr(list); err(e, 'Gagal memuat'); });
+    }
+    load();
+  }
+
   /* ---------------- ADMIN: DEPOSIT WHATSAPP (Owner) ---------------- */
   var wafilter = '';
   function renderAdminWaDeposits(v) { adminDeposits(v, 'voucher'); }
@@ -1440,6 +1603,8 @@
     'admin-achievements': { t: 'Kelola Achievements', s: 'Atur pencapaian pelanggan dan lihat statistiknya (Owner).', r: function (v) { window.BoostAjaAchievements.admin(v); } },
     analytics: { t: 'Analitik Saya', s: 'Ringkasan aktivitas akunmu: pesanan, pengeluaran, dan deposit.', r: function (v) { window.BoostAjaAnalytics.page(v); }, refresh: true },
     level: { t: 'Level Saya', s: 'Makin banyak transaksi, makin tinggi level dan hadiahmu.', r: renderLevel },
+    nokos: { t: 'Beli Nomor', s: 'Nomor sementara untuk kode OTP verifikasi aplikasi.', r: renderNokos },
+    'admin-nokos': { t: 'Beli Nomor (Admin)', s: 'Atur markup dan lihat pesanan Beli Nomor (Owner).', r: renderAdminNokos, refresh: true },
     'deposit-wa': { t: 'Deposit via Admin', s: 'Isi saldo lewat admin dengan kode voucher.', r: renderDepositWa },
     'deposit-qris': { t: 'Deposit QRIS', s: 'Bayar ke QRIS, kirim bukti transfer, admin menambah saldo.', r: renderDepositQris },
     'admin-wa-deposits': { t: 'Deposit Voucher', s: 'Cari kode deposit atau voucher dan buat kode voucher untuk pelanggan (Owner).', r: renderAdminWaDeposits, refresh: true },
