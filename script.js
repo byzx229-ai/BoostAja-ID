@@ -4215,6 +4215,11 @@
     userKey: () => { const u = (State.session && State.session.user) || {}; return String(u.id || u.email || ''); }
   };
   
+  // Tombol Google hanya muncul bila provider Google aktif di Supabase
+  Promise.resolve().then(() => (window.BoostAjaBackend && window.BoostAjaBackend.googleEnabled) ? window.BoostAjaBackend.googleEnabled() : false)
+    .then((on) => { if (on) ['auth-google-login', 'auth-google-register'].forEach((id) => { const e = document.getElementById(id); if (e) e.hidden = false; }); })
+    .catch(() => {});
+
   /* ===== 22. EVENT ===== */
   function togglePassword(btn) {
     const input = byId(btn.dataset.target);
@@ -4236,6 +4241,15 @@
     'modal-confirm': () => Modal.close(true),
     'logout': () => Auth.logout(),
     'toggle-password': (el) => togglePassword(el),
+    'login-google': (el) => {
+      const B = window.BoostAjaBackend;
+      if (!B || !B.loginWithGoogle) return;
+      if (el) el.disabled = true;
+      Promise.resolve(B.loginWithGoogle()).catch((err) => {
+        if (el) el.disabled = false;
+        Toast.error('Gagal', (err && err.message) || 'Masuk dengan Google belum bisa dipakai saat ini.');
+      });
+    },
     'filter-category': (el) => Catalog.filterBy(el.dataset.category),
     'refresh-dashboard': () => Dashboard.refresh(),
     'quick-amount': (el) => Deposit.quick(el),

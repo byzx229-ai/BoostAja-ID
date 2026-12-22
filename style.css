@@ -1180,3 +1180,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 
 /* Menu samping terbuka: dock bawah disembunyikan agar tidak menimpa menu (mobile) */
 @media (max-width: 959.98px) { body.sidebar-open .bottom-nav { transform: translateY(160%); opacity: 0; pointer-events: none; } .sidebar { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } }
+
+.auth-google { margin-top: 14px; }
+.auth-or { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--muted); font-size: 0.85rem; }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }

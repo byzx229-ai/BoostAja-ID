@@ -344,6 +344,7 @@
   }
 
   /* ----- Antarmuka yang dipakai script.js ----- */
+  var googlePromise = null;
   var Backend = {
     ready: true,
 
@@ -391,6 +392,23 @@
         options: { emailRedirectTo: EMAIL_REDIRECT_URL }
       });
       if (r.error) throw fromAuthError(r.error);
+      return true;
+    },
+
+    // Login Google: tombol hanya tampil bila provider Google sudah diaktifkan di Supabase (Authentication > Providers).
+    googleEnabled() {
+      if (!googlePromise) {
+        googlePromise = fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { return !!(j && j.external && j.external.google === true); })
+          .catch(function () { return false; });
+      }
+      return googlePromise;
+    },
+
+    async loginWithGoogle() {
+      var r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: EMAIL_REDIRECT_URL } });
+      if (r.error) throw makeError('oauth_failed', 'Masuk dengan Google belum bisa dipakai saat ini.');
       return true;
     },
 
