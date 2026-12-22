@@ -102,3 +102,16 @@ body:not(.qris-on) [data-qris] { display: none !important; }
 .nk-otp__c { font-size: 30px; letter-spacing: .12em; }
 .nk-sms { font-size: 12px; word-break: break-word; }
 .hl-check { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+
+.nk-step { margin-bottom: 12px; }
+.nk-step__t { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.nk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.nk-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; }
+.nk-dot { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; color: #fff; flex: none; }
+.nk-flag { font-size: 18px; padding-left: 6px; }
+.nk-prod { width: 100%; text-align: left; color: inherit; background: transparent; cursor: pointer; }
+.nk-prod .nk-prod__s { font-size: 12px; white-space: nowrap; }
+.nk-prod .nk-prod__p { color: var(--primary, #5df2a6); white-space: nowrap; }
+.nk-prod.is-active { border-color: var(--primary, #20c879); background: rgba(32, 200, 121, .12); }
+.nk-prods { max-height: 380px; overflow-y: auto; }
+.nk-hint { font-size: 12px; margin: 8px 0 0; }

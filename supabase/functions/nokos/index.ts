@@ -26,6 +26,7 @@ const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n
 async function markup(): Promise<number> { const r = await admin.from("nokos_config").select("markup_percent").eq("id", true).maybeSingle(); return Number(r.data?.markup_percent ?? 30); }
 const sell = (cost: number, m: number) => Math.ceil(cost * (1 + m / 100));
 const SAFE = "Layanan nomor sedang tidak tersedia. Coba lagi beberapa saat lagi.";
+function why(r: any): string { if (!r) return "kosong"; if (r._net) return "jaringan"; if (r._http) return "http_" + r._http; if (r.success === false) return "ditolak_penyedia"; return "format"; }
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
@@ -36,21 +37,28 @@ Deno.serve(async (req: Request) => {
     if (!uid) return fail(req, 401, "UNAUTHORIZED", "Silakan login terlebih dahulu.");
     let body: any = {}; try { body = await req.json(); } catch { /* kosong */ }
     const action = String(body?.action ?? "");
+    const isOwner = (await admin.from("profiles").select("role").eq("id", uid).maybeSingle()).data?.role === "owner";
+    const up = (r: any) => fail(req, 502, "UPSTREAM", isOwner ? SAFE + " [diagnosa Owner: " + why(r) + "]" : SAFE);
     const cfg = await admin.from("nokos_config").select("enabled").eq("id", true).maybeSingle();
     if (!cfg.data?.enabled) return fail(req, 503, "NOKOS_DISABLED", "Fitur Beli Nomor belum diaktifkan.");
-    if (!KEY) return fail(req, 503, "NOT_CONFIGURED", SAFE);
+    if (!KEY) return fail(req, 503, "NOT_CONFIGURED", isOwner ? SAFE + " [diagnosa Owner: NOKOS_API_KEY belum dipasang di Secrets]" : SAFE);
 
     if (action === "countries") {
-      const r = await prov("GET", "/countries"); if (!r?.success || !Array.isArray(r.data)) return fail(req, 502, "UPSTREAM", SAFE);
+      const r = await prov("GET", "/countries"); if (!r?.success || !Array.isArray(r.data)) return up(r);
       return reply(req, 200, { data: r.data.map((c: any) => ({ id: c.id, name: String(c.name ?? ""), flag: String(c.flag ?? "") })) });
     }
     if (action === "apps") {
-      const r = await prov("GET", "/services", { search: String(body.search ?? "").slice(0, 40) }); if (!r?.success || !Array.isArray(r.data)) return fail(req, 502, "UPSTREAM", SAFE);
+      const r = await prov("GET", "/services", { search: String(body.search ?? "").slice(0, 40) }); if (!r?.success || !Array.isArray(r.data)) return up(r);
       return reply(req, 200, { data: r.data.slice(0, 300).map((a: any) => ({ id: a.platform_id ?? a.id, name: String(a.name ?? "") })) });
+    }
+    if (action === "operators") {
+      const cid = num(body.country_id), pid = num(body.platform_id); if (!(cid > 0) || !(pid > 0)) return fail(req, 400, "BAD_REQUEST", "Pilih negara dan aplikasi.");
+      const r = await prov("GET", "/operators", { country_id: cid, platform_id: pid }); if (!r?.success || !Array.isArray(r.data)) return up(r);
+      return reply(req, 200, { data: r.data.map((x: any) => ({ id: x.id, name: String(x.name ?? "") })) });
     }
     if (action === "products") {
       const cid = num(body.country_id), pid = num(body.platform_id); if (!(cid > 0) || !(pid > 0)) return fail(req, 400, "BAD_REQUEST", "Pilih negara dan aplikasi.");
-      const r = await prov("GET", "/services", { country_id: cid, platform_id: pid }); if (!r?.success || !Array.isArray(r.data)) return fail(req, 502, "UPSTREAM", SAFE);
+      const r = await prov("GET", "/services", { country_id: cid, platform_id: pid, operator_id: num(body.operator_id) > 0 ? num(body.operator_id) : undefined }); if (!r?.success || !Array.isArray(r.data)) return up(r);
       const m = await markup();
       const out = r.data.filter((p: any) => num(p.price) > 0 && num(p.stock) > 0).map((p: any) => ({ id: p.id, name: String(p.name ?? ""), price: sell(num(p.price), m), stock: num(p.stock), operator: String(p.operator_name ?? "") })).sort((a: any, b: any) => a.price - b.price).slice(0, 60);
       return reply(req, 200, { data: out });

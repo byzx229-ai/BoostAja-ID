@@ -1324,63 +1324,96 @@
       nokosUi(wrap, my);
     }).catch(function (e) { clr(wrap); err(e, 'Gagal memuat'); });
   }
+  var NK_COL = ['#d6336c', '#7048e8', '#e8590c', '#1c7ed6', '#0c8599', '#2f9e44', '#c2255c', '#5f3dc4', '#f08c00', '#1971c2'];
+  function nkDot(name) {
+    var n = String(name || '?'), c = 0; for (var k = 0; k < n.length; k++) c = (c * 31 + n.charCodeAt(k)) % 997;
+    var d = h('i', 'nk-dot', n.charAt(0).toUpperCase()); d.style.background = NK_COL[c % NK_COL.length]; return d;
+  }
+  function nkChip(label, active, fn, dotName) {
+    var b = h('button', 'chip nk-chip' + (active ? ' is-active' : '')); b.type = 'button';
+    if (dotName !== false) add(b, nkDot(dotName || label));
+    add(b, h('span', null, label)); b.addEventListener('click', fn); return b;
+  }
+  function nkStep(n, title) { var c = h('div', 'card hl-card nk-step'); add(c, h('h4', 'nk-step__t', n + '. ' + title)); return c; }
   function nokosUi(wrap, my) {
-    var buy = h('div', 'card hl-card');
-    add(buy, h('h4', null, 'Pesan nomor'), h('p', 'muted', 'Pilih negara dan aplikasi. Kode OTP dikirim ke nomor yang kamu dapat. Kalau tidak ada kode dalam 20 menit, saldo kembali otomatis.'));
-    var cSel = document.createElement('select'); cSel.setAttribute('aria-label', 'Negara');
-    var q = input('search', 40, 'Cari aplikasi (WhatsApp, Telegram, Shopee, ...)'); q.setAttribute('aria-label', 'Cari aplikasi');
-    var apps = h('div', 'chip-row chip-row--scroll nk-apps');
-    var prods = h('div', 'nk-prods');
-    add(buy, field('Negara', cSel), field('Aplikasi', q), apps, prods);
-    var cur = { country: null, countryName: '', app: null, appName: '' };
+    var cur = { app: null, appName: '', country: null, countryName: '', op: 0, prod: null };
+    var countries = [];
+    var s1 = nkStep(1, 'Pilih aplikasi'), s2 = nkStep(2, 'Pilih negara'), s3 = nkStep(3, 'Pilih operator'), s4 = nkStep(4, 'Pilih harga / stok');
+    var qa = input('search', 40, 'Cari aplikasi (WhatsApp, Telegram, Shopee, ...)'); qa.setAttribute('aria-label', 'Cari aplikasi');
+    var qc = input('search', 40, 'Cari negara'); qc.setAttribute('aria-label', 'Cari negara');
+    var apps = h('div', 'nk-chips'), cts = h('div', 'nk-chips'), ops = h('div', 'nk-chips'), prods = h('div', 'nk-prods');
+    var go = btn('Pesan Nomor', 'btn--primary btn--lg btn--block', null); go.disabled = true;
+    var hint = h('p', 'muted nk-hint', 'Kode OTP dikirim ke nomor yang kamu dapat. Kalau tidak ada kode dalam 20 menit, saldo kembali otomatis.');
+    add(s1, qa, apps); add(s2, qc, cts); add(s3, ops); add(s4, prods, go, hint);
     var orders = h('div', 'hl-hist');
-    add(wrap, buy, h('h4', 'nk-h', 'Pesanan nomor saya'), orders);
+    add(wrap, s1, s2, s3, s4, h('h4', 'nk-h', 'Pesanan nomor saya'), orders);
+    s3.hidden = true; s4.hidden = true;
 
+    function refreshSteps() { s3.hidden = !(cur.app && cur.country); s4.hidden = s3.hidden; }
     function loadApps() {
       busy(apps, 'Memuat aplikasi...');
-      nkCall({ action: 'apps', search: q.value.trim() }).then(function (r) {
-        clr(apps);
-        var list = (r && r.data) || [];
+      nkCall({ action: 'apps', search: qa.value.trim() }).then(function (r) {
+        clr(apps); var list = (r && r.data) || [];
         if (!list.length) { add(apps, h('p', 'muted', 'Aplikasi tidak ditemukan.')); return; }
-        list.slice(0, 40).forEach(function (a) {
-          var b = h('button', 'chip' + (cur.app === a.id ? ' is-active' : ''), a.name); b.type = 'button';
-          b.addEventListener('click', function () { cur.app = a.id; cur.appName = a.name; [].forEach.call(apps.children, function (x) { x.classList.remove('is-active'); }); b.classList.add('is-active'); loadProds(); });
-          add(apps, b);
+        list.slice(0, 36).forEach(function (a) {
+          add(apps, nkChip(a.name, cur.app === a.id, function () { cur.app = a.id; cur.appName = a.name; cur.op = 0; cur.prod = null; [].forEach.call(apps.children, function (x) { x.classList.remove('is-active'); }); this.classList.add('is-active'); refreshSteps(); loadOps(); }));
         });
       }).catch(function (e) { clr(apps); err(e, 'Gagal memuat aplikasi'); });
     }
+    function drawCountries() {
+      clr(cts); var f = qc.value.trim().toLowerCase();
+      var list = countries.filter(function (c) { return !f || c.name.toLowerCase().indexOf(f) >= 0; }).slice(0, 30);
+      if (!list.length) { add(cts, h('p', 'muted', 'Negara tidak ditemukan.')); return; }
+      list.forEach(function (c) {
+        var b = nkChip(c.name, cur.country === c.id, function () { cur.country = c.id; cur.countryName = c.name; cur.op = 0; cur.prod = null; refreshSteps(); drawCountries(); loadOps(); }, false);
+        if (c.flag) b.insertBefore(h('span', 'nk-flag', c.flag), b.firstChild);
+        add(cts, b);
+      });
+    }
+    function loadOps() {
+      refreshSteps(); clr(prods); go.disabled = true; cur.prod = null;
+      if (!cur.app || !cur.country) return;
+      busy(ops, 'Memuat operator...');
+      nkCall({ action: 'operators', country_id: cur.country, platform_id: cur.app }).then(function (r) {
+        clr(ops);
+        add(ops, nkChip('Semua operator', cur.op === 0, function () { cur.op = 0; markOps(this); loadProds(); }, 'S'));
+        ((r && r.data) || []).forEach(function (o) { add(ops, nkChip(o.name, cur.op === o.id, function () { cur.op = o.id; markOps(this); loadProds(); })); });
+        loadProds();
+      }).catch(function () { clr(ops); add(ops, nkChip('Semua operator', true, function () {}, 'S')); loadProds(); });
+    }
+    function markOps(el) { [].forEach.call(ops.children, function (x) { x.classList.remove('is-active'); }); el.classList.add('is-active'); }
     function loadProds() {
-      if (!cur.country || !cur.app) return;
-      busy(prods, 'Memuat harga...');
-      nkCall({ action: 'products', country_id: cur.country, platform_id: cur.app }).then(function (r) {
-        clr(prods);
-        var list = (r && r.data) || [];
-        if (!list.length) { add(prods, empty('Stok kosong', 'Belum ada nomor tersedia untuk pilihan ini. Coba negara atau aplikasi lain.')); return; }
+      busy(prods, 'Memuat harga...'); cur.prod = null; go.disabled = true;
+      nkCall({ action: 'products', country_id: cur.country, platform_id: cur.app, operator_id: cur.op || undefined }).then(function (r) {
+        clr(prods); var list = (r && r.data) || [];
+        if (!list.length) { add(prods, empty('Stok kosong', 'Belum ada nomor tersedia untuk pilihan ini. Coba operator, negara, atau aplikasi lain.')); return; }
         list.forEach(function (p) {
-          var row = h('div', 'nk-prod');
-          var info = h('div', 'nk-prod__i');
-          add(info, h('strong', null, p.name || cur.appName), h('span', 'muted', (p.operator && p.operator !== 'Semua operator' ? p.operator + ' · ' : '') + 'Stok ' + new Intl.NumberFormat('id-ID').format(p.stock)));
-          var go = btn(rp(p.price), 'btn--primary btn--sm', function () {
-            if (!window.confirm('Beli nomor ' + cur.appName + ' (' + cur.countryName + ') seharga ' + rp(p.price) + '? Saldo dipotong sekarang. Jika tidak ada kode dalam 20 menit, saldo kembali.')) return;
-            go.disabled = true;
-            nkCall({ action: 'order', country_id: cur.country, platform_id: cur.app, product_id: p.id, service_name: cur.appName, country_name: cur.countryName }).then(function (r) {
-              ok('Nomor didapat', r.phone); loadOrders(); if (UI().refreshBalance) UI().refreshBalance();
-            }).catch(function (e) { err(e, 'Pesanan gagal'); loadProds(); }).then(function () { go.disabled = false; });
-          });
-          add(row, info, go); add(prods, row);
+          var row = h('button', 'nk-prod'); row.type = 'button';
+          var info = h('div', 'nk-prod__i'); add(info, h('strong', null, p.name || cur.appName), h('span', 'muted', (p.operator || 'Semua operator')));
+          add(row, nkDot(p.name || cur.appName), info, h('span', 'muted nk-prod__s', new Intl.NumberFormat('id-ID').format(p.stock) + ' stok'), h('b', 'nk-prod__p', rp(p.price)));
+          row.addEventListener('click', function () { cur.prod = p; [].forEach.call(prods.children, function (x) { x.classList.remove('is-active'); }); row.classList.add('is-active'); go.disabled = false; go.textContent = 'Pesan Nomor · ' + rp(p.price); });
+          add(prods, row);
         });
       }).catch(function (e) { clr(prods); err(e, 'Gagal memuat harga'); });
     }
-    var qt = null;
-    q.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(loadApps, 400); });
-    cSel.addEventListener('change', function () { var o = cSel.options[cSel.selectedIndex]; cur.country = Number(cSel.value); cur.countryName = o ? o.getAttribute('data-n') : ''; loadProds(); });
+    go.addEventListener('click', function () {
+      var p = cur.prod; if (!p) return;
+      if (!window.confirm('Beli nomor ' + cur.appName + ' (' + cur.countryName + ') seharga ' + rp(p.price) + '? Saldo dipotong sekarang. Jika tidak ada kode dalam 20 menit, saldo kembali.')) return;
+      go.disabled = true;
+      nkCall({ action: 'order', country_id: cur.country, platform_id: cur.app, product_id: p.id, service_name: cur.appName, country_name: cur.countryName }).then(function (r) {
+        ok('Nomor didapat', r.phone); loadOrders(); if (UI().refreshBalance) UI().refreshBalance();
+      }).catch(function (e) { err(e, 'Pesanan gagal'); loadProds(); }).then(function () { go.disabled = !cur.prod; });
+    });
+    var qt = null, qt2 = null;
+    qa.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(loadApps, 400); });
+    qc.addEventListener('input', function () { clearTimeout(qt2); qt2 = setTimeout(drawCountries, 150); });
+    busy(cts, 'Memuat negara...');
     nkCall({ action: 'countries' }).then(function (r) {
-      var list = (r && r.data) || [];
-      list.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.setAttribute('data-n', c.name); o.textContent = (c.flag ? c.flag + ' ' : '') + c.name; cSel.appendChild(o); });
-      var idn = list.filter(function (c) { return /indonesia/i.test(c.name); })[0] || list[0];
-      if (idn) { cSel.value = idn.id; cur.country = Number(idn.id); cur.countryName = idn.name; }
-      loadApps();
-    }).catch(function (e) { err(e, 'Gagal memuat negara'); });
+      countries = ((r && r.data) || []).slice().sort(function (a, b) { var ai = /^indonesia$/i.test(a.name) ? 0 : 1, bi = /^indonesia$/i.test(b.name) ? 0 : 1; return ai - bi || a.name.localeCompare(b.name); });
+      var idn = countries[0]; if (idn && /^indonesia$/i.test(idn.name)) { cur.country = idn.id; cur.countryName = idn.name; }
+      drawCountries();
+    }).catch(function (e) { clr(cts); err(e, 'Gagal memuat negara'); });
+    loadApps();
 
     /* ----- Daftar pesanan + polling ----- */
     var lastCheck = {}, extra = {};
