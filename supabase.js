@@ -397,6 +397,28 @@
       return !!(r.data && r.data.session);
     },
 
+    // Masuk tanpa password: kode dikirim ke email (hanya untuk akun yang sudah terdaftar)
+    async sendLoginCode(email) {
+      var r = await sb.auth.signInWithOtp({ email: String(email || '').trim(), options: { shouldCreateUser: false } });
+      if (r.error) {
+        var m = String(r.error.message || ''), c = String(r.error.code || '');
+        // Email tidak terdaftar: jawaban dibuat sama agar tidak bisa dipakai menebak email pelanggan
+        if (c === 'otp_disabled' || /signups? not allowed|user not found/i.test(m)) return true;
+        throw fromAuthError(r.error);
+      }
+      return true;
+    },
+
+    async verifyLoginCode(p) {
+      var r = await sb.auth.verifyOtp({
+        email: String((p && p.email) || '').trim(),
+        token: String((p && p.token) || '').replace(/\s+/g, ''),
+        type: 'email'
+      });
+      if (r.error) throw fromAuthError(r.error);
+      return !!(r.data && r.data.session);
+    },
+
     async resendVerification(email) {
       var r = await sb.auth.resend({
         type: 'signup',

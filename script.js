@@ -225,7 +225,7 @@
   const Backend = window.BoostAjaBackend;
   if (Backend && Backend.ready) {
     Api.isConfigured = () => true;
-    ['me', 'login', 'register', 'logout', 'resendVerification', 'verifyOtp', 'services', 'orders',
+    ['me', 'login', 'register', 'logout', 'resendVerification', 'verifyOtp', 'sendLoginCode', 'verifyLoginCode', 'services', 'orders',
       'createOrder', 'transactions', 'deposits', 'createDeposit', 'updateProfile', 'changePassword'].concat(ADMIN_API, DEPOSIT_API, GUARD_API)
             .forEach((name) => {
         Api[name] = (payload) => new Promise((resolve, reject) => {
@@ -2497,6 +2497,83 @@
     }
   };
 
+  // Masuk dengan kode email (tanpa password)
+  let lcEmail = '';
+  let lcTimer = 0;
+  const lcCooldown = (sec) => {
+    const a = byId('lc-resend'); if (!a) return;
+    clearInterval(lcTimer);
+    let left = sec;
+    const tick = () => { a.textContent = left > 0 ? 'Kirim ulang kode (' + left + ' dtk)' : 'Kirim ulang kode'; a.dataset.wait = left > 0 ? '1' : ''; left -= 1; if (left < -1) clearInterval(lcTimer); };
+    tick(); lcTimer = setInterval(tick, 1000);
+  };
+  Auth.lcOpen = function () {
+    show(byId('form-login'), false);
+    show(byId('login-code-link'), false);
+    const g = byId('auth-google-login'); if (g) g.hidden = true;
+    show(byId('login-code'), true);
+    show(byId('form-lc-send'), true);
+    show(byId('form-lc-verify'), false);
+    const typed = val('login-username').trim();
+    if (typed && !val('lc-email')) byId('lc-email').value = typed;
+  };
+  Auth.lcBack = function () {
+    clearInterval(lcTimer);
+    show(byId('login-code'), false);
+    show(byId('form-login'), true);
+    show(byId('login-code-link'), true);
+    const g = byId('auth-google-login'); if (g && g.dataset.on) g.hidden = false;
+  };
+  Auth.lcSend = async function (isResend) {
+    const email = isResend ? lcEmail : val('lc-email').trim();
+    const problem = first(Check.required(email, 'Email'), Check.email(email));
+    if (problem) { Validate.run([['lc-email', problem]]); return; }
+    const btn = byId('btn-lc-send');
+    if (!isResend) setBusy(btn, true, 'Mengirim...');
+    try {
+      await Api.sendLoginCode(email);
+      lcEmail = email;
+      setText('lc-email-show', email);
+      show(byId('form-lc-send'), false);
+      show(byId('form-lc-verify'), true);
+      lcCooldown(60);
+      Toast.success('Cek email Anda', 'Jika email terdaftar, kode sudah dikirim.');
+      setTimeout(() => { const i = byId('lc-code'); if (i) i.focus(); }, 100);
+    } catch (err) {
+      submitError(err, 'Pengiriman kode');
+    } finally {
+      if (!isResend) setBusy(btn, false);
+    }
+  };
+  Auth.lcResend = function () {
+    const a = byId('lc-resend');
+    if (!lcEmail || (a && a.dataset.wait)) return;
+    Auth.lcSend(true);
+  };
+  Auth.lcVerify = async function () {
+    const code = val('lc-code').replace(/\s+/g, '');
+    if (!Validate.run([['lc-code', /^\d{6,10}$/.test(code) ? '' : 'Masukkan kode angka dari email.']])) return;
+    const btn = byId('btn-lc-verify');
+    setBusy(btn, true, 'Memeriksa...');
+    try {
+      await Api.verifyLoginCode({ email: lcEmail, token: code });
+      const me = await Api.me();
+      if (me && me.user) {
+        Session.set(me.user);
+        byId('lc-code').value = '';
+        Auth.lcBack();
+        Toast.success('Berhasil masuk', 'Selamat datang kembali.');
+        Router.go('dashboard');
+      } else {
+        throw new Error('Sesi tidak ditemukan');
+      }
+    } catch (err) {
+      submitError(err, 'Masuk dengan kode');
+    } finally {
+      setBusy(btn, false);
+    }
+  };
+
   // Kirim ulang email verifikasi (memakai email yang diketik di kolom login)
   Auth.resend = async function () {
     const email = val('login-username').trim();
@@ -4297,6 +4374,9 @@
     'modal-confirm': () => Modal.close(true),
     'logout': () => Auth.logout(),
     'toggle-password': (el) => togglePassword(el),
+    'lc-open': (el, ev) => { if (ev) ev.preventDefault(); Auth.lcOpen(); },
+    'lc-back': (el, ev) => { if (ev) ev.preventDefault(); Auth.lcBack(); },
+    'lc-resend': (el, ev) => { if (ev) ev.preventDefault(); Auth.lcResend(); },
     'reg-otp-resend': (el, ev) => { if (ev) ev.preventDefault(); Auth.otpResend(); },
     'reg-otp-back': (el, ev) => { if (ev) ev.preventDefault(); Auth.otpBack(); },
     'login-google': (el) => {
@@ -4366,6 +4446,8 @@
     'form-login': (f) => Auth.login(f),
     'form-register': (f) => Auth.register(f),
     'form-reg-otp': () => Auth.otpVerify(),
+    'form-lc-send': () => Auth.lcSend(false),
+    'form-lc-verify': () => Auth.lcVerify(),
     'form-deposit': (f) => Deposit.submit(f),
     'form-order': (f) => Order.submit(f),
     'form-profile': () => Profile.save(),
