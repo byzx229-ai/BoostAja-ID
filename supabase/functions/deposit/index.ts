@@ -68,6 +68,12 @@ async function getUser(req: Request): Promise<string | null> {
   return data.user.id;
 }
 
+// Mode sandbox (uji coba) tidak boleh dipakai pelanggan: hanya Owner aktif.
+async function isOwner(userId: string): Promise<boolean> {
+  const r = await admin.from("profiles").select("role,status").eq("id", userId).maybeSingle();
+  return r.data?.role === "owner" && r.data?.status === "active";
+}
+
 function dbCode(err: { message?: string } | null): string {
   const m = (err?.message ?? "").trim();
   return /^[A-Z_]+$/.test(m) ? m : "DB_ERROR";
@@ -77,6 +83,11 @@ function dbCode(err: { message?: string } | null): string {
 async function handleCreate(req: Request, userId: string, body: Record<string, unknown>) {
   const provider = getProvider();
   if (!provider || !provider.isConfigured()) {
+    return fail(req, 503, "PROVIDER_NOT_CONFIGURED",
+      "Deposit otomatis belum diaktifkan. Hubungi admin untuk isi saldo.");
+  }
+
+  if ((provider as { sandbox?: boolean }).sandbox && !(await isOwner(userId))) {
     return fail(req, 503, "PROVIDER_NOT_CONFIGURED",
       "Deposit otomatis belum diaktifkan. Hubungi admin untuk isi saldo.");
   }
@@ -251,7 +262,12 @@ Deno.serve(async (req: Request) => {
     let body: Record<string, unknown> = {};
     try { body = JSON.parse(text || "{}"); } catch { return fail(req, 400, "BAD_JSON", "Format permintaan salah."); }
 
-    if (body.action === "config") { const p = getProvider(); return json(req, 200, { enabled: !!(p && p.isConfigured()) }); }
+    if (body.action === "config") {
+      const p = getProvider();
+      let on = !!(p && p.isConfigured());
+      if (on && (p as { sandbox?: boolean }).sandbox) on = await isOwner(userId);
+      return json(req, 200, { enabled: on });
+    }
     if (body.action === "create") return await handleCreate(req, userId, body);
     if (body.action === "status") return await handleStatus(req, userId, body);
     return fail(req, 400, "UNKNOWN_ACTION", "Aksi tidak dikenal.");

@@ -89,7 +89,8 @@ export function safeEqual(a: string, b: string): boolean {
      const registry = { midtrans };
    Nama kunci = nilai secret PAYMENT_PROVIDER. Kosong = tidak ada provider aktif. */
 import { gopayBridge } from "./gopay-bridge.ts";
-const registry: Record<string, () => PaymentProvider> = { "gopay-bridge": () => gopayBridge };
+import { klikqris } from "./klikqris.ts";
+const registry: Record<string, () => PaymentProvider> = { "gopay-bridge": () => gopayBridge, "klikqris": () => klikqris };
 
 export function getProvider(): PaymentProvider | null {
   const name = (Deno.env.get("PAYMENT_PROVIDER") || "").trim().toLowerCase();
