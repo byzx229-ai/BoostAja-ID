@@ -58,7 +58,7 @@ function fail(req: Request, status: number, code: string, message: string, extra
 // Hanya kolom yang aman dikirim ke browser pelanggan
 const PUBLIC_COLS =
   "id, amount, fee_percent, fee_amount, payable_amount, status, payment_method, payment_reference, " +
-  "qr_string, qr_url, expires_at, created_at, paid_at";
+  "qr_string, qr_url, expires_at, created_at, paid_at, gateway_fee";
 
 async function getUser(req: Request): Promise<string | null> {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
@@ -138,6 +138,7 @@ async function handleCreate(req: Request, userId: string, body: Record<string, u
       p_qr_string: qr.qrString ?? null,
       p_qr_url: qr.qrUrl ?? null,
       p_expires_at: qr.expiresAt ? qr.expiresAt.toISOString() : null,
+      p_payable: qr.payableAmount ?? null,
     });
     if (attached.error) throw new Error("simpan QR gagal: " + attached.error.message);
 

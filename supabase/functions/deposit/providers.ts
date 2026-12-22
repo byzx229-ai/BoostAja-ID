@@ -25,6 +25,7 @@ export interface QrisResult {
   qrString?: string;    // isi QRIS (EMV) untuk dirender menjadi QR di browser
   qrUrl?: string;       // alternatif: URL gambar QR dari provider
   expiresAt?: Date;     // jika provider menentukan batas waktu sendiri
+  payableAmount?: number; // total yang benar-benar dibayar pelanggan jika provider menambah biaya (mis. platform fee)
 }
 
 export interface StatusResult {

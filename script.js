@@ -290,6 +290,7 @@
         short: String(r.short || id.slice(0, 8)).toUpperCase(),
         amount: num(r.amount),
         fee: num(r.fee_amount),
+        gateway: num(r.gateway_fee),
         payable: num(r.payable_amount),
         method: String(r.method || r.payment_method || 'QRIS'),
         status: String(r.status || 'pending').toLowerCase(),
@@ -1840,7 +1841,7 @@
       setText('dep-min', Fmt.rupiah(min));
       setText('dep-fee-rate', Deposit.pctText());
       setText('deposit-hint', 'Minimal deposit ' + Fmt.rupiah(min) + '. Biaya layanan ' + Deposit.pctText() +
-        ' ditambahkan ke total bayar, saldo masuk 100% sesuai nominal deposit.');
+        ' ditambahkan ke total bayar, ditambah biaya payment gateway sekitar Rp150–200 (nominal pasti tampil di halaman QRIS). Saldo masuk 100% sesuai nominal deposit.');
     },
     preview() {
       const raw = val('deposit-amount').trim();
@@ -1876,11 +1877,11 @@
       const fee = Deposit.feeFor(amount);
       const yes = await Modal.confirm({
         title: 'Buat QRIS deposit?',
-        message: 'Biaya layanan ditambahkan ke total bayar. Saldo yang masuk tetap 100% sesuai nominal deposit.',
+        message: 'Biaya layanan dan biaya payment gateway (sekitar Rp150–200) ditambahkan ke total bayar. Saldo yang masuk tetap 100% sesuai nominal deposit.',
         rows: [
           ['Nominal deposit', Fmt.rupiah(amount)],
           ['Biaya layanan ' + Deposit.pctText(), Fmt.rupiah(fee)],
-          ['Total bayar', Fmt.rupiah(amount + fee)],
+          ['Perkiraan total bayar', Fmt.rupiah(amount + fee) + ' + gateway'],
           ['Saldo masuk', Fmt.rupiah(amount)]
         ],
         confirmText: 'Buat QRIS'
@@ -1932,7 +1933,8 @@
       setText('dep-qr-amount', Fmt.rupiah(d.payable));
       setText('dep-qr-id', '#' + d.short);
       setText('dep-qr-base', Fmt.rupiah(d.amount));
-      setText('dep-qr-fee', Fmt.rupiah(d.fee));
+      setText('dep-qr-fee', Fmt.rupiah(d.fee + (d.gateway > 0 ? d.gateway : 0)));
+      { const fl = byId('dep-qr-fee') && byId('dep-qr-fee').previousElementSibling; if (fl) fl.textContent = d.gateway > 0 ? 'Biaya layanan + payment gateway' : 'Biaya layanan'; }
       setText('dep-qr-credit', Fmt.rupiah(d.amount));
       Deposit.drawQr(d);
       Deposit.paintStatus();

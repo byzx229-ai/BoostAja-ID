@@ -21,8 +21,9 @@
 //    dan dibalas 200 agar misi integrasi KlikQRIS selesai. Tidak ada saldo palsu.
 //  * Mode sandbox hanya bisa dipakai membuat QRIS oleh Owner (dicek di index.ts).
 //  * Saldo masuk hanya lewat app_process_payment_event (atomik, idempoten, nominal harus sama persis).
-//  * Biaya layanan KlikQRIS harus ditanggung merchant (fee_bearer = merchant) agar total_amount == amount.
-//    Jika tidak sama, QRIS TIDAK dibuat (supaya nominal bayar dan nominal tagihan tidak berbeda).
+//  * Platform fee KlikQRIS dibebankan ke pelanggan: total_amount dari KlikQRIS menjadi tagihan sebenarnya
+//    (deposits.payable_amount diperbarui lewat app_attach_deposit_qr, selisihnya dicatat di gateway_fee).
+//    Saldo yang masuk tetap 100% nominal deposit.
 // =====================================================================
 import {
   hmacSha256Hex, safeEqual, WebhookAuthError,
@@ -98,15 +99,17 @@ export const klikqris: PaymentProvider & { sandbox: boolean } = {
       callback_url: callback,
     });
     const d = (j.data ?? {}) as Record<string, unknown>;
+    // Platform fee KlikQRIS dibebankan ke pelanggan: total_amount = tagihan kita + platform fee.
+    // Dibatasi wajar (maks. Rp1.000 atau 1% nominal) agar angka aneh dari provider tidak lolos.
     const total = Number(d.total_amount);
-    if (!Number.isFinite(total) || total !== amount) {
-      throw new Error("total_amount (" + String(d.total_amount) + ") berbeda dari nominal tagihan (" + amount +
-        "). Atur biaya platform KlikQRIS agar ditanggung merchant.");
+    const extra = total - amount;
+    if (!Number.isInteger(total) || extra < 0 || extra > Math.max(1000, Math.round(amount * 0.01))) {
+      throw new Error("total_amount (" + String(d.total_amount) + ") tidak wajar terhadap tagihan (" + amount + ").");
     }
     const qrString = typeof d.qr_content === "string" && d.qr_content.startsWith("000201") ? d.qr_content : undefined;
     const qrUrl = typeof d.qris_url === "string" && d.qris_url.startsWith("https://") ? d.qris_url : undefined;
     if (!qrString && !qrUrl) throw new Error("respons KlikQRIS tidak berisi QR");
-    return { providerRef: req.orderId, qrString, qrUrl, expiresAt: parseExpiry(d.expired_at) };
+    return { providerRef: req.orderId, qrString, qrUrl, expiresAt: parseExpiry(d.expired_at), payableAmount: total };
   },
 
   async getStatus(providerRef: string): Promise<StatusResult> {
