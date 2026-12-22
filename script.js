@@ -213,7 +213,7 @@
     'providerBalance', 'providerMetaSync', 'providerListServices', 'providerImport', 'providerImportAll', 'ownerDeleteAllServices', 'adminSetRefill', 'adminGuardOverview', 'adminUpdateOrderGuard', 'adminSetServiceCooldown', 'adminOrderLocks', 'adminDuplicateLog', 'adminUnlockOrder'];
   const GUARD_API = ['checkOrderTarget', 'orderGuardSettings', 'providerForward', 'providerSync', 'providerRefill'];
   // Fungsi deposit QRIS (dibuat dan diverifikasi oleh Edge Function, bukan oleh browser)
-  const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'expireMyDeposits', 'favList', 'favAdd', 'favRemove'];
+  const DEPOSIT_API = ['checkDeposit', 'depositRow', 'depositSettings', 'depositConfig', 'expireMyDeposits', 'favList', 'favAdd', 'favRemove'];
   DEPOSIT_API.forEach((name) => {
     Api[name] = () => Promise.reject(new ApiError('NOT_CONNECTED', 'Server belum terhubung.'));
   });
