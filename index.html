@@ -59,21 +59,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
-  <link rel="stylesheet" href="/style.css?v=20261222f">
+  <link rel="stylesheet" href="/style.css?v=20261222g">
   <link rel="stylesheet" href="/lite.css?v=20261217a">
-  <script src="/route.js?v=20261222f"></script>
+  <script src="/route.js?v=20261222g"></script>
   <script src="/theme.js?v=20261217a"></script>
   <script src="/mode.js?v=20261217a"></script>
   <link rel="stylesheet" href="/tema.css?v=20261217a">
   <link rel="stylesheet" href="/admin.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/info.css?v=20261218b" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/halaman.css?v=20261222f" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/halaman.css?v=20261222g" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/landing.css?v=20261217a">
   <link rel="stylesheet" href="/bantuan.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/receipt.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/achievements.css?v=20261217a" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/notify.css?v=20261222f" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/explorer.css?v=20261222f" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/notify.css?v=20261222g" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/explorer.css?v=20261222g" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/onboarding.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/playground.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/analytics.css?v=20261217a" media="print" onload="this.media='all'">
@@ -740,7 +740,7 @@ action=services
             <div class="page__head">
               <div>
                 <h2 class="page__title">Deposit Saldo</h2>
-                <p class="page__sub">Isi saldo lewat admin dengan kode voucher. Biaya penanganan 0,7%.</p>
+                <p class="page__sub">Isi saldo lewat QRIS. Biaya penanganan 0,7%.</p>
               </div>
             </div>
 
@@ -761,7 +761,7 @@ action=services
                 <p class="balance-card__status" data-mirror="balance-status">Belum terhubung ke server</p>
               </article>
 
-              <details class="acc dep-video" id="dep-video-card">
+              <details class="acc dep-video" id="dep-video-card" hidden>
                 <summary><span class="acc__num" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="acc__title" id="dep-video-title">Video Tutorial Deposit via Kode Voucher</span><svg class="icon acc__chev"><use href="#i-chevron"/></svg></summary>
                 <div class="acc__body">
                   <p>Lihat 5 langkah isi saldo lewat kode voucher, dari membuat kode deposit sampai menukar voucher (sekitar 55 detik). Nominal dan kode di video hanya contoh.</p>
@@ -774,7 +774,7 @@ action=services
                 </div>
               </details>
 
-              <section class="card panel-card" id="dep-wa-card" aria-labelledby="dep-wa-title">
+              <section class="card panel-card" id="dep-wa-card" aria-labelledby="dep-wa-title" hidden>
                 <h3 class="section-title" id="dep-wa-title">Deposit via Admin (Kode Voucher)</h3>
                 <p class="field__hint">Metode lain dibekukan sementara. Isi saldo lewat admin BoostAja dengan kode voucher.</p>
                 <ol class="dep-wa-steps">
@@ -789,7 +789,7 @@ action=services
               <section class="card panel-card pay-card" id="deposit-method-card" aria-labelledby="pay-title">
                 <h3 class="section-title" id="pay-title">1. Pilih Pembayaran</h3>
                 <div class="pay-list">
-                  <details class="pay" name="pay-method" open>
+                  <details class="pay" name="pay-method" hidden>
                     <summary class="pay__head"><span class="pay__name"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Perantara Admin (Kode Voucher)</span><span class="pay__badge">Aktif</span><svg class="icon pay__chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
                     <div class="pay__body" role="radiogroup" aria-label="Perantara Admin">
                       <a class="pay-opt is-on" role="radio" aria-checked="true" href="#deposit-wa"><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>Deposit via Admin</strong><small>Biaya penanganan 0,7%. Konfirmasi lewat WhatsApp, saldo masuk lewat kode voucher.</small></span></a>
@@ -812,7 +812,7 @@ action=services
                     <div class="pay__body" role="radiogroup" aria-label="Convenience Store"><button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>Alfamart</strong><small>Dibekukan sementara</small></span><span class="pay__badge pay__badge--off">Dibekukan</span></button><button type="button" class="pay-opt" role="radio" aria-checked="false" aria-disabled="true" disabled><span class="pay-opt__dot"></span><span class="pay-opt__txt"><strong>Indomaret</strong><small>Dibekukan sementara</small></span><span class="pay__badge pay__badge--off">Dibekukan</span></button></div>
                   </details>
                 </div>
-                <p class="field__hint">Metode yang dibekukan akan dibuka lagi setelah penyedia pembayarannya siap. Untuk sekarang gunakan Deposit via Admin.</p>
+                <p class="field__hint">Metode yang dibekukan akan dibuka lagi setelah penyedia pembayarannya siap.</p>
               </section>
 
               <section class="card panel-card" id="deposit-form-card" data-qris>
@@ -2222,24 +2222,24 @@ action=services
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
   <script src="/bahasa.js?v=20261217a" defer></script>
-  <script src="/supabase.js?v=20261222f" defer></script>
+  <script src="/supabase.js?v=20261222g" defer></script>
   <script src="/receipt.js?v=20261217a" defer></script>
   <script src="/achievements.js?v=20261217a" defer></script>
-  <script src="/explorer.js?v=20261222f" defer></script>
+  <script src="/explorer.js?v=20261222g" defer></script>
   <script src="/playground.js?v=20261217a" defer></script>
   <script src="/analytics.js?v=20261217a" defer></script>
   <script src="/aurora.js?v=20261217a" defer></script>
   <script src="/dock.js?v=20261217a" defer></script>
-  <script src="/halaman.js?v=20261222f" defer></script>
+  <script src="/halaman.js?v=20261222g" defer></script>
   <script src="/deposit-video.js?v=20261219a" defer></script>
-  <script src="/script.js?v=20261222f" defer></script>
+  <script src="/script.js?v=20261222g" defer></script>
   <script src="/tema.js?v=20261217a" defer></script>
   <script>
   /* Skrip fitur tambahan (notifikasi, panduan, asisten) dimuat setelah halaman tampil agar tampilan awal lebih cepat. */
   window.addEventListener('load', function () {
     setTimeout(function () {
       ['notify', 'onboarding', 'bantuan'].forEach(function (n) {
-        var s = document.createElement('script'); s.src = n + ".js?v=20261222f"; s.async = false; document.body.appendChild(s);
+        var s = document.createElement('script'); s.src = n + ".js?v=20261222g"; s.async = false; document.body.appendChild(s);
       });
     }, 120);
   });

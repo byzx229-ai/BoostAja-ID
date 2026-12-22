@@ -1794,6 +1794,13 @@
         const sm = o.querySelector('small'); if (sm) sm.textContent = 'Scan dengan aplikasi bank atau e-wallet apa pun. Saldo masuk otomatis.';
         const ob = o.querySelector('.pay__badge'); if (ob) ob.remove();
         const man = d.querySelector('a[data-qris-manual]'); if (man) { man.setAttribute('aria-checked', 'false'); man.classList.remove('is-on'); }
+        // Menekan opsi ini = lanjut ke kolom nominal (form QRIS otomatis ada tepat di bawah daftar metode)
+        o.addEventListener('click', () => {
+          const f = document.getElementById('deposit-form-card');
+          if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const i = document.getElementById('deposit-amount');
+          if (i) setTimeout(() => { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }, 350);
+        });
       }
       d.open = true;
     },
