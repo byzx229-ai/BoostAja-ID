@@ -1778,13 +1778,24 @@
     },
     unfreeze() {
       document.body.classList.add('qris-on');
-      const d = document.querySelector('#deposit-method-card details.pay--frozen');
-      if (d && /QRIS/.test(d.textContent || '') && !d.dataset.live) {
-        d.dataset.live = '1';
-        d.classList.remove('pay--frozen');
-        const b = d.querySelector('.pay__badge'); if (b) { b.textContent = 'Aktif'; b.classList.remove('pay__badge--off'); }
-        const o = d.querySelector('.pay-opt'); if (o) { o.disabled = false; o.removeAttribute('aria-disabled'); o.setAttribute('aria-checked', 'true'); o.classList.add('is-on'); const sm = o.querySelector('small'); if (sm) sm.textContent = 'Scan dengan aplikasi bank atau e-wallet apa pun. Saldo masuk otomatis.'; const ob = o.querySelector('.pay__badge'); if (ob) ob.remove(); }
+      // Cari kotak "QRIS" berdasarkan namanya (bisa sudah tidak beku karena QRIS Manual aktif)
+      const card = document.querySelector('#deposit-method-card');
+      if (!card) return;
+      let d = null;
+      card.querySelectorAll('details.pay').forEach((x) => { const n = x.querySelector('.pay__name'); if (n && /^\s*QRIS\s*$/.test(n.textContent || '')) d = x; });
+      if (!d || d.dataset.live) return;
+      d.dataset.live = '1';
+      d.classList.remove('pay--frozen');
+      const b = d.querySelector('.pay__badge'); if (b) { b.textContent = 'Aktif'; b.classList.remove('pay__badge--off'); }
+      // Opsi "Dynamic QRIS" = tombol yang masih disabled di dalam kotak ini
+      const o = d.querySelector('button.pay-opt');
+      if (o) {
+        o.disabled = false; o.removeAttribute('aria-disabled'); o.setAttribute('aria-checked', 'true'); o.classList.add('is-on');
+        const sm = o.querySelector('small'); if (sm) sm.textContent = 'Scan dengan aplikasi bank atau e-wallet apa pun. Saldo masuk otomatis.';
+        const ob = o.querySelector('.pay__badge'); if (ob) ob.remove();
+        const man = d.querySelector('a[data-qris-manual]'); if (man) { man.setAttribute('aria-checked', 'false'); man.classList.remove('is-on'); }
       }
+      d.open = true;
     },
     async load(manual) {
       await fetchInto(State.deposits, Api.deposits, norm.deposit,
