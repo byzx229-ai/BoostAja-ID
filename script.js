@@ -493,13 +493,35 @@
 
   /* ===== 8. NOTIFIKASI PANEL ===== */
   const Notifications = {
+    _ls(k, v) { try { if (v === undefined) return JSON.parse(window.localStorage.getItem(k) || '[]') || []; window.localStorage.setItem(k, JSON.stringify(v.slice(-100))); } catch (e) { return []; } return []; },
+    _uk() { const u = (State.session && State.session.user) || {}; return String(u.id || u.email || ''); },
     add(type, title, message) {
       State.notifications.unshift({ type: type, title: title, message: message || '', time: new Date(), read: false });
       State.notifications = State.notifications.slice(0, 30);
       Notifications.render();
     },
-    readAll() { State.notifications.forEach((n) => { n.read = true; }); Notifications.render(); },
-    clear() { State.notifications = []; Notifications.render(); },
+    // Pengumuman dari server: tampil untuk semua pelanggan (lama/baru), status dibaca disimpan per akun
+    setServer(items) {
+      const uk = Notifications._uk(); if (!uk) return;
+      const read = Notifications._ls('ba_ann_read:' + uk), gone = Notifications._ls('ba_ann_gone:' + uk);
+      State.notifications = State.notifications.filter((n) => !n.sid);
+      (items || []).forEach((a) => {
+        if (!a || !a.id || gone.indexOf(a.id) >= 0) return;
+        State.notifications.push({ sid: a.id, type: a.kind || 'info', title: a.title, message: a.body || '', time: a.ts ? new Date(a.ts) : new Date(), read: read.indexOf(a.id) >= 0 });
+      });
+      State.notifications.sort((x, y) => new Date(y.time) - new Date(x.time));
+      Notifications.render();
+    },
+    readAll() {
+      State.notifications.forEach((n) => { n.read = true; });
+      const uk = Notifications._uk(); if (uk) Notifications._ls('ba_ann_read:' + uk, State.notifications.filter((n) => n.sid).map((n) => n.sid).concat(Notifications._ls('ba_ann_read:' + uk)));
+      Notifications.render();
+    },
+    clear() {
+      const uk = Notifications._uk();
+      if (uk) Notifications._ls('ba_ann_gone:' + uk, State.notifications.filter((n) => n.sid).map((n) => n.sid).concat(Notifications._ls('ba_ann_gone:' + uk)));
+      State.notifications = []; Notifications.render();
+    },
     toggle(force) {
       const p = byId('notif-panel');
       if (!p) return;
@@ -4144,6 +4166,7 @@
     orderService: (id) => Order.pick(String(id)),
     loggedIn: () => Boolean(State.session),
     addNotification: (type, title, message) => Notifications.add(type, title, message),
+    setServerNotifications: (items) => Notifications.setServer(items),
     openMenu: () => Menu.openSidebar(),
     closeMenu: () => Menu.closeSidebar(),
     userKey: () => { const u = (State.session && State.session.user) || {}; return String(u.id || u.email || ''); }

@@ -206,6 +206,7 @@
     if (!user || !u.loggedIn || !u.loggedIn() || busy || !B().siteRpc) return;
     if (document.hidden) return;
     busy = true;
+    loadInbox();
     var since = getSince(user);
     B().siteRpc('my_notification_feed', { p_since: since }).then(function (d) {
       fails = 0; d = d || {};
@@ -214,11 +215,21 @@
       ev.forEach(function (e) {
         if (!e || !e.id || seen.indexOf(e.id) >= 0) return;
         seen.push(e.id);
-        show({ kind: e.kind, title: e.title, message: e.body, href: e.href, endsAt: e.ends_at, bell: true, hrefLabel: e.cta_label ? e.cta_label : e.href === '#orders' ? 'Lihat pesanan' : e.href === '#transactions' ? 'Lihat riwayat' : 'Lihat' });
+        if (e.kind === 'announcement' || e.kind === 'promo') annT = 0;
+        show({ kind: e.kind, title: e.title, message: e.body, href: e.href, endsAt: e.ends_at, bell: !(e.kind === 'announcement' || e.kind === 'promo'), hrefLabel: e.cta_label ? e.cta_label : e.href === '#orders' ? 'Lihat pesanan' : e.href === '#transactions' ? 'Lihat riwayat' : 'Lihat' });
       });
       setSeen(user, seen);
+      if (!annT) loadInbox(true);
       if (d.now) { var t = new Date(d.now).getTime(); if (!isNaN(t)) setSince(user, new Date(t - 5000).toISOString()); }
     }).catch(function () { fails++; }).then(function () { busy = false; });
+  }
+  var annT = 0;
+  function loadInbox(force) {
+    var u = UI(), user = uid();
+    if (!user || !u.loggedIn || !u.loggedIn() || !B().siteRpc || !u.setServerNotifications) return;
+    if (!force && Date.now() - annT < 120000) return;
+    annT = Date.now();
+    B().siteRpc('my_active_announcements').then(function (list) { u.setServerNotifications(Array.isArray(list) ? list : []); }).catch(function () { annT = 0; });
   }
   function start() {
     if (pollT) return;
