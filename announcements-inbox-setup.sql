@@ -19,3 +19,7 @@ begin
 end $$;
 revoke all on function public.my_active_announcements() from public, anon;
 grant execute on function public.my_active_announcements() to authenticated;
+
+-- Batas isi pengumuman di tabel disamakan dengan fungsi kirim (600 karakter; sebelumnya 300 sehingga kirim ditolak)
+alter table public.announcements drop constraint if exists announcements_body_check;
+alter table public.announcements add constraint announcements_body_check check (char_length(body) <= 600);
