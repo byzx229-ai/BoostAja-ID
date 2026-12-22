@@ -225,7 +225,7 @@
   const Backend = window.BoostAjaBackend;
   if (Backend && Backend.ready) {
     Api.isConfigured = () => true;
-    ['me', 'login', 'register', 'logout', 'resendVerification', 'services', 'orders',
+    ['me', 'login', 'register', 'logout', 'resendVerification', 'verifyOtp', 'services', 'orders',
       'createOrder', 'transactions', 'deposits', 'createDeposit', 'updateProfile', 'changePassword'].concat(ADMIN_API, DEPOSIT_API, GUARD_API)
             .forEach((name) => {
         Api[name] = (payload) => new Promise((resolve, reject) => {
@@ -2416,6 +2416,7 @@
     if (!ok) return;
     const btn = byId('btn-register-submit');
     setBusy(btn, true, 'Memproses...');
+    const regEmail = v('reg-email');
     try {
       const res = await Api.register({
         name: v('reg-name'), email: v('reg-email'),
@@ -2431,11 +2432,66 @@
           return;
         }
       }
-      Auth.setAlert('login-alert', 'success', 'Akun dibuat. Kami mengirim email verifikasi, klik tautan di email tersebut sebelum masuk.');
-      Toast.success('Cek email Anda', 'Klik tautan verifikasi yang kami kirim.');
-      Router.go('login');
+      Auth.showOtp(regEmail);
     } catch (err) {
       Auth.fail('register-alert', err, 'pendaftaran', null);
+    } finally {
+      setBusy(btn, false);
+    }
+  };
+
+  // Langkah kode verifikasi (OTP) setelah daftar
+  let otpEmail = '';
+  let otpTimer = 0;
+  Auth.showOtp = function (email) {
+    otpEmail = email;
+    setText('reg-otp-email', email);
+    show(byId('form-register'), false);
+    const g = byId('auth-google-register'); if (g) g.hidden = true;
+    show(byId('reg-otp'), true);
+    Toast.success('Cek email Anda', 'Kami mengirim kode verifikasi.');
+    Auth.otpCooldown(60);
+    setTimeout(() => { const i = byId('reg-otp-code'); if (i) i.focus(); }, 100);
+  };
+  Auth.otpCooldown = function (sec) {
+    const a = byId('reg-otp-resend'); if (!a) return;
+    clearInterval(otpTimer);
+    let left = sec;
+    const tick = () => { a.textContent = left > 0 ? 'Kirim ulang kode (' + left + ' dtk)' : 'Kirim ulang kode'; a.dataset.wait = left > 0 ? '1' : ''; left -= 1; if (left < -1) clearInterval(otpTimer); };
+    tick(); otpTimer = setInterval(tick, 1000);
+  };
+  Auth.otpBack = function () {
+    clearInterval(otpTimer);
+    show(byId('reg-otp'), false);
+    show(byId('form-register'), true);
+    const g = byId('auth-google-register'); if (g && g.dataset.on) g.hidden = false;
+  };
+  Auth.otpResend = async function () {
+    const a = byId('reg-otp-resend');
+    if (!otpEmail || (a && a.dataset.wait)) return;
+    try { await Api.resendVerification(otpEmail); Toast.success('Kode dikirim ulang', 'Cek kotak masuk dan folder spam.'); Auth.otpCooldown(60); }
+    catch (err) { submitError(err, 'Pengiriman kode'); }
+  };
+  Auth.otpVerify = async function () {
+    const code = val('reg-otp-code').replace(/\s+/g, '');
+    if (!Validate.run([['reg-otp-code', /^\d{6,10}$/.test(code) ? '' : 'Masukkan kode angka dari email.']])) return;
+    const btn = byId('btn-reg-otp');
+    setBusy(btn, true, 'Memverifikasi...');
+    try {
+      await Api.verifyOtp({ email: otpEmail, token: code });
+      const me = await Api.me();
+      if (me && me.user) {
+        Session.set(me.user);
+        Toast.success('Akun terverifikasi', 'Selamat datang di BoostAja.ID.');
+        Auth.otpBack(); byId('reg-otp-code').value = '';
+        Router.go('dashboard');
+      } else {
+        Auth.otpBack();
+        Auth.setAlert('login-alert', 'success', 'Akun terverifikasi. Silakan masuk.');
+        Router.go('login');
+      }
+    } catch (err) {
+      submitError(err, 'Verifikasi kode');
     } finally {
       setBusy(btn, false);
     }
@@ -4217,7 +4273,7 @@
   
   // Tombol Google hanya muncul bila provider Google aktif di Supabase
   Promise.resolve().then(() => (window.BoostAjaBackend && window.BoostAjaBackend.googleEnabled) ? window.BoostAjaBackend.googleEnabled() : false)
-    .then((on) => { if (on) ['auth-google-login', 'auth-google-register'].forEach((id) => { const e = document.getElementById(id); if (e) e.hidden = false; }); })
+    .then((on) => { if (on) ['auth-google-login', 'auth-google-register'].forEach((id) => { const e = document.getElementById(id); if (e) { e.hidden = false; e.dataset.on = '1'; } }); })
     .catch(() => {});
 
   /* ===== 22. EVENT ===== */
@@ -4241,6 +4297,8 @@
     'modal-confirm': () => Modal.close(true),
     'logout': () => Auth.logout(),
     'toggle-password': (el) => togglePassword(el),
+    'reg-otp-resend': (el, ev) => { if (ev) ev.preventDefault(); Auth.otpResend(); },
+    'reg-otp-back': (el, ev) => { if (ev) ev.preventDefault(); Auth.otpBack(); },
     'login-google': (el) => {
       const B = window.BoostAjaBackend;
       if (!B || !B.loginWithGoogle) return;
@@ -4307,6 +4365,7 @@
   const Submits = {
     'form-login': (f) => Auth.login(f),
     'form-register': (f) => Auth.register(f),
+    'form-reg-otp': () => Auth.otpVerify(),
     'form-deposit': (f) => Deposit.submit(f),
     'form-order': (f) => Order.submit(f),
     'form-profile': () => Profile.save(),

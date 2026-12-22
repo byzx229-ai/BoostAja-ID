@@ -54,6 +54,7 @@
   var MESSAGES = {
     invalid_credentials: 'Email atau password salah.',
     email_not_confirmed: 'Email belum diverifikasi. Buka email Anda atau kirim ulang email verifikasi.',
+    otp_expired: 'Kode salah atau sudah kedaluwarsa. Periksa kodenya atau minta kode baru.',
     user_already_exists: 'Email sudah terdaftar. Silakan masuk.',
     email_exists: 'Email sudah terdaftar. Silakan masuk.',
     weak_password: 'Password terlalu lemah. Gunakan minimal 8 karakter berisi huruf dan angka.',
@@ -383,6 +384,17 @@
         throw makeError('user_already_exists', MESSAGES.user_already_exists);
       }
       return { needsVerification: !r.data.session };
+    },
+
+    // Verifikasi kode (OTP) yang dikirim ke email saat daftar
+    async verifyOtp(p) {
+      var r = await sb.auth.verifyOtp({
+        email: String((p && p.email) || '').trim(),
+        token: String((p && p.token) || '').replace(/\s+/g, ''),
+        type: 'signup'
+      });
+      if (r.error) throw fromAuthError(r.error);
+      return !!(r.data && r.data.session);
     },
 
     async resendVerification(email) {

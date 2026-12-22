@@ -59,21 +59,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
-  <link rel="stylesheet" href="/style.css?v=20261222k">
+  <link rel="stylesheet" href="/style.css?v=20261223a">
   <link rel="stylesheet" href="/lite.css?v=20261217a">
-  <script src="/route.js?v=20261222k"></script>
+  <script src="/route.js?v=20261223a"></script>
   <script src="/theme.js?v=20261217a"></script>
   <script src="/mode.js?v=20261217a"></script>
   <link rel="stylesheet" href="/tema.css?v=20261217a">
   <link rel="stylesheet" href="/admin.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/info.css?v=20261218b" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/halaman.css?v=20261222k" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/halaman.css?v=20261223a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/landing.css?v=20261217a">
   <link rel="stylesheet" href="/bantuan.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/receipt.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/achievements.css?v=20261217a" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/notify.css?v=20261222k" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/explorer.css?v=20261222k" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/notify.css?v=20261223a" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/explorer.css?v=20261223a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/onboarding.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/playground.css?v=20261217a" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/analytics.css?v=20261217a" media="print" onload="this.media='all'">
@@ -589,6 +589,18 @@ action=services
                   <span class="btn__spinner spinner" hidden></span><span class="btn__label">Daftar</span>
                 </button>
               </form>
+              <div id="reg-otp" hidden>
+                <p class="auth-card__alt" style="margin:0 0 12px;text-align:left">Kami mengirim kode verifikasi ke <strong id="reg-otp-email"></strong>. Masukkan kode itu di bawah. Cek folder Spam jika belum masuk.</p>
+                <form id="form-reg-otp" novalidate>
+                  <div class="field">
+                    <label class="field__label" for="reg-otp-code">Kode verifikasi</label>
+                    <input class="input" id="reg-otp-code" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Masukkan kode dari email" style="letter-spacing:.2em;font-size:1.2rem;text-align:center">
+                    <p class="field__error" data-error-for="reg-otp-code"></p>
+                  </div>
+                  <button type="submit" class="btn btn--primary btn--block btn--lg" id="btn-reg-otp"><span class="btn__spinner spinner" hidden></span><span class="btn__label">Verifikasi &amp; Masuk</span></button>
+                </form>
+                <p class="auth-card__alt"><a href="#" data-action="reg-otp-resend" id="reg-otp-resend">Kirim ulang kode</a> · <a href="#" data-action="reg-otp-back">Ganti email</a></p>
+              </div>
               <div class="auth-google" id="auth-google-register" hidden>
                 <div class="auth-or"><span>atau</span></div>
                 <button type="button" class="btn btn--ghost btn--block btn--lg" data-action="login-google"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>Daftar dengan Google</span></button>
@@ -2198,24 +2210,24 @@ action=services
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.81.1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
   <script src="/bahasa.js?v=20261217a" defer></script>
-  <script src="/supabase.js?v=20261222k" defer></script>
+  <script src="/supabase.js?v=20261223a" defer></script>
   <script src="/receipt.js?v=20261217a" defer></script>
   <script src="/achievements.js?v=20261217a" defer></script>
-  <script src="/explorer.js?v=20261222k" defer></script>
+  <script src="/explorer.js?v=20261223a" defer></script>
   <script src="/playground.js?v=20261217a" defer></script>
   <script src="/analytics.js?v=20261217a" defer></script>
   <script src="/aurora.js?v=20261217a" defer></script>
   <script src="/dock.js?v=20261217a" defer></script>
-  <script src="/halaman.js?v=20261222k" defer></script>
+  <script src="/halaman.js?v=20261223a" defer></script>
   <script src="/deposit-video.js?v=20261219a" defer></script>
-  <script src="/script.js?v=20261222k" defer></script>
+  <script src="/script.js?v=20261223a" defer></script>
   <script src="/tema.js?v=20261217a" defer></script>
   <script>
   /* Skrip fitur tambahan (notifikasi, panduan, asisten) dimuat setelah halaman tampil agar tampilan awal lebih cepat. */
   window.addEventListener('load', function () {
     setTimeout(function () {
       ['notify', 'onboarding', 'bantuan'].forEach(function (n) {
-        var s = document.createElement('script'); s.src = n + ".js?v=20261222k"; s.async = false; document.body.appendChild(s);
+        var s = document.createElement('script'); s.src = n + ".js?v=20261223a"; s.async = false; document.body.appendChild(s);
       });
     }, 120);
   });
