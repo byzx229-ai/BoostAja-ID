@@ -115,3 +115,6 @@ body:not(.qris-on) [data-qris] { display: none !important; }
 .nk-prod.is-active { border-color: var(--primary, #20c879); background: rgba(32, 200, 121, .12); }
 .nk-prods { max-height: 380px; overflow-y: auto; }
 .nk-hint { font-size: 12px; margin: 8px 0 0; }
+
+/* Halaman Deposit: form nominal juga tampil bila hanya QRIS Manual yang aktif */
+body.qris-manual-on #deposit-form-card { display: block !important; }

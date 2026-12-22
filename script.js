@@ -1797,6 +1797,7 @@
         const man = d.querySelector('a[data-qris-manual]'); if (man) { man.setAttribute('aria-checked', 'false'); man.classList.remove('is-on'); }
         // Menekan opsi ini = lanjut ke kolom nominal (form QRIS otomatis ada tepat di bawah daftar metode)
         o.addEventListener('click', () => {
+          if (window.BA_DEPPICK) window.BA_DEPPICK('dynamic', false);
           const f = document.getElementById('deposit-form-card');
           if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const i = document.getElementById('deposit-amount');
@@ -1864,6 +1865,20 @@
     },
     async submit(form) {
       if (Deposit.creating) return;
+      // QRIS Manual: setelah nominal diisi, lanjut ke halaman terpisah (nominal ikut terisi di sana)
+      if ((window.BA_DEP_METHOD || (document.body.classList.contains('qris-on') ? 'dynamic' : 'manual')) === 'manual') {
+        const rawM = val('deposit-amount').trim();
+        const nM = Number(rawM);
+        const okM = Validate.run([
+          ['deposit-amount', !rawM ? 'Nominal wajib diisi.'
+            : !Number.isInteger(nM) ? 'Nominal harus angka bulat.'
+            : (nM < 1000 || nM > 5000000) ? 'Nominal QRIS Manual Rp1.000 sampai Rp5.000.000.' : '']
+        ]);
+        if (!okM) return;
+        window.BA_DEP_AMT = nM;
+        if (window.BA_GO) window.BA_GO('deposit-qris'); else location.hash = '#deposit-qris';
+        return;
+      }
       const raw = val('deposit-amount').trim();
       const amount = Number(raw);
       const min = Deposit.settings.min_amount;

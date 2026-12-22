@@ -1094,6 +1094,7 @@
       }, 350);
     }
     amt.addEventListener('input', fetchUnique);
+    if (isQ && window.BA_DEP_AMT) { amt.value = String(window.BA_DEP_AMT); window.BA_DEP_AMT = null; fetchUnique(); }
     var chips = h('div', 'chip-row');
     [10000, 25000, 50000, 100000].forEach(function (n) {
       var b = h('button', 'chip', new Intl.NumberFormat('id-ID').format(n)); b.type = 'button';
@@ -1669,6 +1670,24 @@
 
   /* Daftar metode di halaman Deposit: tampilkan QRIS manual sebagai metode aktif bila Owner menyalakannya. */
   var qrisSyncAt = 0;
+  // Pilih metode di halaman Deposit: 'dynamic' (QRIS otomatis) atau 'manual' (QRIS Manual, halaman terpisah setelah nominal diisi)
+  function depPick(m, scroll) {
+    window.BA_DEP_METHOD = m;
+    var man = document.querySelector('#deposit-method-card a[data-qris-manual]');
+    var dyn = document.querySelector('#deposit-method-card details.pay button.pay-opt:not([disabled])');
+    if (man) { man.setAttribute('aria-checked', m === 'manual' ? 'true' : 'false'); man.classList.toggle('is-on', m === 'manual'); }
+    if (dyn) { dyn.setAttribute('aria-checked', m === 'dynamic' ? 'true' : 'false'); dyn.classList.toggle('is-on', m === 'dynamic'); }
+    var lab = document.querySelector('#btn-deposit-submit .btn__label'); if (lab) lab.textContent = m === 'manual' ? 'Lanjut ke QRIS Manual' : 'Buat Deposit';
+    var hint = document.getElementById('deposit-hint');
+    if (hint && !hint.dataset.orig) hint.dataset.orig = hint.textContent;
+    if (hint && m !== 'manual' && hint.dataset.orig) hint.textContent = hint.dataset.orig;
+    if (hint && m === 'manual') hint.textContent = 'QRIS Manual: setelah menekan tombol, kamu masuk ke halaman pembayaran QRIS Manual. Di sana kode unik dihitung, lalu kirim bukti transfer dan admin menambah saldo.';
+    var f = document.getElementById('deposit-form-card');
+    if (scroll && f && f.scrollIntoView) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var i = document.getElementById('deposit-amount');
+    if (scroll && i) setTimeout(function () { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }, 350);
+  }
+  window.BA_DEPPICK = depPick;
   function syncQrisMethod() {
     var hs = (BA_HASH() || '').replace(/^#/, '').split('/')[0];
     var card = document.getElementById('deposit-method-card');
@@ -1684,12 +1703,16 @@
       if (on && !had) {
         d.classList.remove('pay--frozen');
         var bd = d.querySelector('.pay__badge'); if (bd) { bd.textContent = 'Aktif'; bd.classList.remove('pay__badge--off'); }
-        var a = h('a', 'pay-opt'); a.href = '#deposit-qris'; a.setAttribute('data-qris-manual', '1'); a.setAttribute('role', 'radio'); a.setAttribute('aria-checked', 'false');
+        var a = h('a', 'pay-opt'); a.setAttribute('tabindex', '0'); a.setAttribute('data-qris-manual', '1'); a.setAttribute('role', 'radio'); a.setAttribute('aria-checked', 'false');
+        a.addEventListener('click', function () { depPick('manual', true); });
+        a.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); depPick('manual', true); } });
         var tx = h('span', 'pay-opt__txt'); add(tx, h('strong', null, 'QRIS Manual'), h('small', null, 'Bayar ke QRIS, kirim bukti transfer, dicek admin (sekitar 0-2 jam). Biaya penanganan 0,7%.'));
         add(a, h('span', 'pay-opt__dot'), tx);
         var body = d.querySelector('.pay__body'); if (body) body.insertBefore(a, body.firstChild);
         d.open = true;
+        if (!document.body.classList.contains('qris-on')) depPick('manual', false);
       } else if (!on && had) { had.remove(); }
+      document.body.classList.toggle('qris-manual-on', on);
     }).catch(function () { qrisSyncAt = 0; });
   }
   setInterval(syncQrisMethod, 2000);
