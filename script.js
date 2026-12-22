@@ -539,6 +539,14 @@
         setField(node, 'title', n.title);
         setField(node, 'message', n.message);
         setField(node, 'time', Fmt.date(n.time));
+        const msg = node.querySelector('[data-field="message"]');
+        if (msg && n.message && n.message.length > 140) {
+          msg.classList.add('is-clamp');
+          const more = document.createElement('button');
+          more.type = 'button'; more.className = 'notif-item__more'; more.textContent = 'Baca selengkapnya';
+          more.addEventListener('click', () => { const on = msg.classList.toggle('is-clamp'); more.textContent = on ? 'Baca selengkapnya' : 'Tutup'; });
+          msg.parentNode.insertBefore(more, msg.nextSibling);
+        }
         frag.appendChild(node);
       });
       list.appendChild(frag);
