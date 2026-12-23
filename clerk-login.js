@@ -45,6 +45,34 @@
     return loading;
   }
 
+  /* ---------- Layar tunggu saat kembali dari Google/Facebook (agar tidak terlihat "menggantung" di beranda) ---------- */
+  var waitEl = null;
+  function showWait() {
+    if (waitEl || !document.body) return;
+    try {
+      var st = document.createElement('style');
+      st.textContent = '#sso-wait{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#06130d;color:#e8fff3;font:600 16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px}'
+        + '#sso-wait i{width:42px;height:42px;border-radius:50%;border:3px solid rgba(110,231,167,.25);border-top-color:#6ee7a7;animation:ssoSpin .8s linear infinite}'
+        + '#sso-wait small{font-weight:500;opacity:.7}'
+        + '@keyframes ssoSpin{to{transform:rotate(360deg)}}'
+        + '@media (prefers-reduced-motion:reduce){#sso-wait i{animation:none}}';
+      document.head.appendChild(st);
+      waitEl = document.createElement('div');
+      waitEl.id = 'sso-wait';
+      waitEl.setAttribute('role', 'status');
+      waitEl.innerHTML = '<i></i><div>Menyelesaikan masuk...</div><small>Mohon tunggu sebentar</small>';
+      document.body.appendChild(waitEl);
+    } catch (e) { /* abaikan */ }
+  }
+  function hideWait() {
+    try { if (waitEl && waitEl.parentNode) waitEl.parentNode.removeChild(waitEl); } catch (e) { /* abaikan */ }
+    waitEl = null;
+  }
+  // Bangunkan Edge Function lebih awal (menghindari jeda "cold start") selagi Clerk menyelesaikan prosesnya
+  function warmBridge() {
+    try { fetch(BRIDGE, { method: 'OPTIONS', mode: 'cors', keepalive: true }).catch(function () { /* abaikan */ }); } catch (e) { /* abaikan */ }
+  }
+
   function busy(on) {
     var list = document.querySelectorAll('[data-action="social-google"], [data-action="social-facebook"]');
     for (var i = 0; i < list.length; i++) { list[i].disabled = !!on; list[i].classList.toggle('is-busy', !!on); }
@@ -92,10 +120,10 @@
     var step = 'mulai';
     var C = null, dest = '';
     try {
-      var u = await waitUi();
       step = 'muat-clerk';
-      u.Toast.show('info', 'Menyelesaikan masuk', 'Mohon tunggu sebentar...');
-      C = await loadClerk();
+      var pClerk = loadClerk();          // dimuat bersamaan dengan persiapan halaman, bukan bergantian
+      var u = await waitUi();
+      C = await pClerk;
 
       // "clerk" = baru kembali dari Google/Facebook; "done" = Clerk sudah memproses dan memindahkan halaman sendiri
       if (mode === 'clerk') {
@@ -145,7 +173,16 @@
       cleanUrl();
       busy(false);
       showFailure(step, 'Login sosial belum berhasil. Silakan coba lagi.', String((e && e.message) || e).slice(0, 140) + (C ? ' | ' + snapshot(C, dest) : ''));
+    } finally {
+      hideWait();
     }
+  }
+
+  // Saat kembali dari Google/Facebook: mulai memuat Clerk dan membangunkan server SEKARANG, tanpa menunggu bagian lain halaman
+  if (/[?&]sso=(clerk|done)(&|$)/.test(location.search || '')) {
+    showWait();
+    try { loadClerk().catch(function () { /* ditangani di finish() */ }); } catch (e) { /* abaikan */ }
+    warmBridge();
   }
 
   function init() {
