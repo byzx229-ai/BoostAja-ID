@@ -53,7 +53,9 @@
   /* ---------- 1) Tombol ditekan: kirim ke Google / Facebook ---------- */
   function start(strategy) {
     busy(true);
-    loadClerk().then(function (C) {
+    loadClerk().then(async function (C) {
+      // sesi Clerk sisa dari percobaan sebelumnya bisa membuat Clerk menolak login baru: akhiri dulu
+      if (C.session) { try { await C.session.end(); } catch (e) { /* abaikan */ } }
       var back = BASE + '?sso=clerk';
       return C.client.signIn.authenticateWithRedirect({ strategy: strategy, redirectUrl: back, redirectUrlComplete: back });
     }).catch(function (e) {
@@ -64,41 +66,86 @@
 
   /* ---------- 2) Kembali dari Google / Facebook: selesaikan dan tukar jadi sesi Supabase ---------- */
   function cleanUrl() { try { history.replaceState(null, '', location.pathname); } catch (e) { /* abaikan */ } }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  async function finish() {
-    var u = await waitUi();
-    toast('info', 'Menyelesaikan masuk', 'Mohon tunggu sebentar...');
-    var C = await loadClerk();
-    var dest = '';
-    await C.handleRedirectCallback({
-      signInUrl: BASE + '?sso=fail', signUpUrl: BASE + '?sso=fail',
-      firstFactorUrl: BASE + '?sso=fail', secondFactorUrl: BASE + '?sso=fail', resetPasswordUrl: BASE + '?sso=fail',
-      signInForceRedirectUrl: BASE + '?sso=done', signUpForceRedirectUrl: BASE + '?sso=done',
-      signInFallbackRedirectUrl: BASE + '?sso=done', signUpFallbackRedirectUrl: BASE + '?sso=done',
-      continueSignUpUrl: BASE + '?sso=continue', verifyEmailAddressUrl: BASE + '?sso=continue', verifyPhoneNumberUrl: BASE + '?sso=continue'
-    }, async function (to) { dest = String(to || ''); });
+  // Galat tampil lama di layar masuk (bukan toast sekilas) beserta langkah yang gagal, agar mudah dilaporkan
+  function showFailure(step, message, detail) {
+    var text = message + (detail ? ' [' + step + ': ' + detail + ']' : ' [' + step + ']');
+    try { sessionStorage.setItem('ba_sso_last', new Date().toISOString() + ' ' + text); } catch (e) { /* abaikan */ }
+    var u = ui();
+    try { if (u && u.Router && u.Router.go) u.Router.go('login'); } catch (e) { /* abaikan */ }
+    setTimeout(function () {
+      var a = document.getElementById('login-alert');
+      if (a) { a.className = 'alert alert--error'; a.textContent = text; a.hidden = false; }
+    }, 150);
+    if (u && u.Toast) u.Toast.show('error', 'Gagal masuk', message, 12000);
+  }
 
-    if (dest.indexOf('sso=continue') >= 0) {
-      throw new Error('Akun ini tidak membagikan email yang terverifikasi. Gunakan Google atau daftar dengan email.');
+  function snapshot(C, dest) {
+    var si = '', su = '';
+    try { si = C.client && C.client.signIn ? String(C.client.signIn.status) : '-'; } catch (e) { /* abaikan */ }
+    try { su = C.client && C.client.signUp ? String(C.client.signUp.status) : '-'; } catch (e) { /* abaikan */ }
+    return 'tujuan=' + (dest || '-') + ', signIn=' + si + ', signUp=' + su + ', sesi=' + (C.session ? 'ada' : 'tidak');
+  }
+
+  async function finish(mode) {
+    var step = 'mulai';
+    var C = null, dest = '';
+    try {
+      var u = await waitUi();
+      step = 'muat-clerk';
+      u.Toast.show('info', 'Menyelesaikan masuk', 'Mohon tunggu sebentar...');
+      C = await loadClerk();
+
+      // "clerk" = baru kembali dari Google/Facebook; "done" = Clerk sudah memproses dan memindahkan halaman sendiri
+      if (mode === 'clerk') {
+        step = 'callback';
+        await C.handleRedirectCallback({
+          signInUrl: BASE + '?sso=fail', signUpUrl: BASE + '?sso=fail',
+          firstFactorUrl: BASE + '?sso=fail', secondFactorUrl: BASE + '?sso=fail', resetPasswordUrl: BASE + '?sso=fail',
+          signInForceRedirectUrl: BASE + '?sso=done', signUpForceRedirectUrl: BASE + '?sso=done',
+          signInFallbackRedirectUrl: BASE + '?sso=done', signUpFallbackRedirectUrl: BASE + '?sso=done',
+          continueSignUpUrl: BASE + '?sso=continue', verifyEmailAddressUrl: BASE + '?sso=continue', verifyPhoneNumberUrl: BASE + '?sso=continue'
+        }, async function (to) { dest = String(to || ''); });
+      }
+
+      if (dest.indexOf('sso=continue') >= 0) {
+        cleanUrl();
+        showFailure('lanjut-daftar', 'Akun ini tidak membagikan email yang terverifikasi. Gunakan Google atau daftar dengan email.', snapshot(C, dest));
+        return;
+      }
+      step = 'tunggu-sesi';
+      for (var i = 0; i < 30 && !C.session; i++) await sleep(100);
+      if (!C.session) {
+        cleanUrl();
+        showFailure('sesi', 'Masuk dibatalkan atau gagal. Silakan coba lagi.', snapshot(C, dest));
+        return;
+      }
+
+      step = 'ambil-token';
+      var token = await C.session.getToken();
+      if (!token) throw new Error('token kosong');
+
+      step = 'tukar-sesi';
+      var res = await fetch(BRIDGE, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token })
+      });
+      var data = null; try { data = await res.json(); } catch (e) { /* abaikan */ }
+      if (!res.ok || !data || !data.token_hash) {
+        cleanUrl();
+        showFailure('tukar-sesi', (data && data.error && data.error.message) || 'Gagal masuk. Silakan coba lagi.', 'http ' + res.status + (data && data.error ? ' ' + data.error.code : ''));
+        return;
+      }
+
+      step = 'sesi-supabase';
+      cleanUrl();
+      await u.finishSocialLogin(data.token_hash);
+      try { await C.session.end(); } catch (e) { /* abaikan */ }
+    } catch (e) {
+      cleanUrl();
+      busy(false);
+      showFailure(step, 'Login sosial belum berhasil. Silakan coba lagi.', String((e && e.message) || e).slice(0, 140) + (C ? ' | ' + snapshot(C, dest) : ''));
     }
-    // beri waktu singkat bila sesi baru aktif
-    for (var i = 0; i < 20 && !C.session; i++) await new Promise(function (r) { setTimeout(r, 100); });
-    if (!C.session) throw new Error('Masuk dibatalkan atau gagal. Silakan coba lagi.');
-
-    var token = await C.session.getToken();
-    if (!token) throw new Error('Sesi login tidak valid. Coba lagi.');
-
-    var res = await fetch(BRIDGE, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token })
-    });
-    var data = null; try { data = await res.json(); } catch (e) { /* abaikan */ }
-    if (!res.ok || !data || !data.token_hash) {
-      throw new Error((data && data.error && data.error.message) || 'Gagal masuk. Silakan coba lagi.');
-    }
-    cleanUrl();
-    await u.finishSocialLogin(data.token_hash);
-    // sesi Clerk tidak dibutuhkan lagi; sesi yang dipakai situs adalah sesi Supabase
-    try { await C.session.end(); } catch (e) { /* abaikan */ }
   }
 
   function init() {
@@ -110,14 +157,12 @@
     });
 
     var q = location.search || '';
-    if (/[?&]sso=clerk(&|$)/.test(q)) {
-      finish().catch(function (e) {
-        cleanUrl();
-        busy(false);
-        toast('error', 'Gagal masuk', (e && e.message) || 'Silakan coba lagi.');
-      });
-    } else if (/[?&]sso=(fail|continue|done)(&|$)/.test(q)) {
+    var m = /[?&]sso=(clerk|done)(&|$)/.exec(q);
+    if (m) {
+      finish(m[1]);
+    } else if (/[?&]sso=(fail|continue)(&|$)/.test(q)) {
       cleanUrl();
+      waitUi().then(function () { showFailure('clerk', 'Masuk dibatalkan atau gagal. Silakan coba lagi.', /continue/.test(q) ? 'lanjut-daftar' : 'gagal'); }).catch(function () { /* abaikan */ });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
