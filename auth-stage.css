@@ -81,3 +81,6 @@ body.auth-on .auth-card {
 .auth-card:has(#reg-otp:not([hidden])) .auth-social, .auth-card:has(#login-code:not([hidden])) .auth-social { display: none; }
 /* login Google bawaan Supabase digantikan tombol di atas */
 #auth-google-login, #auth-google-register { display: none !important; }
+
+/* Facebook disembunyikan sampai aplikasi Facebook-nya dibuat dan kuncinya dipasang di Clerk produksi */
+.auth-social [data-action="social-facebook"] { display: none !important; }

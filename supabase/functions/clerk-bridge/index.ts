@@ -24,7 +24,8 @@ const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const ISSUERS = (Deno.env.get("CLERK_ISSUER") ?? "https://probable-pigeon-7450.clerk.accounts.dev")
+// Produksi (clerk.boostaja.my.id) + development. Setelah login produksi terbukti jalan, hapus penerbit development.
+const ISSUERS = (Deno.env.get("CLERK_ISSUER") ?? "https://clerk.boostaja.my.id,https://probable-pigeon-7450.clerk.accounts.dev")
   .split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
 
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ??
