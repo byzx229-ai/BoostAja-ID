@@ -1,0 +1,31 @@
+/* BoostAja.ID - Kapsul menu aktif yang meluncur antar menu + transisi pudar-buram antar halaman.
+   Kapsul hanya aktif bila sidebar-pill.js berhasil memasangnya (class sg-pill-on); jika tidak, gaya menu aktif lama tetap dipakai. */
+
+.sidebar__nav { position: relative; }
+
+.sg-pill {
+  position: absolute; z-index: 0; left: 0; right: 0; top: 0; bottom: 0; border-radius: 14px; pointer-events: none; opacity: 0;
+  background-color: #087A49; background-image: linear-gradient(135deg, #065F39 0%, #087A49 55%, #0B9558 100%);
+  box-shadow: 0 8px 18px -10px rgba(32, 200, 121, .7), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.sg-pill.is-on { opacity: 1; }
+
+/* Menu aktif tidak lagi menggambar latarnya sendiri: kapsul yang melakukannya */
+.sidebar.sg-pill-on .nav-link.is-active, .sidebar.sg-pill-on .nav-link[aria-current="page"],
+.sidebar.sg-pill-on .nav-link.is-active:hover, .sidebar.sg-pill-on .nav-link[aria-current="page"]:hover {
+  background: none !important; box-shadow: none !important; color: #fff;
+}
+.sidebar.sg-pill-on .nav-link.is-active::before, .sidebar.sg-pill-on .nav-link[aria-current="page"]::before { display: none; }
+.sidebar.sg-pill-on .nav-link { z-index: 1; }
+
+/* ---------- Pindah halaman: muncul dari buram ---------- */
+html:not(.lite) .view { animation: viewBlur .42s var(--ease, ease) both; }
+@keyframes viewBlur {
+  from { opacity: 0; filter: blur(8px); transform: translateY(12px); }
+  to   { opacity: 1; filter: none; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-pill { transition: none !important; }
+  html:not(.lite) .view { animation: none; }
+}
