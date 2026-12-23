@@ -1,0 +1,100 @@
+/* BoostAja.ID - Sidebar kaca mengambang: bisa menciut jadi deretan ikon (desktop), kotak cari menu, saklar mode malam.
+   Hanya mengubah tampilan sidebar yang sudah ada; isi menu dan izin akses tidak disentuh. */
+
+/* ---------- Kaca mengambang (desktop dan laci di HP) ---------- */
+.sidebar {
+  top: 12px; bottom: 12px; left: 12px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
+  transform: translateX(calc(-100% - 24px));
+  scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar { display: none; }
+.sidebar.is-open, body.sidebar-open .sidebar { transform: translateX(0); }
+html.lite .sidebar { background: var(--card); box-shadow: none; }
+
+.sidebar .nav-link { border-radius: 14px; }
+.sidebar .nav-link:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.sidebar .nav-link.is-active:hover, .sidebar .nav-link[aria-current="page"]:hover { background-image: none; }
+
+/* Laci di HP: lebih pekat supaya teks di belakangnya tidak mengganggu */
+@media (max-width: 959.98px) {
+  .sidebar { width: min(300px, 86vw); background: color-mix(in srgb, var(--card) 95%, transparent); }
+}
+
+/* ---------- Kotak cari menu ---------- */
+.sg-search { position: relative; display: flex; align-items: center; margin: 14px 0 6px; }
+.sg-search__ic { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 10px; }
+.sg-search input {
+  width: 100%; height: 44px; padding: 0 14px 0 42px; color: var(--text); font: inherit; font-size: .92rem;
+  background: color-mix(in srgb, var(--text) 7%, transparent); border: 1px solid var(--border); border-radius: 14px; outline: 0;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.sg-search input::placeholder { color: var(--muted); }
+.sg-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(32, 200, 121, .22); }
+.sg-empty { margin: 14px 8px; color: var(--muted); font-size: .9rem; text-align: center; }
+.sg-hide { display: none !important; }
+
+/* ---------- Saklar mode malam ---------- */
+.sg-night {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 14px; font: inherit; font-size: .95rem; font-weight: 500;
+  color: var(--text-soft, var(--text)); cursor: pointer; text-align: left;
+  background: color-mix(in srgb, var(--text) 6%, transparent); border: 1px solid var(--border); border-radius: 14px;
+}
+.sg-night .icon { width: 20px; height: 20px; flex: none; }
+.sg-night__label { flex: 1; min-width: 0; }
+.sg-night__sw { position: relative; flex: none; width: 40px; height: 22px; border-radius: 999px; background: color-mix(in srgb, var(--text) 22%, transparent); transition: background .25s; }
+.sg-night__sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); transition: transform .25s cubic-bezier(.3, .9, .3, 1); }
+.sg-night[aria-checked="true"] .sg-night__sw { background: var(--primary); }
+.sg-night[aria-checked="true"] .sg-night__sw::after { transform: translateX(18px); }
+
+/* ---------- Tombol ciut (desktop saja) ---------- */
+.sg-collapse { display: none; }
+
+/* ---------- Tooltip (dipakai saat menciut) ---------- */
+.sg-tip {
+  position: fixed; z-index: 300; padding: 7px 12px; font-size: .82rem; font-weight: 600; color: #fff; white-space: nowrap; pointer-events: none;
+  background: rgba(8, 28, 20, .94); border: 1px solid rgba(138, 245, 189, .25); border-radius: 10px; box-shadow: 0 8px 22px rgba(0, 0, 0, .4);
+  opacity: 0; transform: translateX(-4px); transition: opacity .14s ease, transform .14s ease;
+}
+.sg-tip.is-on { opacity: 1; transform: none; }
+
+/* ---------- Desktop ---------- */
+@media (min-width: 960px) {
+  .sidebar { width: var(--sidebar-w); transform: none; transition: width .32s var(--ease, ease); }
+  body[data-layout="app"] .app-main { margin-left: calc(var(--sidebar-w) + 24px); transition: margin-left .32s var(--ease, ease); }
+  .sg-collapse {
+    display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; color: var(--muted); cursor: pointer;
+    background: color-mix(in srgb, var(--text) 7%, transparent); border: 1px solid var(--border); border-radius: 50%;
+    transition: transform .32s var(--ease, ease), color .2s, background .2s;
+  }
+  .sg-collapse:hover { color: var(--text); background: color-mix(in srgb, var(--text) 13%, transparent); }
+  .sg-collapse .icon { width: 16px; height: 16px; }
+
+  /* Menciut: hanya ikon */
+  body.side-rail { --sidebar-w: 76px; }
+  body.side-rail .sidebar { padding-inline: 10px; }
+  body.side-rail .sidebar__head { flex-direction: column; gap: 12px; padding: 0; }
+  body.side-rail .brand { justify-content: center; }
+  body.side-rail .brand__text { display: none; }
+  body.side-rail .sg-collapse { transform: rotate(180deg); }
+  body.side-rail .sg-search input { display: none; }
+  body.side-rail .sg-search { justify-content: center; margin: 12px 0 4px; }
+  body.side-rail .sg-search__ic { position: static; transform: none; width: 46px; height: 46px; background: color-mix(in srgb, var(--text) 7%, transparent); border: 1px solid var(--border); border-radius: 14px; }
+  body.side-rail .nav-group__label, body.side-rail .sidebar__label { height: 1px; margin: 10px 14px; padding: 0; overflow: hidden; font-size: 0; color: transparent; background: var(--border); }
+  body.side-rail .nav-link { justify-content: center; gap: 0; padding: 0; }
+  body.side-rail .nav-link > span { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; }
+  body.side-rail .nav-link.is-active::before, body.side-rail .nav-link[aria-current="page"]::before { left: -4px; }
+  body.side-rail .sg-night { justify-content: center; gap: 0; padding: 0; }
+  body.side-rail .sg-night__label, body.side-rail .sg-night__sw { display: none; }
+  body.side-rail .sidebar__foot .btn > span, body.side-rail .au-user__txt { display: none; }
+  body.side-rail .sidebar__foot .btn { padding-inline: 0; }
+  body.side-rail .au-user { justify-content: center; padding: 8px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, body[data-layout="app"] .app-main, .sg-collapse, .sg-tip, .sg-night__sw, .sg-night__sw::after { transition: none !important; }
+}
