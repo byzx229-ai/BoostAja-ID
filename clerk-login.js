@@ -32,7 +32,7 @@
       var s = document.createElement('script');
       s.async = true; s.crossOrigin = 'anonymous';
       s.setAttribute('data-clerk-publishable-key', PK);
-      s.src = FAPI + '/npm/@clerk/clerk-js@5/dist/clerk.browser.js';
+      s.src = FAPI + '/npm/@clerk/clerk-js@6/dist/clerk.browser.js';
       s.onload = function () {
         var C = window.Clerk;
         if (!C) { reject(new Error('Layanan login tidak termuat.')); return; }
