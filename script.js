@@ -1896,7 +1896,7 @@
         rows: [
           ['Nominal deposit', Fmt.rupiah(amount)],
           ['Biaya layanan ' + Deposit.pctText(), Fmt.rupiah(fee)],
-          ['Perkiraan total bayar', Fmt.rupiah(amount + fee) + ' + gateway'],
+          ['Total bayar (belum termasuk gateway)', Fmt.rupiah(amount + fee)],
           ['Saldo masuk', Fmt.rupiah(amount)]
         ],
         confirmText: 'Buat QRIS'
