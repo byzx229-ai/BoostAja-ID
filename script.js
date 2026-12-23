@@ -4372,7 +4372,7 @@
     'notif-clear': () => Notifications.clear(),
     'modal-cancel': () => Modal.close(false),
     'modal-confirm': () => Modal.close(true),
-    'logout': () => Auth.logout(),
+    'logout': () => { try { Menu.closeSidebar(); } catch (e) { /* abaikan */ } return Auth.logout(); },
     'toggle-password': (el) => togglePassword(el),
     'lc-open': (el, ev) => { if (ev) ev.preventDefault(); Auth.lcOpen(); },
     'lc-back': (el, ev) => { if (ev) ev.preventDefault(); Auth.lcBack(); },
