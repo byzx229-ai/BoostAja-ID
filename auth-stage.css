@@ -70,3 +70,6 @@ body.auth-on .auth-card {
 }
 :root[data-theme="light"] body.auth-on .auth-card { background: linear-gradient(165deg, #FFFFFF, #EAF7F1); }
 @media (min-width: 900px) { body.auth-on .auth-art::before { opacity: .5; } }
+
+/* HP: tanpa bayangan filter pada gelombang (lebih ringan) */
+@media (max-width: 959.98px) { .auth-art__shape path { filter: none; } }

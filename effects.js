@@ -8,6 +8,9 @@
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* abaikan */ }
   function lite() { return root.classList.contains('lite'); }
   function off() { return reduce || lite(); }
+  // HP / layar sentuh: tanpa spotlight, tilt, magnetic, dan tanpa pemindaian ulang halaman (lebih ringan)
+  var touchy = false;
+  try { touchy = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 959px)').matches; } catch (e) { /* abaikan */ }
 
   /* ---------- Sticky header: tandai saat halaman sudah digulir ---------- */
   var headers = [], ticking = false;
@@ -161,9 +164,11 @@
 
   function init() {
     try { initHeader(); } catch (e) { /* abaikan */ }
-    try { initCards(); } catch (e) { /* abaikan */ }
-    try { initMagnetic(); } catch (e) { /* abaikan */ }
-    try { initReveal(); watchNew(); } catch (e) { /* abaikan */ }
+    if (!touchy) {
+      try { initCards(); } catch (e) { /* abaikan */ }
+      try { initMagnetic(); } catch (e) { /* abaikan */ }
+    }
+    try { initReveal(); if (!touchy) watchNew(); } catch (e) { /* abaikan */ }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

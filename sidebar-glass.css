@@ -22,7 +22,7 @@ html.lite .sidebar { background: var(--card); box-shadow: none; }
 
 /* Laci di HP: lebih pekat supaya teks di belakangnya tidak mengganggu */
 @media (max-width: 959.98px) {
-  .sidebar { width: min(300px, 86vw); background: color-mix(in srgb, var(--card) 95%, transparent); }
+  .sidebar { width: min(300px, 86vw); background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .5); }
 }
 
 /* ---------- Kotak cari menu ---------- */
