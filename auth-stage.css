@@ -73,3 +73,11 @@ body.auth-on .auth-card {
 
 /* HP: tanpa bayangan filter pada gelombang (lebih ringan) */
 @media (max-width: 959.98px) { .auth-art__shape path { filter: none; } }
+
+/* ===== Tombol masuk dengan Google / Facebook (Clerk) ===== */
+.auth-social { display: grid; gap: 10px; margin-top: 14px; }
+.auth-social .auth-or { margin-bottom: 2px; }
+.auth-social .btn.is-busy { opacity: .6; pointer-events: none; }
+.auth-card:has(#reg-otp:not([hidden])) .auth-social, .auth-card:has(#login-code:not([hidden])) .auth-social { display: none; }
+/* login Google bawaan Supabase digantikan tombol di atas */
+#auth-google-login, #auth-google-register { display: none !important; }

@@ -446,6 +446,13 @@
       return true;
     },
 
+    // Masuk dengan token sekali pakai dari Edge Function clerk-bridge (login Google/Facebook lewat Clerk)
+    async loginWithToken(tokenHash) {
+      var r = await sb.auth.verifyOtp({ token_hash: String(tokenHash || ''), type: 'magiclink' });
+      if (r.error) throw fromAuthError(r.error);
+      return !!(r.data && r.data.session);
+    },
+
     async logout() {
       var r = await sb.auth.signOut({ scope: 'local' });
       if (r.error) console.error('[BoostAja] logout:', r.error.message);

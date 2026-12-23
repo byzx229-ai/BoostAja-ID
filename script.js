@@ -225,7 +225,7 @@
   const Backend = window.BoostAjaBackend;
   if (Backend && Backend.ready) {
     Api.isConfigured = () => true;
-    ['me', 'login', 'register', 'logout', 'resendVerification', 'verifyOtp', 'sendLoginCode', 'verifyLoginCode', 'services', 'orders',
+    ['me', 'login', 'register', 'logout', 'resendVerification', 'verifyOtp', 'sendLoginCode', 'verifyLoginCode', 'loginWithToken', 'services', 'orders',
       'createOrder', 'transactions', 'deposits', 'createDeposit', 'updateProfile', 'changePassword'].concat(ADMIN_API, DEPOSIT_API, GUARD_API)
             .forEach((name) => {
         Api[name] = (payload) => new Promise((resolve, reject) => {
@@ -2497,6 +2497,17 @@
     }
   };
 
+  // Selesaikan login sosial (Clerk): tukar token sekali pakai jadi sesi Supabase lalu buka dashboard
+  Auth.finishSocial = async function (tokenHash) {
+    await Api.loginWithToken(tokenHash);
+    const me = await Api.me();
+    if (!(me && me.user)) throw new Error('Profil tidak ditemukan.');
+    Session.set(me.user);
+    Toast.success('Berhasil masuk', 'Selamat datang di BoostAja.ID.');
+    Router.go('dashboard');
+    return true;
+  };
+
   // Masuk dengan kode email (tanpa password)
   let lcEmail = '';
   let lcTimer = 0;
@@ -4343,6 +4354,7 @@
     loggedIn: () => Boolean(State.session),
     addNotification: (type, title, message) => Notifications.add(type, title, message),
     setServerNotifications: (items) => Notifications.setServer(items),
+    finishSocialLogin: (tokenHash) => Auth.finishSocial(tokenHash),
     openMenu: () => Menu.openSidebar(),
     closeMenu: () => Menu.closeSidebar(),
     userKey: () => { const u = (State.session && State.session.user) || {}; return String(u.id || u.email || ''); }
