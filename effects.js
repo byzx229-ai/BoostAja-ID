@@ -34,6 +34,8 @@
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         var el = en.target; io.unobserve(el);
+        // Bila pustaka Motion sudah termuat (motion-fx.js), animasi masuk diserahkan kepadanya
+        try { if (window.BoostAjaFX && window.BoostAjaFX.enter && window.BoostAjaFX.enter(el)) return; } catch (e) { /* lanjut ke efek CSS */ }
         el.classList.add('fx-in');
         // bersihkan class setelah animasi selesai supaya tidak mengganggu gaya lain
         var done = function () { el.classList.remove('fx-rv', 'fx-in'); el.style.removeProperty('--fx-d'); el.removeEventListener('transitionend', done); };

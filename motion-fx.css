@@ -1,0 +1,16 @@
+/* BoostAja.ID - Pendukung animasi Motion (hanya aktif setelah Motion berhasil dimuat: html.fx-motion).
+   Memakai properti terpisah (translate / scale) agar tidak bentrok dengan tilt dan gaya lama. */
+html.fx-motion:not(.lite) .fx-hov {
+  --fx-lift: 0px;
+  --fx-sc: 1;
+  translate: 0 var(--fx-lift);
+  scale: var(--fx-sc);
+}
+/* Angkat-turun lama (CSS transform) digantikan pegas Motion supaya tidak bertumpuk */
+html.fx-motion:not(.lite) .card.service-card:hover,
+html.fx-motion:not(.lite) .category-card:hover,
+html.fx-motion:not(.lite) .feature:hover { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-hov { translate: none !important; scale: none !important; }
+}
