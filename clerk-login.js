@@ -1,4 +1,4 @@
-/* BoostAja.ID - Masuk / daftar dengan Google dan Facebook lewat Clerk.
+/* BoostAja.ID - Masuk / daftar dengan Google lewat Clerk.
    Clerk hanya dipakai sebagai pintu masuk login sosial. Setelah berhasil, sesi Clerk ditukar di server
    (Edge Function "clerk-bridge") menjadi sesi Supabase biasa, sehingga saldo, pesanan, dan aturan RLS tetap sama.
    Hanya memakai Publishable Key Clerk (boleh publik). Tidak ada kunci rahasia di file ini. */
@@ -45,7 +45,7 @@
     return loading;
   }
 
-  /* ---------- Layar tunggu saat kembali dari Google/Facebook (agar tidak terlihat "menggantung" di beranda) ---------- */
+  /* ---------- Layar tunggu saat kembali dari Google (agar tidak terlihat "menggantung" di beranda) ---------- */
   var waitEl = null;
   function showWait() {
     if (waitEl || !document.body) return;
@@ -74,11 +74,11 @@
   }
 
   function busy(on) {
-    var list = document.querySelectorAll('[data-action="social-google"], [data-action="social-facebook"]');
+    var list = document.querySelectorAll('[data-action="social-google"]');
     for (var i = 0; i < list.length; i++) { list[i].disabled = !!on; list[i].classList.toggle('is-busy', !!on); }
   }
 
-  /* ---------- 1) Tombol ditekan: kirim ke Google / Facebook ---------- */
+  /* ---------- 1) Tombol ditekan: kirim ke Google ---------- */
   function start(strategy) {
     busy(true);
     loadClerk().then(async function (C) {
@@ -187,10 +187,10 @@
 
   function init() {
     document.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('[data-action="social-google"], [data-action="social-facebook"]') : null;
+      var b = e.target && e.target.closest ? e.target.closest('[data-action="social-google"]') : null;
       if (!b) return;
       e.preventDefault();
-      start(b.getAttribute('data-action') === 'social-facebook' ? 'oauth_facebook' : 'oauth_google');
+      start('oauth_google');
     });
 
     var q = location.search || '';
