@@ -1,0 +1,15 @@
+/* BoostAja.ID - Pendukung GSAP (judul per kata) dan Lenis (smooth scroll). */
+
+/* Judul per kata: tiap kata dibungkus "topeng" supaya naik dari bawah garis */
+.fx-w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .16em; margin: 0 -.04em -.16em; }
+.fx-wi { display: inline-block; will-change: transform, opacity; }
+
+/* Lenis: gulir bawaan peramban yang "smooth" tidak boleh ikut bekerja bersamaan */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-wi { transform: none !important; opacity: 1 !important; }
+}
