@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var PK = 'pk_live_Y2xlcmsuYm9vc3RhamEubXkuaWQk';
+  var PK = 'pk_test_cHJvYmFibGUtcGlnZW9uLTc0NTAuY2xlcmsuYWNjb3VudHMuZGV2JA';
   var FAPI = '';
   try { FAPI = 'https://' + atob(PK.split('_')[2]).replace(/\$$/, ''); } catch (e) { /* abaikan */ }
   var BRIDGE = 'https://jsdzluohrqamadoyzszy.supabase.co/functions/v1/clerk-bridge';
