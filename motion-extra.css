@@ -1,0 +1,25 @@
+/* BoostAja.ID - Pendukung efek Motion tambahan (motion-extra.js). */
+
+/* Ikon menu: tiga garis menjadi X saat menu terbuka (morph murni CSS) */
+.fx-burger line { transform-box: fill-box; transform-origin: center; transition: transform .38s cubic-bezier(.34, 1.56, .64, 1), opacity .2s ease; }
+[aria-expanded="true"] > .fx-burger .b1 { transform: translateY(5px) rotate(45deg); }
+[aria-expanded="true"] > .fx-burger .b3 { transform: translateY(-5px) rotate(-45deg); }
+[aria-expanded="true"] > .fx-burger .b2 { opacity: 0; transform: scaleX(.2); }
+
+/* Dialog: animasi masuk/keluar diurus Motion, jadi animasi CSS bawaan dimatikan (hanya bila Motion termuat) */
+html.fx-motion:not(.lite) .modal__box { animation: none; }
+
+/* Pegas saat tombol ditekan (properti "scale" terpisah agar tidak bentrok dengan transform lain) */
+html.fx-motion2:not(.lite) .fx-prs { --fx-ps: 1; scale: var(--fx-ps); }
+
+/* Angka berputar: tiap digit adalah kolom 0-9 yang bergeser; tinggi mengikuti line-height elemen */
+.fx-odo-on { font-variant-numeric: tabular-nums; }
+.fx-od { display: inline-block; height: 1lh; overflow: hidden; vertical-align: top; }
+.fx-od__col { display: flex; flex-direction: column; will-change: transform; }
+.fx-od__col i { display: block; height: 1lh; font-style: normal; }
+.fx-od__s { display: inline-block; vertical-align: top; white-space: pre; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-burger line { transition: none; }
+  .fx-prs { scale: none !important; }
+}

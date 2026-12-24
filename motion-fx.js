@@ -87,6 +87,7 @@
       root.classList.add('fx-motion');
       window.BoostAjaFX = { enter: enter };
       try { initHover(); } catch (e) { /* abaikan */ }
+      try { document.dispatchEvent(new Event('ba-motion-ready')); } catch (e) { /* abaikan */ }
     };
     s.onerror = function () { /* efek CSS lama tetap jalan */ };
     document.head.appendChild(s);

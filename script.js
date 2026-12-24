@@ -426,6 +426,7 @@
   /* ===== 7. MODAL KONFIRMASI ===== */
   const Modal = {
     resolver: null,
+    seq: 0,
     inputValue: null,
     prevFocus: null,
     isOpen: () => { const m = byId('modal'); return Boolean(m && !m.hidden); },
@@ -475,15 +476,22 @@
       setText('modal-confirm', opts.confirmText || 'Lanjutkan');
       setText('modal-cancel', opts.cancelText || 'Batal');
       Modal.prevFocus = document.activeElement;
+      Modal.seq += 1;
       show(byId('modal'), true);
       document.body.style.overflow = 'hidden';
+      try { const fx = window.BoostAjaFX; if (fx && fx.modalIn) fx.modalIn(byId('modal'), Modal.prevFocus); } catch (_) { /* animasi opsional */ }
       byId('modal-confirm').focus();
       return new Promise((resolve) => { Modal.resolver = resolve; });
     },
     close(result) {
       const mi = byId('modal-input');
       Modal.inputValue = mi ? mi.value : null;
-      show(byId('modal'), false);
+      const mEl = byId('modal');
+      const seq = (Modal.seq += 1);
+      const hide = () => { if (seq === Modal.seq) show(mEl, false); };   // abaikan bila dialog baru sudah dibuka
+      let leaving = false;
+      try { const fx = window.BoostAjaFX; leaving = Boolean(fx && fx.modalOut && mEl && !mEl.hidden && fx.modalOut(mEl, Modal.prevFocus, hide)); } catch (_) { leaving = false; }
+      if (!leaving) hide();
       document.body.style.overflow = '';
       const r = Modal.resolver;
       Modal.resolver = null;
@@ -836,10 +844,13 @@
       const emptyEl = byId('catalog-empty');
       if (!grid || !tpl) return;
       const rows = Catalog.filtered();
+      let fxSnap = null;
+      try { const fx = window.BoostAjaFX; if (fx && fx.snap) fxSnap = fx.snap(grid); } catch (_) { fxSnap = null; }
       clear(grid);
       const frag = document.createDocumentFragment();
       rows.forEach((item) => {
         const node = tpl.content.firstElementChild.cloneNode(true);
+        node.dataset.fxKey = String(item.id || '');
         setField(node, 'category', catLabel(item.category));
         setField(node, 'id', item.id ? '#' + item.id : '');
         setField(node, 'name', item.name);
@@ -852,6 +863,7 @@
         frag.appendChild(node);
       });
       grid.appendChild(frag);
+      try { const fx = window.BoostAjaFX; if (fx && fx.play && fxSnap) fx.play(grid, fxSnap); } catch (_) { /* animasi opsional */ }
 
       const empty = rows.length === 0 && !s.loading;
       show(emptyEl, empty);
