@@ -1,0 +1,146 @@
+/* =========================================================
+   BoostAja.ID - identity.css (identitas visual, dimuat paling akhir)
+   Konsep: "buku besar" - kertas, tinta, garis tipis, satu warna sinyal.
+   Tanpa kaca, tanpa glow, tanpa gradasi dekoratif, tanpa bayangan berlapis.
+   Angka dan kode pesanan memakai font mono agar sejajar seperti nota.
+   ========================================================= */
+
+:root {
+  --font-ui: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-num: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* gelap: arang kehijauan, hijau sinyal tidak neon */
+  --bg: #0E1411; --bg-2: #121A16; --bg-deep: #0A100D;
+  --card: #151D19; --card-2: #19231E; --card-layer: #1D2923;
+  --surface: #151D19; --surface-2: #19231E; --surface-3: #22302A;
+  --border: #2A3731; --border-strong: #3B4B43;
+  --primary: #46C487; --accent: #46C487; --highlight: #A6E6C4;
+  --blue: #0C7A47; --blue-bright: #7FDDAB; --blue-deep: #085C36;
+  --blue-soft: rgba(70, 196, 135, .12); --blue-line: rgba(70, 196, 135, .45);
+  --text: #E9EEEA; --text-soft: #C4CFC8; --muted: #8FA096;
+  --success: #5FD39A; --danger: #F08C84; --warning: #E3A63C; --orange: #E3A63C; --terra: #D9774F;
+  --radius-sm: 4px; --radius: 6px; --radius-lg: 8px;
+  --shadow: none; --shadow-card: none; --shadow-layer: none; --glow: none;
+}
+:root[data-theme="light"] {
+  /* terang: kertas abu-sage, tinta hutan */
+  --bg: #E8ECE5; --bg-2: #DEE4DA; --bg-deep: #D3DACE;
+  --card: #F8F9F5; --card-2: #F0F3EC; --card-layer: #E6EBE1;
+  --surface: #F8F9F5; --surface-2: #F0F3EC; --surface-3: #E3E9DE;
+  --border: #C5CEC0; --border-strong: #9AA894;
+  --primary: #0A7A45; --accent: #0A7A45; --highlight: #BFE3CE;
+  --blue: #0A7A45; --blue-bright: #075C34; --blue-deep: #075C34;
+  --blue-soft: #DCEBDF; --blue-line: rgba(10, 122, 69, .5);
+  --text: #131E18; --text-soft: #2E3D34; --muted: #566559;
+  --success: #0A6B3C; --danger: #B3261E; --warning: #94610A; --orange: #94610A; --terra: #A4482A;
+  --shadow: none; --shadow-card: none; --shadow-layer: none; --glow: none;
+}
+
+html, body, button, input, select, textarea { font-family: var(--font-ui); }
+body { letter-spacing: -.003em; font-feature-settings: "ss01", "cv11"; }
+h1, h2, h3, .page__title { font-family: var(--font-ui); font-weight: 700; letter-spacing: -.02em; }
+
+/* latar polos, tanpa cahaya */
+body::before, :root[data-theme="light"] body::before { background: none !important; }
+
+/* kartu: garis tipis, sudut kecil, tanpa lapisan */
+.card, .panel {
+  background-image: none; background-color: var(--card);
+  border-radius: var(--radius-lg); border: 1px solid var(--border);
+  box-shadow: none; transition: border-color .15s ease;
+}
+@media (hover: hover) {
+  html:not(.lite) .card:hover, html:not(.lite) .panel:hover { transform: none; border-color: var(--border-strong); }
+}
+.stats-grid .stat::after { display: none; }
+
+/* tombol: persegi tegas, tanpa gradasi */
+.btn { border-radius: var(--radius); font-weight: 650; letter-spacing: 0; box-shadow: none; }
+.btn--primary, a.btn--primary {
+  background: var(--primary); background-image: none; color: #fff; border: 1px solid var(--primary); box-shadow: none;
+}
+:root:not([data-theme="light"]) .btn--primary, :root:not([data-theme="light"]) a.btn--primary { color: #07140D; }
+.btn--primary:hover { filter: brightness(1.07); }
+.btn--ghost { background: transparent; border: 1px solid var(--border-strong); box-shadow: none; }
+.chip, .badge, .status { border-radius: var(--radius-sm); }
+
+/* ikon: kotak sederhana, tanpa timbul */
+.au-ico { border-radius: var(--radius); background: var(--surface-3); border: 1px solid var(--border); box-shadow: none; color: var(--primary); }
+:root[data-theme="light"] .au-ico { background: var(--surface-3); box-shadow: none; color: var(--primary); }
+
+/* field */
+input, select, textarea { border-radius: var(--radius); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* angka seperti nota */
+.balance-card__amount, #au-balance, .au-balance__value, .stats-grid .stat strong, .stat__value,
+.ap-mini strong, td.num, .num, .order-id, [data-mono] {
+  font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -.02em; font-weight: 600;
+}
+
+/* ---------- Dashboard ---------- */
+/* sapaan: teks biasa di atas halaman, bukan kartu gradasi */
+.ap-hero { background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 4px 0 18px; box-shadow: none; align-items: flex-end; }
+.ap-hero::before { display: none; }
+.ap-hero__art { display: none; }
+.ap-hero__title { color: var(--text); font-size: clamp(1.6rem, 6vw, 2.2rem); }
+.ap-hero__text { color: var(--muted); max-width: 44ch; }
+.ap-btn { background: var(--text); color: var(--bg); border-radius: var(--radius); box-shadow: none; }
+
+/* aksi cepat: satu baris bergaris, bukan empat kotak melayang */
+.au-quick { gap: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); overflow: hidden; }
+.au-quick__item { border: 0; border-radius: 0; background: none; box-shadow: none; flex: 1; }
+.au-quick__item + .au-quick__item { border-left: 1px solid var(--border); }
+.au-quick__item .au-ico { background: none; border: 0; width: 34px; height: 34px; }
+
+/* saldo: blok tinta dengan tepi sobek seperti struk */
+.au-balance {
+  background: var(--text); background-image: none; color: var(--bg); border: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-bottom: 22px; box-shadow: none; margin-bottom: 22px;
+  position: relative; overflow: visible;
+}
+.au-balance .au-label { color: color-mix(in srgb, var(--bg) 70%, transparent); font-weight: 600; font-size: .9rem; }
+.au-balance .au-ico { background: none; border: 1px solid color-mix(in srgb, var(--bg) 30%, transparent); color: var(--bg); }
+.au-balance .btn, .au-balance .btn span { background: var(--bg); color: var(--text); border: 0; border-radius: var(--radius); }
+.au-balance .btn:hover { filter: none; background: var(--card); }
+
+/* statistik: satu jalur dengan garis pemisah, bukan empat kartu terpisah */
+.stats-grid { gap: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); overflow: hidden; }
+.stats-grid .stat { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.stats-grid .stat:nth-child(odd) { border-right: 1px solid var(--border); }
+.stats-grid .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+@media (min-width: 900px) {
+  .stats-grid .stat { border-right: 1px solid var(--border); border-top: 0 !important; }
+  .stats-grid .stat:last-child { border-right: 0; }
+}
+.stats-grid .stat .au-ico { background: none; border: 0; width: 28px; height: 28px; }
+.stat__note { background: none; border-radius: 0; padding: 0; color: var(--muted); font-weight: 500; }
+
+/* ringkasan akun */
+.ap-acct { border-radius: var(--radius-lg); }
+.ap-acct .ap-eyebrow, .ap-acct [class*="eyebrow"] { display: none; }
+.ap-mini, .ap-key { border-radius: var(--radius); background: none; }
+.ap-avatar, .avatar, .profile-avatar { border-radius: var(--radius); background: var(--primary); background-image: none; }
+
+/* deposit */
+.pay, .pay-opt { border-radius: var(--radius-lg); box-shadow: none; background-image: none; }
+.pay-opt.is-active, .pay-opt[aria-checked="true"] { border-color: var(--primary); box-shadow: inset 3px 0 0 var(--primary); }
+
+/* efek kaca dan blur dimatikan */
+.glass, .topbar, .sidebar, .dock, .modal__box, [class*="glass"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+
+.au-balance__value { color: var(--bg); }
+.balance-card { background: var(--card); background-image: none; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: none; color: var(--text); }
+.balance-card::before, .balance-card::after { display: none; }
+.balance-card__label { color: var(--muted); opacity: 1; }
+.balance-card__status { border-radius: var(--radius-sm); background: none; border: 1px solid var(--border); }
+
+#view-dashboard .au-balance { border-radius: var(--radius-lg); mask: none; -webkit-mask: none; padding-bottom: 18px; margin-bottom: 14px; }
+#view-dashboard .au-balance .au-balance__value { color: var(--bg); }
+#view-dashboard .au-balance .btn, #view-dashboard .au-balance .btn span, #view-dashboard .au-balance .btn .icon { color: var(--text); }
+@media (min-width: 900px) {
+  #view-dashboard .au-balance { grid-template-areas: "label ico" "value value" "btn btn"; }
+  #view-dashboard .au-balance .au-balance__value { font-size: clamp(1.5rem, 2.1vw, 2rem); white-space: nowrap; }
+  #view-dashboard .au-balance > .btn { justify-content: center; align-self: stretch; min-height: 0; }
+}
