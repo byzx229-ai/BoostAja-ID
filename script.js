@@ -2198,6 +2198,16 @@
       set('profile-username', uname);
       set('profile-email', u.email || '');
       set('profile-whatsapp', u.whatsapp || '');
+      Profile.renderStats();
+    },
+    renderStats() {
+      const o = State.orders;
+      const okO = o.attempted && !o.error;
+      const n = (list) => String(o.items.filter((x) => list.indexOf(x.status) !== -1).length) + 'x';
+      setText('acct-ok', okO ? n(['completed']) : '-');
+      setText('acct-fail', okO ? n(['canceled']) : '-');
+      const d = State.deposits;
+      setText('acct-dep', d.attempted && !d.error ? String(d.items.filter((x) => ['paid', 'success', 'approved', 'completed'].indexOf(x.status) !== -1).length) + 'x' : '-');
     },
     async save() {
       const name = val('profile-name').trim();
@@ -2767,6 +2777,16 @@
       setText('stat-processing', count(['pending', 'processing']));
       setText('stat-completed', count(['completed']));
       setText('stat-canceled', count(['canceled']));
+      const nOf = (list) => s.items.filter((o) => list.indexOf(o.status) !== -1).length;
+      const total = s.items.length;
+      const run = nOf(['pending', 'processing']);
+      const done = nOf(['completed']);
+      const cancel = nOf(['canceled']);
+      setText('stat-total-note', ready ? (total ? 'Semua pesanan' : 'Belum ada pesanan') : '');
+      setText('stat-processing-note', ready ? (run ? run + ' dalam antrean' : 'Tanpa antrean') : '');
+      setText('stat-completed-note', ready ? (total ? Math.round((done / total) * 100) + '% berhasil' : '0% berhasil') : '');
+      setText('stat-canceled-note', ready ? (cancel ? cancel + ' dibatalkan' : 'Tidak ada') : '');
+      Profile.renderStats();
       paint(s, byId('dashboard-recent-orders'), byId('dashboard-empty'), s.items.slice(0, 5).map(orderRow), false, {});
     }
   };

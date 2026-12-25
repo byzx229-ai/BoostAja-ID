@@ -83,6 +83,7 @@
   <link rel="stylesheet" href="/motion-fx.css?v=20261224b">
   <link rel="stylesheet" href="/motion-extra.css?v=20261224a">
   <link rel="stylesheet" href="/gsap-fx.css?v=20261224a">
+  <link rel="stylesheet" href="/app-ui.css?v=20261224c">
   <link rel="stylesheet" href="/auth-stage.css?v=20261224b">
   <link rel="stylesheet" href="/sidebar-glass.css?v=20261223k">
   <link rel="stylesheet" href="/sidebar-pill.css?v=20261223k">
@@ -674,32 +675,22 @@ action=services
             <!-- Sumber data saldo untuk halaman lain (disembunyikan; kartu saldo dashboard dihapus) -->
             <div hidden><span id="balance-amount">Rp -</span><span id="balance-status"></span></div>
             <!-- Aurora: hero, saldo, layanan populer, promo (data nyata saja) -->
-            <section class="au-hero" aria-labelledby="au-hero-title">
-              <svg class="au-hero__art" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-                <defs>
-                  <linearGradient id="au-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#01341C"/><stop offset="1" stop-color="#0C5533"/></linearGradient>
-                  <linearGradient id="au-m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13AB64"/><stop offset="1" stop-color="#044E2B"/></linearGradient>
-                  <linearGradient id="au-m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A5F3F"/><stop offset="1" stop-color="#01341C"/></linearGradient>
-                  <radialGradient id="au-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#B0E4CC" stop-opacity=".9"/><stop offset="1" stop-color="#B0E4CC" stop-opacity="0"/></radialGradient>
-                </defs>
-                <rect width="800" height="360" fill="url(#au-sky)"/>
-                <circle cx="590" cy="120" r="120" fill="url(#au-sun)"/>
-                <g stroke="#B0E4CC" stroke-opacity=".18" fill="none"><path d="M0 70h800M0 130h800M0 190h800"/><path d="M120 0v360M300 0v360M480 0v360M660 0v360"/></g>
-                <path d="M0 360V250l90-70 70 50 120-110 110 130 80-60 100 90 90-70 140 120v130z" fill="url(#au-m2)"/>
-                <path d="M200 360V290l110-100 80 70 100-130 120 160 70-50 120 120v30z" fill="url(#au-m1)" opacity=".9"/>
-                <path d="M0 360v-50l120-40 120 40 140-20 140 30 140-30 140 40v30z" fill="#01341C" opacity=".85"/>
-                <g transform="translate(640 205) rotate(28) scale(1.15)"><path d="M0-46c14 12 20 34 18 62h-36c-2-28 4-50 18-62z" fill="#F2FAF6"/><circle cy="-8" r="8" fill="#13AB64"/><path d="M-18 8l-14 22 14-6zM18 8l14 22-14-6z" fill="#964734"/><path d="M-8 18h16l-8 26z" fill="#E58A6C"/></g>
-                <g fill="#B0E4CC" fill-opacity=".7"><circle cx="90" cy="60" r="2"/><circle cx="240" cy="40" r="1.6"/><circle cx="420" cy="80" r="2"/><circle cx="740" cy="200" r="1.8"/></g>
-              </svg>
-              <div class="au-hero__body">
-                <span class="au-chip">BoostAja.ID</span>
-                <h2 class="au-hero__title" id="au-hero-title">Top Up Sosial Media Lebih Cepat &amp; Aman</h2>
-                <p class="au-hero__text">Pesan layanan media sosial dari satu dashboard. Harga jelas, status pesanan bisa dipantau kapan saja.</p>
-                <div class="au-hero__cta">
-                  <a href="#order" class="btn btn--primary" data-nav="order"><span>Mulai Sekarang</span><svg class="icon"><use href="#i-chevron"/></svg></a>
-                  <a href="#explorer" class="btn btn--ghost au-hero__ghost" data-nav="explorer"><span>Jelajahi Layanan</span></a>
-                </div>
+            <section class="ap-hero" aria-labelledby="au-hero-title">
+              <div class="ap-hero__body">
+                <h2 class="ap-hero__title" id="au-hero-title">Halo, <span data-mirror="user-name">Pelanggan</span>!</h2>
+                <p class="ap-hero__text">Pesan layanan media sosial dari satu dashboard. Harga jelas, status pesanan bisa dipantau kapan saja.</p>
+                <a href="#order" class="ap-btn" data-nav="order"><svg class="icon"><use href="#i-chevron"/></svg><span>Pesan Layanan</span></a>
               </div>
+              <svg class="ap-hero__art" viewBox="0 0 140 140" aria-hidden="true" focusable="false">
+                <rect x="14" y="78" width="22" height="48" rx="7" fill="#06130d" opacity=".16"/>
+                <rect x="44" y="58" width="22" height="68" rx="7" fill="#06130d" opacity=".22"/>
+                <rect x="74" y="38" width="22" height="88" rx="7" fill="#06130d" opacity=".3"/>
+                <path d="M104 12c10 8 15 24 13 44H91c-2-20 3-36 13-44z" fill="#F4FFF9"/>
+                <circle cx="104" cy="38" r="7" fill="#13AB64"/>
+                <path d="M91 52l-12 18 12-4zM117 52l12 18-12-4z" fill="#0C5533"/>
+                <path d="M97 62h14l-7 20z" fill="#F2B544"/>
+                <g fill="#fff" opacity=".85"><circle cx="30" cy="30" r="3"/><circle cx="60" cy="14" r="2"/><circle cx="126" cy="96" r="2.4"/></g>
+              </svg>
             </section>
 
             <nav class="au-quick" aria-label="Aksi cepat">
@@ -713,7 +704,7 @@ action=services
               <article class="au-balance card" aria-label="Saldo">
                 <span class="au-ico"><svg class="icon"><use href="#i-wallet"/></svg></span>
                 <div class="au-balance__main"><p class="au-label">Saldo Anda</p><p class="au-balance__value" id="au-balance">Rp -</p></div>
-                <a href="#deposit" class="btn btn--primary btn--sm" data-nav="deposit"><span>Deposit</span></a>
+                <a href="#deposit" class="btn btn--primary btn--sm" data-nav="deposit"><span>Isi Saldo</span><svg class="icon"><use href="#i-chevron"/></svg></a>
               </article>
               <article class="au-promo card" id="au-promo" hidden aria-live="polite">
                 <p class="au-label">Promo</p>
@@ -730,10 +721,10 @@ action=services
 
             <div class="grid-balance">
               <div class="stats-grid">
-                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-cart"/></svg></span><p class="stat__label">Total Pesanan</p><p class="stat__value" id="stat-total">-</p></article>
-                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span><p class="stat__label">Diproses</p><p class="stat__value" id="stat-processing">-</p></article>
-                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><p class="stat__label">Selesai</p><p class="stat__value stat__value--ok" id="stat-completed">-</p></article>
-                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-x"/></svg></span><p class="stat__label">Dibatalkan</p><p class="stat__value" id="stat-canceled">-</p></article>
+                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-cart"/></svg></span><p class="stat__label">Total Pesanan</p><p class="stat__value" id="stat-total">-</p><span class="stat__note" id="stat-total-note"></span></article>
+                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span><p class="stat__label">Diproses</p><p class="stat__value" id="stat-processing">-</p><span class="stat__note" id="stat-processing-note"></span></article>
+                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><p class="stat__label">Selesai</p><p class="stat__value stat__value--ok" id="stat-completed">-</p><span class="stat__note" id="stat-completed-note"></span></article>
+                <article class="card stat"><span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-x"/></svg></span><p class="stat__label">Dibatalkan</p><p class="stat__value" id="stat-canceled">-</p><span class="stat__note" id="stat-canceled-note"></span></article>
               </div>
             </div>
 
@@ -1359,6 +1350,27 @@ action=services
                 <p class="page__sub">Kelola data akun dan keamanan.</p>
               </div>
             </div>
+
+            <section class="card ap-acct" aria-label="Ringkasan akun">
+              <div class="ap-acct__top">
+                <span class="avatar avatar--lg ap-acct__av"><span data-mirror="profile-initial">?</span></span>
+                <div class="ap-acct__id">
+                  <p class="ap-eyebrow">Informasi Akun</p>
+                  <h3 class="ap-acct__name" data-mirror="profile-display-name">Pelanggan</h3>
+                  <p class="muted ap-acct__mail" data-mirror="profile-email">-</p>
+                </div>
+              </div>
+              <div class="ap-acct__stats">
+                <div class="ap-mini"><span class="ap-mini__l">Berhasil</span><b class="ap-mini__v ap-mini__v--ok" id="acct-ok">-</b></div>
+                <div class="ap-mini"><span class="ap-mini__l">Gagal</span><b class="ap-mini__v ap-mini__v--bad" id="acct-fail">-</b></div>
+                <div class="ap-mini"><span class="ap-mini__l">Deposit</span><b class="ap-mini__v" id="acct-dep">-</b></div>
+              </div>
+              <div class="ap-key">
+                <span class="au-ico au-ico--sm" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+                <div class="ap-key__txt"><p class="ap-key__t">API Key</p><p class="muted ap-key__d">Untuk memesan lewat program Anda sendiri.</p></div>
+                <a href="#docs" class="btn btn--ghost btn--sm" data-nav="docs"><span>Kelola</span></a>
+              </div>
+            </section>
 
             <div class="grid-two">
               <section class="card panel-card">
