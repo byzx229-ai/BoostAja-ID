@@ -120,7 +120,7 @@
   function init() {
     try {
       if (!build()) return;
-      if (read() === 'rail') setRail(true, false);
+      if (read() !== 'full' && desktop()) setRail(true, false);
     } catch (e) { /* sidebar lama tetap berfungsi */ }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

@@ -218,3 +218,72 @@ input, select, textarea { border-radius: var(--radius); }
 .bottom-nav__link--main .dock__sphere .icon, .bottom-nav__link--main.is-active .dock__sphere .icon, .bottom-nav__link--main[aria-current="page"] .dock__sphere .icon { color: #07140D; }
 .dock__bubble { top: 5px; }
 @media (prefers-reduced-motion: reduce) { .bottom-nav.is-min { --pill-h: 62px; } }
+
+/* =========================================================
+   Desktop: sidebar jadi pil vertikal melayang (hanya ikon, label muncul sebagai tooltip)
+   Tombol panah di pil melebarkan kembali ke menu lengkap. Mobile memakai pil bawah.
+   ========================================================= */
+@media (min-width: 960px) {
+  body.side-rail { --sidebar-w: 72px; }
+  .bottom-nav { display: none !important; }
+  body[data-layout="app"] .main { padding-bottom: 32px; }
+
+  body.side-rail .sidebar {
+    top: 50%; bottom: auto; left: 16px; height: auto; max-height: calc(100vh - 32px); width: 64px;
+    transform: translateY(-50%); padding: 12px 10px; gap: 6px; overflow-y: auto; overflow-x: hidden;
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, .08);
+    background: var(--pill-ink, #131E18); -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .6);
+    animation: railIn .55s cubic-bezier(.2, .9, .25, 1.05) both;
+  }
+  :root:not([data-theme="light"]) body.side-rail .sidebar { background: #25342D; }
+  @keyframes railIn { from { opacity: 0; transform: translate(-28px, -50%) scale(.96); } to { opacity: 1; transform: translate(0, -50%); } }
+
+  body.side-rail .sidebar__head { align-items: center; gap: 8px; }
+  body.side-rail .brand__mark { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
+  body.side-rail .sg-collapse { width: 30px; height: 30px; color: rgba(255, 255, 255, .6); background: none; border-color: rgba(255, 255, 255, .18); }
+  body.side-rail .sg-collapse:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+  body.side-rail .sg-search, body.side-rail .sidebar__section, body.side-rail .nav-group__label, body.side-rail .sidebar__label { display: none; }
+  body.side-rail .sidebar__nav { padding: 6px 0; gap: 4px; }
+  body.side-rail .nav-group { margin: 0; padding: 0; display: grid; gap: 4px; }
+
+  /* hanya menu utama yang tampil di pil; menu lain lewat tombol lebarkan atau pencarian */
+  body.side-rail .sidebar .nav-link { display: none; }
+  body.side-rail .sidebar .nav-link:is([data-nav="dashboard"], [data-nav="order"], [data-nav="orders"], [data-nav="deposit"], [data-nav="catalog"], [data-nav="profile"], [data-nav="tickets"]):not([hidden]):not(.sg-hide) { display: flex; }
+  body.side-rail .sidebar .sidebar__section[data-admin-only]:not([hidden]) { display: block; }
+  body.side-rail .sidebar .sidebar__section .nav-link[data-nav="admin"]:not([hidden]) { display: flex; }
+
+  body.side-rail .sidebar .nav-link { width: 44px; height: 44px; margin: 0 auto; padding: 0; border-radius: 50%; color: rgba(255, 255, 255, .62); align-items: center; justify-content: center; background: none; }
+  body.side-rail .sidebar .nav-link .icon { width: 21px; height: 21px; transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+  body.side-rail .sidebar .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+  body.side-rail .sidebar .nav-link:hover .icon { transform: scale(1.14); }
+  body.side-rail .sidebar .nav-link:active .icon { transform: scale(.9); }
+  body.side-rail .sidebar .nav-link.is-active, body.side-rail .sidebar .nav-link[aria-current="page"],
+  body.side-rail .sidebar.sg-pill-on .nav-link.is-active, body.side-rail .sidebar.sg-pill-on .nav-link[aria-current="page"] { color: #07140D; }
+  body.side-rail .sidebar .nav-link.is-active:hover { background: none; }
+  body.side-rail .sidebar .sg-pill { border-radius: 50%; background: #7FDDAB; background-image: none; box-shadow: none; }
+
+  body.side-rail .sidebar__foot { margin-top: 4px; padding: 8px 0 0; border-top: 1px solid rgba(255, 255, 255, .12); display: grid; gap: 6px; justify-items: center; }
+  body.side-rail .sg-night { width: 44px; height: 44px; min-height: 0; border-radius: 50%; color: rgba(255, 255, 255, .62); background: none; border: 0; }
+  body.side-rail .sg-night:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+  body.side-rail .sidebar__foot .btn { width: 44px; height: 44px; min-height: 0; border-radius: 50%; color: rgba(255, 255, 255, .62); background: none; border: 0; }
+
+  .sg-tip { background: #131E18; color: #fff; border: 0; border-radius: var(--radius); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .6); font-weight: 600; }
+  :root:not([data-theme="light"]) .sg-tip { background: #E9EEEA; color: #131E18; }
+}
+@media (min-width: 960px) and (prefers-reduced-motion: reduce) { body.side-rail .sidebar { animation: none; } }
+
+/* ---------- Animasi pindah halaman: bagian muncul berurutan ---------- */
+@keyframes secIn { from { opacity: 0; transform: translateY(14px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+html:not(.lite) .view:not([hidden]) > .page > * { animation: secIn .5s cubic-bezier(.2, .8, .2, 1) both; }
+html:not(.lite) .view:not([hidden]) > .page > *:nth-child(2) { animation-delay: .05s; }
+html:not(.lite) .view:not([hidden]) > .page > *:nth-child(3) { animation-delay: .1s; }
+html:not(.lite) .view:not([hidden]) > .page > *:nth-child(4) { animation-delay: .15s; }
+html:not(.lite) .view:not([hidden]) > .page > *:nth-child(5) { animation-delay: .2s; }
+html:not(.lite) .view:not([hidden]) > .page > *:nth-child(6) { animation-delay: .25s; }
+html:not(.lite) .view:not([hidden]) > .page > *:nth-child(n+7) { animation-delay: .3s; }
+@media (max-width: 959.98px) { html:not(.lite) .view:not([hidden]) > .page > * { filter: none; animation-name: secInLite; } @keyframes secInLite { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } } }
+@media (prefers-reduced-motion: reduce) { html .view:not([hidden]) > .page > * { animation: none !important; } }
+@media (min-width: 960px) and (hover: hover) { html:not(.lite) .view { animation: none; } }
+@media (min-width: 960px) { body.side-rail .sidebar .au-user, body.side-rail .sidebar .sidebar__foot .au-user { width: 44px; height: 44px; padding: 0; border-radius: 50% !important; background: none !important; border: 0 !important; justify-content: center; color: rgba(255, 255, 255, .62); } }
+@media (min-width: 960px) { body.side-rail .au-user .au-ico { background: none !important; border: 0 !important; color: rgba(255, 255, 255, .62) !important; } body.side-rail .au-user:hover .au-ico { color: #fff !important; } }
