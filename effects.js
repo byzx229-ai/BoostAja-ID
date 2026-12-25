@@ -69,7 +69,7 @@
   }
 
   /* ---------- Spotlight + Tilt (kartu) ---------- */
-  var CARD = '.card:not(.stat):not(.balance-card):not(.auth-card), .lp-card, .category-card, .feature, .service-card';
+  var CARD = '.card:not(.stat):not(.balance-card):not(.auth-card), .panel-card, .lp-card, .category-card, .feature, .service-card, .au-quick__item';
   var TILT = '.stats-grid > .stat, .lp-card, .category-card, .feature';
   function tagCards(scope) {
     var a = scope.querySelectorAll(CARD), i;
@@ -129,7 +129,7 @@
   }
 
   /* ---------- Magnetic button (khusus mouse / pena; layar sentuh tidak punya "hover") ---------- */
-  var MAG = '.btn--lg:not(.btn--block), .lp-hero .btn, .lp-cta .btn, .public-header .btn';
+  var MAG = '.btn--lg:not(.btn--block), .lp-hero .btn, .lp-cta .btn, .public-header .btn, .ap-hero .btn, [data-magnetic]';
   var magOn = null, magRaf = 0, lastMouse = null;
   function magFrame() {
     magRaf = 0;
@@ -164,7 +164,30 @@
     document.addEventListener('pointerleave', function () { lastMouse = null; magFrame(); }, { passive: true });
   }
 
+  /* ---------- Smooth scrolling untuk tautan ke bagian di halaman yang sama ----------
+     Tautan "#halaman" dipakai router (route.js), jadi hanya id yang BUKAN halaman yang ditangani di sini.
+     Memakai Lenis bila aktif; kalau tidak, scrollIntoView. Offset ditangani scroll-padding-top (tinggi header). */
+  function onAnchor(e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = decodeURIComponent((a.getAttribute('href') || '').slice(1));
+    if (!id || id.indexOf('/') > -1) return;
+    var t = document.getElementById(id);
+    if (!t || t.closest('.view, [data-view]') === t || t.classList.contains('view') || t.hasAttribute('data-view')) return;
+    e.preventDefault();
+    var smooth = !reduce && !lite();
+    if (window.BoostAjaLenis && smooth && typeof window.BoostAjaLenis.scrollTo === 'function') {
+      var pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      window.BoostAjaLenis.scrollTo(t, { offset: -pad });
+    } else { t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); }
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    try { t.focus({ preventScroll: true }); } catch (err) { /* abaikan */ }
+    try { history.replaceState(null, '', '#' + id); } catch (err) { /* abaikan */ }
+  }
+
   function init() {
+    document.addEventListener('click', onAnchor);
     try { initHeader(); } catch (e) { /* abaikan */ }
     if (!touchy) {
       try { initCards(); } catch (e) { /* abaikan */ }

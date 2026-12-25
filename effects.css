@@ -3,7 +3,7 @@
    Efek memakai properti terpisah (translate / variabel CSS) agar tidak bentrok dengan gaya lama. */
 
 /* ---------- Smooth scrolling: offset supaya judul tidak tertutup header yang menempel ---------- */
-html { scroll-padding-top: 76px; }
+html { scroll-padding-top: calc(var(--topbar-h, 56px) + 20px); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ---------- Sticky header: makin tegas setelah halaman digulir ---------- */
@@ -24,14 +24,14 @@ html.fx-on:not(.lite) .fx-rv {
 html.fx-on:not(.lite) .fx-rv.fx-in { opacity: 1; translate: 0 0; }
 
 /* ---------- Spotlight card: cahaya lembut mengikuti jari / kursor ---------- */
-.fx-spot { position: relative; }
+.fx-spot { position: relative; isolation: isolate; }
 html:not(.lite) .fx-spot::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;   /* di bawah isi kartu: teks tetap tajam */
   opacity: 0;
   background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(32, 200, 121, .16), transparent 70%);
   transition: opacity .25s ease;
@@ -49,6 +49,24 @@ html:not(.lite) .fx-tilt.fx-tilting {
 html:not(.lite) .fx-mag { translate: var(--tx, 0px) var(--ty, 0px); transition: translate .18s ease-out, transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease; }
 html:not(.lite) .fx-mag.fx-pulling { transition: translate .06s linear; }
 
+/* ---------- Hover feedback: hanya elemen interaktif; mouse = hover, semua perangkat = tekan & fokus keyboard ---------- */
+:where(a, button, [role="button"], summary, .btn, .nav-link, .au-quick__item, a.card, .card[tabindex], .category-card, .service-card):focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not(.lite) :where(a.card, .card[tabindex], .card[role="button"], .category-card, .service-card, .au-quick__item) {
+    transition: translate .22s cubic-bezier(.2, .7, .2, 1), box-shadow .22s ease, background-color .2s ease;
+  }
+  html:not(.lite) :where(a.card, .card[tabindex], .card[role="button"], .category-card, .service-card, .au-quick__item):hover { translate: 0 -3px; }
+  html:not(.lite) .nav-link { transition: background-color .18s ease, color .18s ease, translate .18s ease; }
+  html:not(.lite) .nav-link:hover:not(.is-active):not([aria-current]) { translate: 3px 0; }
+  html:not(.lite) :where(p, li, .muted, .doc, .info) a:not([class]) { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color .18s ease, color .18s ease; }
+  html:not(.lite) :where(p, li, .muted, .doc, .info) a:not([class]):hover { text-decoration-color: currentColor; }
+}
+html:not(.lite) :where(.btn, .nav-link, .au-quick__item, .category-card, .service-card):active:not(:disabled) { scale: .975; }
+@media (prefers-reduced-motion: reduce) {
+  :where(a.card, .card[tabindex], .category-card, .service-card, .au-quick__item, .nav-link):hover, :where(.btn, .nav-link, .au-quick__item, .category-card, .service-card):active { translate: none !important; scale: none !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   html.fx-on .fx-rv { opacity: 1 !important; translate: none !important; transition: none !important; }
   .fx-tilt.fx-tilting { transform: none !important; }
