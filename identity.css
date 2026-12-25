@@ -144,3 +144,51 @@ input, select, textarea { border-radius: var(--radius); }
   #view-dashboard .au-balance .au-balance__value { font-size: clamp(1.5rem, 2.1vw, 2rem); white-space: nowrap; }
   #view-dashboard .au-balance > .btn { justify-content: center; align-self: stretch; min-height: 0; }
 }
+
+/* =========================================================
+   Navigasi bawah: pil melayang
+   Satu kapsul solid; menu aktif ditandai pil hijau yang meluncur (memakai .dock__liquid dari dock.js).
+   ========================================================= */
+.dock__shadow, .dock__glass, .dock__edge, .dock__orbit, .dock__liquid::before, .dock__liquid::after { display: none !important; }
+.bottom-nav { --pill-h: 64px; height: var(--pill-h); }
+.bottom-nav::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .45);
+}
+:root[data-theme="light"] .bottom-nav::before { box-shadow: 0 10px 24px -14px rgba(19, 30, 24, .5); }
+@media (max-width: 959.98px) {
+  .bottom-nav { left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 440px; height: var(--pill-h); }
+  body[data-layout="app"] .main { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 960px) { .bottom-nav { height: var(--pill-h); width: min(440px, calc(100vw - var(--sidebar-w) - 230px)); } }
+
+/* indikator aktif */
+.dock__liquid {
+  display: block; top: 7px; height: calc(var(--pill-h) - 14px); z-index: 1; border-radius: 999px; box-shadow: none;
+  background: var(--primary); background-image: none;
+  transition: transform .42s cubic-bezier(.3, 1.2, .4, 1), width .3s ease, opacity .2s;
+}
+.bottom-nav.is-moving .dock__liquid { animation: none; }
+
+/* menu */
+.bottom-nav__link { z-index: 2; gap: 2px; padding: 0; border-radius: 999px; color: var(--muted); font-size: .66rem; font-weight: 600; letter-spacing: 0; }
+.bottom-nav__link .icon { width: 21px; height: 21px; stroke-width: 1.8; }
+.bottom-nav__link.is-active, .bottom-nav__link[aria-current="page"] { color: #fff; font-weight: 700; }
+:root:not([data-theme="light"]) .bottom-nav__link.is-active, :root:not([data-theme="light"]) .bottom-nav__link[aria-current="page"] { color: #07140D; }
+.bottom-nav__link.is-active .icon, .bottom-nav__link[aria-current="page"] .icon { transform: none; }
+@media (hover: hover) { .bottom-nav__link:hover { color: var(--text); } .bottom-nav__link.is-active:hover { color: inherit; } }
+
+/* tombol Pesan: tetap sebaris dengan menu lain, ditandai lingkaran isi */
+.bottom-nav__link--main { justify-content: center; padding-bottom: 0; }
+.bottom-nav__link--main .dock__sphere {
+  width: 28px; height: 28px; margin: -3px 0 -1px; border-radius: 50%; background: var(--text); background-image: none; box-shadow: none; color: var(--bg);
+}
+.bottom-nav__link--main .dock__sphere .icon { width: 16px; height: 16px; color: var(--bg); }
+.bottom-nav__link--main.is-active .dock__sphere, .bottom-nav__link--main[aria-current="page"] .dock__sphere { background: transparent; box-shadow: none; }
+.bottom-nav__link--main.is-active .dock__sphere .icon, .bottom-nav__link--main[aria-current="page"] .dock__sphere .icon { color: inherit; }
+.bottom-nav__link--main.is-active .icon, .bottom-nav__link--main[aria-current="page"] .icon { transform: none; }
+
+/* lencana jumlah pesanan */
+.dock__bubble { top: 7px; left: calc(50% + 4px); background: var(--danger); color: #fff; box-shadow: none; border-radius: 999px; }
+:root:not([data-theme="light"]) .dock__bubble { color: #190807; }
