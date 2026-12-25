@@ -1,0 +1,140 @@
+/* =========================================================
+   BoostAja.ID - clay.css (claymorphism + glazed), dimuat setelah identity.css
+   Bentuk lembut seperti tanah liat, permukaan berkilau tipis seperti glasir.
+   Kedalaman dari bayangan luar yang lembut, cahaya tepi atas, dan bayangan dalam di bawah.
+   Tanpa blur kaca di belakang teks, tanpa glow; kilau hanya garis cahaya tipis supaya teks tetap terbaca.
+   ========================================================= */
+:root {
+  --r-xs: 12px; --r-sm: 16px; --r-md: 22px; --r-lg: 28px;
+  --radius-sm: 12px; --radius: 16px; --radius-lg: 24px;
+  --clay-hi: rgba(255, 255, 255, .06); --clay-lo: rgba(0, 0, 0, .35);
+  --clay-out: 0 16px 30px -14px rgba(0, 0, 0, .65), 0 3px 6px -2px rgba(0, 0, 0, .35);
+  --clay-in: inset 0 1.5px 0 rgba(255, 255, 255, .09), inset 0 -8px 14px -8px rgba(0, 0, 0, .35);
+  --glaze: linear-gradient(165deg, rgba(255, 255, 255, .075) 0%, rgba(255, 255, 255, 0) 42%);
+  --well: inset 0 3px 7px rgba(0, 0, 0, .4), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --bg: #101915; --bg-2: #141F1A; --card: #1A2620; --card-2: #1F2D26; --surface: #1A2620; --surface-2: #1F2D26; --surface-3: #263830;
+  --border: rgba(255, 255, 255, .07); --border-strong: rgba(255, 255, 255, .12);
+}
+:root[data-theme="light"] {
+  --clay-hi: rgba(255, 255, 255, .9); --clay-lo: rgba(40, 70, 52, .3);
+  --clay-out: 0 14px 26px -14px rgba(40, 70, 52, .5), 0 3px 6px -2px rgba(40, 70, 52, .18);
+  --clay-in: inset 0 2px 0 rgba(255, 255, 255, .95), inset 0 -8px 14px -8px rgba(40, 70, 52, .16);
+  --glaze: linear-gradient(165deg, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, 0) 45%);
+  --well: inset 0 3px 7px rgba(40, 70, 52, .2), inset 0 -1px 0 rgba(255, 255, 255, .8);
+  --bg: #DDE8DD; --bg-2: #D3E0D3; --card: #EEF5EC; --card-2: #E6EFE3; --surface: #EEF5EC; --surface-2: #E6EFE3; --surface-3: #D8E6D6;
+  --border: rgba(40, 70, 52, .1); --border-strong: rgba(40, 70, 52, .18);
+}
+
+/* permukaan clay: kartu */
+.card, .panel, .au-quick__item, .stats-grid .stat, .ap-acct, .balance-card, .pay, .pay-opt {
+  background-color: var(--card); background-image: var(--glaze);
+  border: 0; border-radius: var(--r-md);
+  box-shadow: var(--clay-out), var(--clay-in);
+}
+.card:hover, .panel:hover { border: 0; }
+@media (hover: hover) {
+  html:not(.lite) .card, html:not(.lite) .panel, html:not(.lite) .au-quick__item, html:not(.lite) .stats-grid .stat {
+    transition: transform .28s cubic-bezier(.3, 1.3, .5, 1), box-shadow .28s ease;
+  }
+  html:not(.lite) .au-quick__item:hover, html:not(.lite) .stats-grid .stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 34px -14px rgba(0, 0, 0, .55), 0 3px 6px -2px rgba(0, 0, 0, .25), var(--clay-in);
+  }
+}
+
+/* quick action dan statistik: kembali jadi kepingan terpisah */
+.au-quick { gap: 12px; border: 0; background: none; border-radius: 0; overflow: visible; padding: 4px 2px 10px; }
+.au-quick__item { border-radius: var(--r-md); }
+.au-quick__item + .au-quick__item { border-left: 0; }
+.stats-grid { gap: 14px; border: 0; background: none; border-radius: 0; overflow: visible; padding: 4px 2px 12px; }
+.stats-grid .stat, .stats-grid .stat:nth-child(odd), .stats-grid .stat:nth-child(n+3) { border: 0; }
+@media (min-width: 900px) { .stats-grid .stat, .stats-grid .stat:last-child { border: 0; } }
+.stat__note { background: var(--surface-3); box-shadow: var(--well); border-radius: 999px; padding: 3px 10px; color: var(--text-soft); font-size: .76rem; }
+
+/* ikon: butiran clay */
+.au-ico, :root[data-theme="light"] .au-ico, .stats-grid .stat .au-ico, .au-quick__item .au-ico {
+  background: var(--card-2); background-image: var(--glaze); border: 0; border-radius: 14px; color: var(--primary);
+  box-shadow: 0 6px 10px -5px rgba(0, 0, 0, .35), var(--clay-in);
+}
+
+/* tombol: gumpalan hijau berglasir, menekan saat diklik */
+.btn { border-radius: 999px; font-weight: 700; transition: transform .18s cubic-bezier(.3, 1.4, .5, 1), box-shadow .18s ease, filter .18s; }
+.btn--primary, a.btn--primary {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--primary) 82%, #fff) 0%, var(--primary) 55%, color-mix(in srgb, var(--primary) 82%, #000) 100%);
+  border: 0; color: #06140C;
+  box-shadow: 0 10px 18px -8px color-mix(in srgb, var(--primary) 70%, #000), inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 8px rgba(0, 0, 0, .18);
+}
+:root[data-theme="light"] .btn--primary, :root[data-theme="light"] a.btn--primary { color: #fff; }
+.btn--ghost { background: var(--card-2); background-image: var(--glaze); border: 0; box-shadow: 0 6px 12px -6px rgba(0, 0, 0, .4), var(--clay-in); }
+.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.98); box-shadow: var(--well); }
+.btn:disabled, .btn.is-loading { opacity: .65; }
+
+/* kolom isian: cekung seperti dicetak di tanah liat */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+  background: var(--surface-2); border: 0; border-radius: var(--r-sm); box-shadow: var(--well); transition: box-shadow .2s ease;
+}
+input:focus, select:focus, textarea:focus { outline: 0; box-shadow: var(--well), 0 0 0 3px color-mix(in srgb, var(--primary) 55%, transparent); }
+.chip, .badge, .status { border-radius: 999px; background: var(--surface-3); box-shadow: var(--clay-in); border: 0; }
+
+/* sapaan dan saldo */
+.ap-hero {
+  position: relative; overflow: hidden; border: 0; border-radius: var(--r-lg); padding: 22px 22px 24px; margin-bottom: 16px;
+  background-color: var(--card); background-image: var(--glaze); box-shadow: var(--clay-out), var(--clay-in);
+}
+.ap-hero__art { display: none; }
+.ap-hero::before, .ap-hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.ap-hero::before { display: block; width: 120px; height: 120px; right: -26px; top: -30px; background: radial-gradient(circle at 32% 28%, #BDF2D6, var(--primary) 62%, #0A6B3C); box-shadow: inset -8px -10px 16px rgba(0, 0, 0, .22), 0 12px 20px -10px rgba(0, 0, 0, .45); animation: clayFloat 7s ease-in-out infinite; }
+.ap-hero::after { width: 54px; height: 54px; right: 74px; bottom: -16px; background: radial-gradient(circle at 32% 28%, #FFE7A8, #E3A63C 65%, #A86F10); box-shadow: inset -5px -6px 10px rgba(0, 0, 0, .2), 0 8px 14px -8px rgba(0, 0, 0, .4); animation: clayFloat 9s ease-in-out -3s infinite; }
+@keyframes clayFloat { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(6deg); } }
+.ap-hero__title, .ap-hero__text, .ap-btn { position: relative; z-index: 1; }
+.ap-hero__text { max-width: 36ch; }
+.ap-btn { background-image: var(--glaze); background-color: var(--text); color: var(--bg); border-radius: 999px; box-shadow: 0 10px 16px -8px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .25), inset 0 -4px 8px rgba(0, 0, 0, .2); }
+
+.au-balance, #view-dashboard .au-balance {
+  border-radius: var(--r-lg);
+  background-color: color-mix(in srgb, var(--primary) 78%, #000);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 48%);
+  color: #fff; box-shadow: 0 18px 30px -14px color-mix(in srgb, var(--primary) 65%, #000), inset 0 2px 0 rgba(255, 255, 255, .35), inset 0 -10px 18px -8px rgba(0, 0, 0, .3);
+}
+:root[data-theme="light"] .au-balance, :root[data-theme="light"] #view-dashboard .au-balance { background-color: #0A7A45; }
+.au-balance .au-label { color: rgba(255, 255, 255, .85); }
+#view-dashboard .au-balance .au-balance__value, .au-balance__value { color: #fff; }
+.au-balance .au-ico { background: rgba(255, 255, 255, .18); color: #fff; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .35); }
+.au-balance .btn, #view-dashboard .au-balance .btn, #view-dashboard .au-balance .btn span { background-color: #F4FAF3; background-image: var(--glaze); color: #0B2417; border-radius: 999px; box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .5), inset 0 -4px 8px rgba(40, 70, 52, .14); }
+.balance-card { background-color: color-mix(in srgb, var(--primary) 78%, #000); color: #fff; }
+.balance-card__label { color: rgba(255, 255, 255, .85); }
+.balance-card__status { background: rgba(255, 255, 255, .16); box-shadow: none; border-radius: 999px; }
+
+/* penyorotan pilihan deposit */
+.pay-opt.is-active, .pay-opt[aria-checked="true"] { box-shadow: var(--clay-out), var(--clay-in), 0 0 0 2px var(--primary); }
+
+/* pil navigasi: ikut bahasa clay */
+.bottom-nav::before { border: 0; background-image: linear-gradient(170deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 55%); box-shadow: 0 16px 28px -12px rgba(0, 0, 0, .6), inset 0 2px 0 rgba(255, 255, 255, .16), inset 0 -6px 10px rgba(0, 0, 0, .3); }
+.dock__liquid { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), inset 0 -4px 8px rgba(0, 0, 0, .2); }
+@media (min-width: 960px) {
+  body.side-rail .sidebar { border: 0; background-image: linear-gradient(170deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 45%); box-shadow: 0 20px 38px -16px rgba(0, 0, 0, .65), inset 2px 0 0 rgba(255, 255, 255, .14), inset 0 -8px 14px rgba(0, 0, 0, .25); }
+  body.side-rail .sidebar .sg-pill { box-shadow: 0 6px 12px -6px rgba(0, 0, 0, .55), inset 0 2px 0 rgba(255, 255, 255, .55), inset 0 -4px 8px rgba(0, 0, 0, .15); }
+}
+.modal__box { border: 0; border-radius: var(--r-lg); background-image: var(--glaze); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), var(--clay-in); }
+.topbar { border: 0; border-radius: var(--r-lg); box-shadow: var(--clay-out), var(--clay-in); background-image: var(--glaze); }
+
+/* umpan balik: tombol memuat */
+.btn.is-loading { position: relative; color: transparent !important; pointer-events: none; }
+.btn.is-loading::after { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: claySpin .7s linear infinite; }
+@keyframes claySpin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-hero::before, .ap-hero::after { animation: none; }
+  .btn, .card, .panel, .au-quick__item, .stats-grid .stat { transition: none !important; }
+}
+html.lite .ap-hero::before, html.lite .ap-hero::after { animation: none; }
+@media (max-width: 600px) {
+  .ap-hero::before { width: 84px; height: 84px; right: -22px; top: -24px; }
+  .ap-hero__title { padding-right: 56px; }
+  .ap-hero__text { padding-right: 30px; }
+  .ap-hero::after { width: 40px; height: 40px; right: 22px; bottom: -14px; }
+}
+.au-balance .btn .icon, #view-dashboard .au-balance .btn .icon { color: #0B2417; stroke: #0B2417; opacity: 1; }
+.ap-btn { background-image: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 60%); }
+.ap-mini, .ap-key { border: 0; background: var(--surface-2); box-shadow: var(--well); border-radius: var(--r-sm); }
