@@ -9,12 +9,12 @@
     { id: 'initial', name: 'Inisial', src: '' },
     { id: 'male', name: 'Laki-laki', src: '/assets/avatar-male.png' },
     { id: 'female', name: 'Perempuan', src: '/assets/avatar-female.png' },
-    { id: 'roket', name: 'Roket', src: '/assets/avatars/roket.svg' },
-    { id: 'planet', name: 'Planet', src: '/assets/avatars/planet.svg' },
-    { id: 'daun', name: 'Daun', src: '/assets/avatars/daun.svg' },
-    { id: 'petir', name: 'Petir', src: '/assets/avatars/petir.svg' },
-    { id: 'keranjang', name: 'Keranjang', src: '/assets/avatars/keranjang.svg' },
-    { id: 'bintang', name: 'Bintang', src: '/assets/avatars/bintang.svg' }
+    { id: 'rani', name: 'Rani', src: '/assets/avatars/rani.svg' },
+    { id: 'dimas', name: 'Dimas', src: '/assets/avatars/dimas.svg' },
+    { id: 'sekar', name: 'Sekar', src: '/assets/avatars/sekar.svg' },
+    { id: 'bayu', name: 'Bayu', src: '/assets/avatars/bayu.svg' },
+    { id: 'maya', name: 'Maya', src: '/assets/avatars/maya.svg' },
+    { id: 'arga', name: 'Arga', src: '/assets/avatars/arga.svg' }
   ];
   var BOX_IDS = ['avatar-initial', 'profile-initial', 'pm-initial'];   // inisial yang dibungkus .avatar
   var uid = '', gender = '', pop = null, trigger = null, openState = false, token = 0;

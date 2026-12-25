@@ -23,3 +23,4 @@
 @media (prefers-reduced-motion: reduce) { .avf__btn, .avf__opt { transition: none; } }
 
 .avf-open { position: relative; z-index: 30; overflow: visible !important; }
+.avatar--photo .avatar__img { border-radius: inherit; }
