@@ -62,7 +62,7 @@
   <link rel="stylesheet" href="/style.css?v=20261223i">
   <link rel="stylesheet" href="/lite.css?v=20261217a">
   <script src="/route.js?v=20261223c"></script>
-  <script src="/theme.js?v=20261217a"></script>
+  <script src="/theme.js?v=20261225b"></script>
   <script src="/mode.js?v=20261217a"></script>
   <link rel="stylesheet" href="/tema.css?v=20261217a">
   <link rel="stylesheet" href="/admin.css?v=20261217a" media="print" onload="this.media='all'">
@@ -89,6 +89,7 @@
   <link rel="stylesheet" href="/sidebar-pill.css?v=20261223k">
   <link rel="stylesheet" href="/identity.css?v=20261225m">
   <link rel="stylesheet" href="/clay.css?v=20261225c">
+  <link rel="stylesheet" href="/ui-motion.css?v=20261225d">
 </head>
 <body data-layout="public">
 
@@ -2263,7 +2264,7 @@ action=services
   <script src="/bahasa.js?v=20261217a" defer></script>
   <script src="/effects.js?v=20261224a" defer></script>
   <script src="/motion-fx.js?v=20261224b" defer></script>
-  <script src="/motion-extra.js?v=20261224a" defer></script>
+  <script src="/motion-extra.js?v=20261225c" defer></script>
   <script src="/gsap-fx.js?v=20261224a" defer></script>
   <script src="/auth-stage.js?v=20261223f" defer></script>
   <script src="/sidebar-glass.js?v=20261225a" defer></script>
@@ -2278,16 +2279,17 @@ action=services
   <script src="/aurora.js?v=20261217a" defer></script>
   <script src="/dock.js?v=20261217a" defer></script>
   <script src="/pill-nav.js?v=20261225a" defer></script>
-  <script src="/halaman.js?v=20261223c" defer></script>
+  <script src="/ui-motion.js?v=20261225b" defer></script>
+  <script src="/halaman.js?v=20261225b" defer></script>
   <script src="/deposit-video.js?v=20261219a" defer></script>
-  <script src="/script.js?v=20261223l" defer></script>
+  <script src="/script.js?v=20261225c" defer></script>
   <script src="/tema.js?v=20261217a" defer></script>
   <script>
   /* Skrip fitur tambahan (notifikasi, panduan, asisten) dimuat setelah halaman tampil agar tampilan awal lebih cepat. */
   window.addEventListener('load', function () {
     setTimeout(function () {
       ['notify', 'onboarding', 'bantuan'].forEach(function (n) {
-        var s = document.createElement('script'); s.src = n + ".js?v=20261223c"; s.async = false; document.body.appendChild(s);
+        var s = document.createElement('script'); s.src = n + ".js?v=20261225b"; s.async = false; document.body.appendChild(s);
       });
     }, 120);
   });

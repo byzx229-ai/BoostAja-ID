@@ -903,6 +903,11 @@
           add(hist, add(h('div', 'card hl-row'), add(h('div'), h('strong', null, 'Komisi dari ' + c.who), h('div', 'muted', dt(c.created_at) + ' • pesanan ' + rp(c.order_total))), badge('+ ' + rp(c.amount), 'ok')));
         });
         if (!any) add(hist, empty('Belum ada riwayat', 'Komisi muncul setelah pesanan temanmu selesai.'));
+        // tumpukan avatar teman yang pernah memberi komisi (nama dari data riwayat, bukan contoh)
+        var whos = []; (hd.commissions || []).forEach(function (c) { if (c.who && whos.indexOf(c.who) < 0) whos.push(c.who); });
+        if (whos.length && window.BoostAjaMotion && hist.parentNode && !hist.parentNode.querySelector('.avs')) {
+          hist.parentNode.insertBefore(window.BoostAjaMotion.avatars(whos), hist);
+        }
       }).catch(function (e) { clr(hist); err(e, 'Riwayat gagal dimuat'); });
     }).catch(function (e) { clr(v.body); err(e, 'Referal gagal dimuat'); });
   }

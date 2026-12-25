@@ -84,7 +84,12 @@
     if (n.message) add(body, h('span', null, n.message));
     var x = h('button', 'nt-toast__x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Tutup notifikasi');
     add(el, ic, body); if (n.href) { var a = h('a', 'nt-toast__go', n.hrefLabel); a.href = n.href; add(el, a); } add(el, x); box.appendChild(el);
-    var done = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+    var done = function () {
+      if (!el.parentNode || el.classList.contains('is-out')) return;
+      var calm = false; try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* abaikan */ }
+      if (calm) { el.parentNode.removeChild(el); return; }
+      el.classList.add('is-out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 230);   // keluar mengecil, lalu ruang dirapikan
+    };
     x.addEventListener('click', done);
     var ms = n.ms == null ? (n.type === 'error' ? 6000 : 4000) : n.ms;
     if (ms > 0) setTimeout(done, ms);

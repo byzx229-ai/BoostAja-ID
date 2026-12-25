@@ -150,7 +150,7 @@
   }
 
   /* ---------- Angka berputar (odometer): saldo dan statistik ---------- */
-  var ODO = '#au-balance, #stat-total, #stat-processing, #stat-completed, #stat-canceled, .balance-card__amount';
+  var ODO = '#au-balance, #stat-total, #stat-processing, #stat-completed, #stat-canceled, .balance-card__amount, #acct-ok, #acct-fail, #acct-dep';
   var lhOk = false;
   try { lhOk = !!(window.CSS && CSS.supports && CSS.supports('height', '1lh')); } catch (e) { /* abaikan */ }
   function digitsOf(t) { return t.match(/\d/g) || []; }

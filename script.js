@@ -556,9 +556,39 @@
           more.addEventListener('click', () => { const on = msg.classList.toggle('is-clamp'); more.textContent = on ? 'Baca selengkapnya' : 'Tutup'; });
           msg.parentNode.insertBefore(more, msg.nextSibling);
         }
+        // aksi per item: tombol (untuk papan ketik dan mouse), geser (sentuh), dan tombol Delete
+        node.tabIndex = 0;
+        const acts = document.createElement('div');
+        acts.className = 'notif-item__acts';
+        const mk = (cls, label, svg) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'notif-act ' + cls;
+          b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg>';
+          const t = document.createElement('span'); t.textContent = label; b.appendChild(t);
+          return b;
+        };
+        if (!n.read) {
+          const rb = mk('notif-act--read', 'Tandai dibaca', '<polyline points="20 6 9 17 4 12"/>');
+          rb.addEventListener('click', () => Notifications.readOne(n, node));
+          acts.appendChild(rb);
+        }
+        const db = mk('notif-act--del', 'Hapus', '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>');
+        db.addEventListener('click', () => Notifications.removeOne(n, node));
+        acts.appendChild(db);
+        (node.querySelector('.notif-item__body') || node).appendChild(acts);
+        node.addEventListener('keydown', (e) => { if (e.target === node && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); Notifications.removeOne(n, node); } });
+        node.addEventListener('swipeaction', (e) => {
+          if (e.detail && e.detail.action === 'delete') Notifications.removeOne(n, node);
+          else if (e.detail && e.detail.action === 'read') Notifications.readOne(n, node);
+        });
         frag.appendChild(node);
       });
       list.appendChild(frag);
+      const fx = window.BoostAjaMotion;
+      if (fx) list.querySelectorAll('.notif-item').forEach((it) => fx.swipe(it, { canRight: () => it.classList.contains('is-unread') }));
+      Notifications.badge();
+    },
+    badge() {
       show(byId('notif-empty'), State.notifications.length === 0);
       const unread = State.notifications.filter((n) => !n.read).length;
       const badge = byId('notif-badge');
@@ -566,6 +596,30 @@
         badge.textContent = unread > 9 ? '9+' : String(unread);
         badge.hidden = unread === 0;
       }
+    },
+    readOne(n, node) {
+      if (n.read) return;
+      n.read = true;
+      const uk = Notifications._uk();
+      if (n.sid && uk) Notifications._ls('ba_ann_read:' + uk, [n.sid].concat(Notifications._ls('ba_ann_read:' + uk)));
+      if (node) {
+        node.classList.remove('is-unread');
+        const dot = node.querySelector('.notif-item__dot');
+        if (dot) { dot.classList.add('is-checked'); dot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'; }   // centang digambar (CSS)
+        const rb = node.querySelector('.notif-act--read'); if (rb) rb.hidden = true;   // disembunyikan, bukan dihapus: klik tidak dianggap di luar panel
+      }
+      Notifications.badge();
+    },
+    removeOne(n, node) {
+      const i = State.notifications.indexOf(n);
+      if (i < 0) return;
+      const uk = Notifications._uk();
+      if (n.sid && uk) Notifications._ls('ba_ann_gone:' + uk, [n.sid].concat(Notifications._ls('ba_ann_gone:' + uk)));
+      State.notifications.splice(i, 1);
+      const gone = (node && node.closest('.swp')) || node;
+      const fin = () => { if (gone && gone.parentNode) gone.parentNode.removeChild(gone); Notifications.badge(); };
+      const fx = window.BoostAjaMotion;
+      if (gone && fx) fx.collapse(gone, fin); else setTimeout(fin, 0);
     }
   };
 

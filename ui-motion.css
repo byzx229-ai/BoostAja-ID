@@ -1,0 +1,70 @@
+/* =========================================================
+   BoostAja.ID - ui-motion.css
+   Satu bahasa gerak: durasi 180-320 ms, easing keluar-cepat (.2,.8,.2,1), pegas hanya untuk pantulan kecil.
+   Semua gerak dikurangi/mati saat prefers-reduced-motion. Mode Lite mematikan hanya efek hias.
+   ========================================================= */
+:root { --mo-ease: cubic-bezier(.2, .8, .2, 1); --mo-spring: cubic-bezier(.3, 1.4, .5, 1); }
+
+/* 1) Sapuan tema: yang bergerak hanya lapisan baru (lihat theme.js) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/* 6) Tumpukan toast: masuk dari atas, keluar mengecil; posisi lain digeser mulus (lihat ui-motion.js) */
+.nt-toast { transform-origin: 50% 0; animation: moToastIn .34s var(--mo-spring) both; will-change: transform; }
+.nt-toast.is-out { animation: moToastOut .22s var(--mo-ease) forwards; pointer-events: none; }
+@keyframes moToastIn { from { opacity: 0; transform: translateY(-16px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes moToastOut { to { opacity: 0; transform: translateY(-8px) scale(.94); } }
+
+/* 8) Centang digambar */
+.nt-ic polyline[points="20 6 9 17 4 12"], .notif-item__dot.is-checked svg polyline, .ck-draw polyline {
+  stroke-dasharray: 24; animation: moDraw .46s .12s var(--mo-ease) both;   /* tanpa animasi (Lite/reduced) = centang langsung utuh */
+}
+@keyframes moDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+/* 3) Dekode teks: lebar tetap supaya tidak melompat */
+[data-decoding] { font-variant-numeric: tabular-nums; }
+
+/* 5) Tumpukan avatar */
+.avs { all: unset; box-sizing: border-box; display: inline-flex; align-items: flex-start; gap: 0; padding: 6px 4px; cursor: pointer; border-radius: 999px; max-width: 100%; flex-wrap: wrap; }
+.avs:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.avs__i { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; margin-left: -12px; transition: margin-left .38s var(--mo-spring); }
+.avs__i:first-child { margin-left: 0; }
+.avs__a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-weight: 800; font-size: .92rem; color: #06140C; border: 2px solid var(--card); box-shadow: 0 4px 8px -4px rgba(0, 0, 0, .5); transition: transform .38s var(--mo-spring); }
+.avs__n { max-width: 0; overflow: hidden; white-space: nowrap; font-size: .72rem; color: var(--muted); opacity: 0; transition: opacity .2s, max-width .38s var(--mo-ease); }
+.avs__more { align-self: center; margin-left: 8px; font-size: .8rem; color: var(--muted); }
+.avs[aria-expanded="true"] .avs__i { margin-left: 8px; }
+.avs[aria-expanded="true"] .avs__i:first-child { margin-left: 0; }
+.avs[aria-expanded="true"] .avs__n { max-width: 84px; opacity: 1; text-overflow: ellipsis; }
+.avs[aria-expanded="true"] .avs__a { transform: translateY(-2px); }
+@media (hover: hover) { .avs:hover .avs__i { margin-left: 8px; } .avs:hover .avs__i:first-child { margin-left: 0; } .avs:hover .avs__n { max-width: 84px; opacity: 1; } }
+
+/* 4) Angkat saat diseret */
+.is-lift { scale: 1.08; box-shadow: 0 18px 32px -10px rgba(0, 0, 0, .55) !important; cursor: grabbing; transition: scale .18s var(--mo-ease), box-shadow .18s; z-index: 5; }
+.is-lift-back { transition: translate .42s var(--mo-spring), scale .3s var(--mo-ease); }
+
+/* 7) + 9) Notifikasi: geser, aksi, lipat */
+.swp { position: relative; overflow: hidden; border-radius: var(--radius, 16px); }
+.swp__bg { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 18px; font-size: .8rem; font-weight: 700; color: #fff; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.swp__bg--read { justify-content: flex-start; background: #0A7A45; }
+.swp__bg--del { justify-content: flex-end; background: #B3261E; }
+.swp[data-dir="read"] .swp__bg--read, .swp[data-dir="del"] .swp__bg--del { opacity: 1; }
+.swp > .notif-item { position: relative; touch-action: pan-y; background-clip: padding-box; }
+.swp > .notif-item.is-drag { scale: 1.02; box-shadow: 0 14px 26px -12px rgba(0, 0, 0, .6); cursor: grabbing; user-select: none; }
+.swp > .notif-item.is-snap { transition: translate .38s var(--mo-spring), scale .2s var(--mo-ease), box-shadow .2s; }
+.notif-item__acts { display: flex; gap: 6px; margin-top: 8px; }
+.notif-act { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: .76rem; font-weight: 700; color: var(--text-soft); background: var(--surface-3); cursor: pointer; transition: transform .15s var(--mo-spring), background .15s; }
+.notif-act[hidden] { display: none; }
+.notif-act:hover { background: var(--border-strong); }
+.notif-act:active { transform: scale(.95); }
+.notif-act:focus-visible, .notif-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.notif-act--del { color: var(--danger); }
+.notif-act .icon { width: 14px; height: 14px; }
+.notif-item__dot.is-checked { display: grid; place-items: center; width: 16px; height: 16px; background: var(--primary); border-radius: 50%; color: #06140C; }
+.notif-item__dot.is-checked svg { width: 10px; height: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-toast, .nt-toast.is-out { animation-duration: .01s !important; }
+  .nt-ic polyline[points="20 6 9 17 4 12"], .ck-draw polyline, .notif-item__dot.is-checked svg polyline { animation: none; stroke-dashoffset: 0; }
+  .avs__i, .avs__a, .avs__n, .is-lift, .is-lift-back, .swp > .notif-item.is-snap { transition: none !important; }
+}
