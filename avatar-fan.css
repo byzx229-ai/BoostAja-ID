@@ -1,0 +1,25 @@
+/* avatar-fan.css - pilihan avatar (fan-out) di halaman Profil */
+.avf { position: relative; display: inline-block; flex: none; }
+.avf__btn { cursor: pointer; transition: transform .2s cubic-bezier(.3, 1.4, .5, 1), box-shadow .2s; }
+.avf__btn:hover { transform: scale(1.05); }
+.avf__btn:active { transform: scale(.96); }
+.avf__btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.avf__edit { position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: #06140C; box-shadow: 0 4px 8px -3px rgba(0, 0, 0, .5), inset 0 1.5px 0 rgba(255, 255, 255, .45); pointer-events: none; }
+:root[data-theme="light"] .avf__edit { color: #fff; }
+.avf__edit svg { width: 12px; height: 12px; }
+.avf__pop { position: fixed; z-index: 400; top: 0; left: 0; width: min(344px, calc(100vw - 32px)); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 10px;
+  border-radius: 24px; background-color: var(--card); background-image: var(--glaze, none); box-shadow: 0 24px 44px -16px rgba(0, 0, 0, .65), var(--clay-in, inset 0 1px 0 rgba(255, 255, 255, .1)); transform-origin: 32px 0; }
+.avf__pop[hidden] { display: none; }
+.avf__opt { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px 6px; border-radius: 18px; cursor: pointer; transition: background .15s, transform .18s cubic-bezier(.3, 1.4, .5, 1); }
+.avf__opt:hover { background: var(--surface-3); transform: translateY(-2px); }
+.avf__opt:active { transform: scale(.95); }
+.avf__opt:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.avf__face { position: relative; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--primary); color: #06140C; font-weight: 800; font-size: 1.2rem; box-shadow: 0 6px 10px -5px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .35); transition: box-shadow .2s; }
+.avf__face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.avf__nm { font-size: .72rem; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.2; }
+.avf__opt[aria-checked="true"] .avf__face { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--primary); }
+.avf__opt[aria-checked="true"] .avf__nm { color: var(--text); }
+@media (min-width: 520px) { .avf__pop { width: 392px; } }
+@media (prefers-reduced-motion: reduce) { .avf__btn, .avf__opt { transition: none; } }
+
+.avf-open { position: relative; z-index: 30; overflow: visible !important; }

@@ -2219,6 +2219,7 @@
   const radioVal = (name) => { const el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
   const AVATAR_SRC = { male: '/assets/avatar-male.png', female: '/assets/avatar-female.png' };
   const paintAvatar = (spanId, gender) => {
+    if (window.BoostAjaAvatar) { window.BoostAjaAvatar.paint(spanId, gender); return; }   // avatar-fan.js: pilihan pengguna + fan-out
     const sp = byId(spanId); if (!sp || !sp.parentElement) return;
     const box = sp.parentElement;
     let img = box.querySelector('img.avatar__img');
@@ -2244,6 +2245,7 @@
       setText('profile-display-username', uname ? '@' + uname : '@-');
       setText('profile-initial', ini);
       setText('avatar-initial', ini);
+      if (window.BoostAjaAvatar) window.BoostAjaAvatar.setUser(u.id || u.username || '');
       paintAvatar('avatar-initial', u.gender);
       paintAvatar('profile-initial', u.gender);
       const set = (id, v) => { const el = byId(id); if (el) el.value = v; };
