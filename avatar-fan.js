@@ -7,8 +7,6 @@
   var EASE = 'cubic-bezier(.2, .8, .2, 1)';
   var LIST = [
     { id: 'initial', name: 'Inisial', src: '' },
-    { id: 'male', name: 'Laki-laki', src: '/assets/avatar-male.png' },
-    { id: 'female', name: 'Perempuan', src: '/assets/avatar-female.png' },
     { id: 'rani', name: 'Rani', src: '/assets/avatars/rani.svg' },
     { id: 'dimas', name: 'Dimas', src: '/assets/avatars/dimas.svg' },
     { id: 'sekar', name: 'Sekar', src: '/assets/avatars/sekar.svg' },
@@ -26,14 +24,12 @@
   function write(v) { try { localStorage.setItem(key(), v); } catch (e) { /* penyimpanan penuh/diblokir: pilihan berlaku sampai halaman ditutup */ memo = v; } }
   var memo = '';
   function find(id) { for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i]; return null; }
-  function genderSrc(g) { return g === 'male' ? '/assets/avatar-male.png' : g === 'female' ? '/assets/avatar-female.png' : ''; }
 
-  /* avatar aktif: pilihan tersimpan, kalau tidak ada ikut jenis kelamin (perilaku lama) */
+  /* avatar aktif: pilihan tersimpan, kalau belum memilih tampil inisial */
   function active() {
     var id = read() || memo, it = id ? find(id) : null;
     if (it) return { id: it.id, name: it.name, src: it.src };
-    var gs = genderSrc(gender);
-    return { id: gender === 'male' || gender === 'female' ? gender : 'initial', name: gs ? (gender === 'male' ? 'Laki-laki' : 'Perempuan') : 'Inisial', src: gs };
+    return { id: 'initial', name: 'Inisial', src: '' };   // belum memilih: huruf inisial
   }
 
   function paintBox(box, src) {
