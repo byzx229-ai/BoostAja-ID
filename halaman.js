@@ -1310,7 +1310,8 @@
   /* ---------------- BELI NOMOR (OTP) ---------------- */
   var nkPoll = null, nkSeq = 0;
   function nkStop() { if (nkPoll) { clearInterval(nkPoll); nkPoll = null; } nkSeq++; }
-  function nkCall(body) { return B().nokosCall(body); }
+  var nkServer = 's2';
+  function nkCall(body) { if (body && body.server == null) body.server = nkServer; return B().nokosCall(body); }
   var NK_ST = { creating: ['Membuat...', 'info'], pending: ['Menunggu kode', 'warn'], received: ['Kode masuk', 'ok'], finished: ['Selesai', 'ok'], cancelled: ['Dibatalkan', 'err'], expired: ['Kedaluwarsa', 'err'], failed: ['Gagal', 'err'] };
   function copyText(t, label) {
     function done() { ok('Disalin', label || t); }
@@ -1345,6 +1346,18 @@
     var cur = { app: null, appName: '', country: null, countryName: '', op: 0, prod: null };
     var countries = [];
     var s1 = nkStep(1, 'Pilih aplikasi'), s2 = nkStep(2, 'Pilih negara'), s3 = nkStep(3, 'Pilih operator'), s4 = nkStep(4, 'Pilih harga / stok');
+    var srvRow = h('div', 'nk-chips'); nkServer = 's2';
+    var s0 = nkStep(0, 'Pilih server'); s0.firstChild.textContent = 'Server'; add(s0, srvRow, h('p', 'muted nk-hint', 'Setiap server punya stok dan harga sendiri. Jika stok kosong, coba server lain.'));
+    function drawServers() {
+      clr(srvRow);
+      ['s2', 's3', 's4', 's7'].forEach(function (k) {
+        add(srvRow, nkChip(k.toUpperCase(), nkServer === k, function () {
+          if (nkServer === k) return; nkServer = k;
+          cur.app = null; cur.appName = ''; cur.country = null; cur.countryName = ''; cur.op = 0; cur.prod = null; go.disabled = true; go.textContent = 'Pesan Nomor';
+          clr(prods); clr(ops); refreshSteps(); drawServers(); loadCountries(); loadApps();
+        }, false));
+      });
+    }
     var qa = input('search', 40, 'Cari aplikasi (WhatsApp, Telegram, Shopee, ...)'); qa.setAttribute('aria-label', 'Cari aplikasi');
     var qc = input('search', 40, 'Cari negara'); qc.setAttribute('aria-label', 'Cari negara');
     var apps = h('div', 'nk-chips'), cts = h('div', 'nk-chips'), ops = h('div', 'nk-chips'), prods = h('div', 'nk-prods');
@@ -1352,7 +1365,7 @@
     var hint = h('p', 'muted nk-hint', 'Kode OTP dikirim ke nomor yang kamu dapat. Kalau tidak ada kode dalam 20 menit, saldo kembali otomatis.');
     add(s1, qa, apps); add(s2, qc, cts); add(s3, ops); add(s4, prods, go, hint);
     var orders = h('div', 'hl-hist');
-    add(wrap, s1, s2, s3, s4, h('h4', 'nk-h', 'Pesanan nomor saya'), orders);
+    add(wrap, s0, s1, s2, s3, s4, h('h4', 'nk-h', 'Pesanan nomor saya'), orders);
     s3.hidden = true; s4.hidden = true;
 
     function refreshSteps() { s3.hidden = !(cur.app && cur.country); s4.hidden = s3.hidden; }
@@ -1413,12 +1426,15 @@
     var qt = null, qt2 = null;
     qa.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(loadApps, 400); });
     qc.addEventListener('input', function () { clearTimeout(qt2); qt2 = setTimeout(drawCountries, 150); });
+    function loadCountries() {
     busy(cts, 'Memuat negara...');
-    nkCall({ action: 'countries' }).then(function (r) {
-      countries = ((r && r.data) || []).slice().sort(function (a, b) { var ai = /^indonesia$/i.test(a.name) ? 0 : 1, bi = /^indonesia$/i.test(b.name) ? 0 : 1; return ai - bi || a.name.localeCompare(b.name); });
-      var idn = countries[0]; if (idn && /^indonesia$/i.test(idn.name)) { cur.country = idn.id; cur.countryName = idn.name; }
-      drawCountries();
-    }).catch(function (e) { clr(cts); err(e, 'Gagal memuat negara'); });
+      nkCall({ action: 'countries' }).then(function (r) {
+        countries = ((r && r.data) || []).slice().sort(function (a, b) { var ai = /^indonesia$/i.test(a.name) ? 0 : 1, bi = /^indonesia$/i.test(b.name) ? 0 : 1; return ai - bi || a.name.localeCompare(b.name); });
+        var idn = countries[0]; if (idn && /^indonesia$/i.test(idn.name)) { cur.country = idn.id; cur.countryName = idn.name; }
+        drawCountries();
+      }).catch(function (e) { clr(cts); err(e, 'Gagal memuat negara'); });
+    }
+    drawServers(); loadCountries();
     loadApps();
 
     /* ----- Daftar pesanan + polling ----- */
