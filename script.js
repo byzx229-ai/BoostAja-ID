@@ -976,13 +976,22 @@
     async toggle(id) {
       if (!State.session) { Toast.info('Masuk dulu', 'Silakan masuk untuk memakai layanan favorit.'); return; }
       const on = Fav.ids.has(id);
+      // UI optimistis: layar langsung berubah, server menyusul. Gagal -> dikembalikan ke keadaan semula.
+      Fav.busy = Fav.busy || new Set();
+      if (Fav.busy.has(id)) return;
+      Fav.busy.add(id);
+      if (on) Fav.ids.delete(id); else Fav.ids.add(id);
+      Order.syncStar();
+      Fav.render();
+      Toast.success(on ? 'Dihapus dari favorit' : 'Ditambahkan ke favorit', '');
       try {
-        if (on) { await Api.favRemove({ id: id }); Fav.ids.delete(id); }
-        else { await Api.favAdd({ id: id }); Fav.ids.add(id); }
+        if (on) await Api.favRemove({ id: id }); else await Api.favAdd({ id: id });
+      } catch (err) {
+        if (on) Fav.ids.add(id); else Fav.ids.delete(id);
         Order.syncStar();
         Fav.render();
-        Toast.success(on ? 'Dihapus dari favorit' : 'Ditambahkan ke favorit', '');
-      } catch (err) { submitError(err, 'Favorit'); }
+        submitError(err, 'Favorit');
+      } finally { Fav.busy.delete(id); }
     },
     render() {
       const box = byId('fav-box');

@@ -306,6 +306,31 @@
     return map;
   }
 
+  /* ----- Cache data yang jarang berubah (pengaturan situs, pengaturan deposit, daftar layanan) -----
+     Memori + sessionStorage per tab, kedaluwarsa singkat. Dibersihkan otomatis saat admin menyimpan perubahan.
+     Hanya hasil berhasil yang disimpan; galat tidak pernah di-cache. */
+  var CACHE_PREFIX = 'ba_c1:', memCache = {};
+  function cacheGet(key) {
+    var e = memCache[key];
+    if (!e) { try { var raw = sessionStorage.getItem(CACHE_PREFIX + key); if (raw) e = memCache[key] = JSON.parse(raw); } catch (_) { e = null; } }
+    return e && e.exp > Date.now() ? e : null;
+  }
+  function cacheSet(key, ttl, val) {
+    var e = { exp: Date.now() + ttl, v: val }; memCache[key] = e;
+    try { sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify(e)); } catch (_) { /* penyimpanan penuh / diblokir: cukup memori */ }
+  }
+  function cacheClear(prefix) {
+    Object.keys(memCache).forEach(function (k) { if (k.indexOf(prefix) === 0) delete memCache[k]; });
+    try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf(CACHE_PREFIX + prefix) === 0) sessionStorage.removeItem(k); }); } catch (_) { /* abaikan */ }
+  }
+  var inflight = {};
+  async function memo(key, ttl, load) {
+    var hit = cacheGet(key); if (hit) return hit.v;
+    if (inflight[key]) return inflight[key];           // permintaan kembar digabung jadi satu
+    inflight[key] = Promise.resolve().then(load).then(function (v) { cacheSet(key, ttl, v); return v; }).finally(function () { delete inflight[key]; });
+    return inflight[key];
+  }
+
   function who(names, id) { return names[id] || ('ID ' + shortId(id)); }
 
   function cap(v, fallback) {
@@ -981,6 +1006,30 @@
       return n;
     }
   };
+
+  /* ----- Pasang cache pada pembacaan yang jarang berubah; bersihkan saat data diubah ----- */
+  function clone(v) { try { return v == null ? v : JSON.parse(JSON.stringify(v)); } catch (_) { return v; } }
+  [['services', 3 * 60 * 1000], ['siteSettings', 10 * 60 * 1000], ['depositSettings', 10 * 60 * 1000]].forEach(function (c) {
+    var name = c[0], ttl = c[1], orig = Backend[name];
+    if (typeof orig !== 'function') return;
+    Backend[name] = function () { var self = this, args = arguments; return memo(name, ttl, function () { return orig.apply(self, args); }).then(clone); };
+  });
+  [['adminSaveService', 'services'], ['adminDeleteService', 'services'], ['adminSaveDepositSettings', 'depositSettings']].forEach(function (c) {
+    var orig = Backend[c[0]]; if (typeof orig !== 'function') return;
+    Backend[c[0]] = function () { return orig.apply(this, arguments).then(function (v) { cacheClear(c[1]); return v; }); };
+  });
+  (function () {
+    var orig = Backend.siteRpc; if (typeof orig !== 'function') return;
+    Backend.siteRpc = function (name) { var p = orig.apply(this, arguments); if (/site_settings/.test(String(name))) p = p.then(function (v) { cacheClear('siteSettings'); return v; }); return p; };
+  })();
+  try {
+    var lastUid;   // hanya bersihkan saat akun berganti (token refresh tidak menghapus cache)
+    sb.auth.onAuthStateChange(function (ev, session) {
+      var uid = session && session.user ? session.user.id : null;
+      if (lastUid !== undefined && uid !== lastUid) { memCache = {}; cacheClear(''); }
+      lastUid = uid;
+    });
+  } catch (_) { /* abaikan */ }
 
   window.BoostAjaBackend = Object.freeze(Backend);
 })();
