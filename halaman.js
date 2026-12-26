@@ -1350,7 +1350,7 @@
     var s0 = nkStep(0, 'Pilih server'); s0.firstChild.textContent = 'Server'; add(s0, srvRow, h('p', 'muted nk-hint', 'Setiap server punya stok dan harga sendiri. Jika stok kosong, coba server lain.'));
     function drawServers() {
       clr(srvRow);
-      ['s2', 's3', 's4', 's7'].forEach(function (k) {
+      ['s2', 's7'].forEach(function (k) {
         add(srvRow, nkChip(k.toUpperCase(), nkServer === k, function () {
           if (nkServer === k) return; nkServer = k;
           cur.app = null; cur.appName = ''; cur.country = null; cur.countryName = ''; cur.op = 0; cur.prod = null; go.disabled = true; go.textContent = 'Pesan Nomor';
@@ -1375,7 +1375,7 @@
         clr(apps); var list = (r && r.data) || [];
         if (!list.length) { add(apps, h('p', 'muted', 'Aplikasi tidak ditemukan.')); return; }
         list.slice(0, 36).forEach(function (a) {
-          add(apps, nkChip(a.name, cur.app === a.id, function () { cur.app = a.id; cur.appName = a.name; cur.op = 0; cur.prod = null; [].forEach.call(apps.children, function (x) { x.classList.remove('is-active'); }); this.classList.add('is-active'); refreshSteps(); loadOps(); }));
+          add(apps, nkChip(a.name, cur.app === a.id, function () { cur.app = a.id; cur.appName = a.name; cur.op = 0; cur.prod = null; [].forEach.call(apps.children, function (x) { x.classList.remove('is-active'); }); this.classList.add('is-active'); refreshSteps(); if (nkServer === 's7') { cur.country = null; cur.countryName = ''; clr(prods); clr(ops); loadCountries(); } else loadOps(); }));
         });
       }).catch(function (e) { clr(apps); err(e, 'Gagal memuat aplikasi'); });
     }
@@ -1427,11 +1427,13 @@
     qa.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(loadApps, 400); });
     qc.addEventListener('input', function () { clearTimeout(qt2); qt2 = setTimeout(drawCountries, 150); });
     function loadCountries() {
-    busy(cts, 'Memuat negara...');
-      nkCall({ action: 'countries' }).then(function (r) {
+      if (nkServer === 's7' && !cur.app) { countries = []; clr(cts); add(cts, h('p', 'muted', 'Pilih aplikasi dulu, lalu negara yang tersedia akan muncul.')); return; }
+      busy(cts, 'Memuat negara...');
+      nkCall({ action: 'countries', service: nkServer === 's7' ? cur.app : undefined }).then(function (r) {
         countries = ((r && r.data) || []).slice().sort(function (a, b) { var ai = /^indonesia$/i.test(a.name) ? 0 : 1, bi = /^indonesia$/i.test(b.name) ? 0 : 1; return ai - bi || a.name.localeCompare(b.name); });
         var idn = countries[0]; if (idn && /^indonesia$/i.test(idn.name)) { cur.country = idn.id; cur.countryName = idn.name; }
         drawCountries();
+        if (nkServer === 's7' && cur.app && cur.country) loadOps();
       }).catch(function (e) { clr(cts); err(e, 'Gagal memuat negara'); });
     }
     drawServers(); loadCountries();

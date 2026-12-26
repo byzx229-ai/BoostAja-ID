@@ -1,9 +1,12 @@
 // BoostAja.ID - Edge Function "nokos" (Beli Nomor / OTP). Pelanggan login. Kunci penyedia hanya di Secrets (NOKOS_API_KEY).
-// Semua aksi katalog/order menerima "server" (s2|s3|s4|s7; bawaan s2). Aksi: countries | apps {search} | operators | products {country_id, platform_id, operator_id?} | order | check | cancel | finish | resend
+// Semua aksi katalog/order menerima "server" (s2|s7; bawaan s2). Aksi: countries | apps {search} | operators | products {country_id, platform_id, operator_id?} | order | check | cancel | finish | resend
 import { createClient } from "npm:@supabase/supabase-js@2.81.1";
 const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false } });
 // Server BuyNokos yang diizinkan (S2 = bawaan). URL dasar diambil dari NOKOS_API_URL, bagian /sN diganti sesuai server.
-const SERVERS = ["s2", "s3", "s4", "s7"];
+// Sesuai dokumentasi BuyNokos: s2 = alur negara→aplikasi→produk; s7 = alur layanan→negara→pilihan harga ("flow3"). S3 dan S4 tidak ada di dokumentasi.
+const SERVERS = ["s2", "s7"];
+const isF3 = (sv: string) => sv === "s7";
+const CODE = /^[a-z0-9_-]{1,24}$/i;
 const BASE_ENV = (Deno.env.get("NOKOS_API_URL") || "https://buynokos.com/api/v1/s2").replace(/\/+$/, "");
 const baseOf = (sv: string) => (/\/s\d+$/.test(BASE_ENV) ? BASE_ENV.replace(/\/s\d+$/, "/" + sv) : BASE_ENV + "/" + sv);
 const srvOf = (v: unknown) => { const x = String(v ?? "").toLowerCase(); return SERVERS.includes(x) ? x : "s2"; };
@@ -48,17 +51,30 @@ Deno.serve(async (req: Request) => {
     if (!KEY) return fail(req, 503, "NOT_CONFIGURED", isOwner ? SAFE + " [diagnosa Owner: NOKOS_API_KEY belum dipasang di Secrets]" : SAFE);
 
     if (action === "countries") {
+      if (isF3(sv)) {
+        const svc = String(body.service ?? ""); if (!CODE.test(svc)) return fail(req, 400, "BAD_REQUEST", "Pilih aplikasi dulu.");
+        const r3 = await prov("GET", "/countries", { service: svc }, sv); if (!r3?.success || !Array.isArray(r3.data)) return up(r3);
+        return reply(req, 200, { data: r3.data.map((c: any) => ({ id: c.id, name: String(c.name ?? ""), flag: "" })) });
+      }
       const r = await prov("GET", "/countries", undefined, sv); if (!r?.success || !Array.isArray(r.data)) return up(r);
       return reply(req, 200, { data: r.data.map((c: any) => ({ id: c.id, name: String(c.name ?? ""), flag: String(c.flag ?? "") })) });
     }
     if (action === "apps") {
       const r = await prov("GET", "/services", { search: String(body.search ?? "").slice(0, 40) }, sv); if (!r?.success || !Array.isArray(r.data)) return up(r);
-      return reply(req, 200, { data: r.data.slice(0, 300).map((a: any) => ({ id: a.platform_id ?? a.id, name: String(a.name ?? "") })) });
+      return reply(req, 200, { data: r.data.slice(0, 300).map((a: any) => ({ id: isF3(sv) ? String(a.code ?? "") : (a.platform_id ?? a.id), name: String(a.name ?? "") })).filter((a: any) => a.id !== "") });
     }
     if (action === "operators") {
+      if (isF3(sv)) return reply(req, 200, { data: [] }); // di server ini "operators" = pilihan harga, ditampilkan lewat aksi products
       const cid = num(body.country_id), pid = num(body.platform_id); if (!(cid > 0) || !(pid > 0)) return fail(req, 400, "BAD_REQUEST", "Pilih negara dan aplikasi.");
       const r = await prov("GET", "/operators", { country_id: cid, platform_id: pid }, sv); if (!r?.success || !Array.isArray(r.data)) return up(r);
       return reply(req, 200, { data: r.data.map((x: any) => ({ id: x.id, name: String(x.name ?? "") })) });
+    }
+    if (action === "products" && isF3(sv)) {
+      const svc = String(body.platform_id ?? ""), cid = num(body.country_id); if (!CODE.test(svc) || !(cid > 0)) return fail(req, 400, "BAD_REQUEST", "Pilih aplikasi dan negara.");
+      const r = await prov("GET", "/operators", { service: svc, country_id: cid }, sv); if (!r?.success || !Array.isArray(r.data)) return up(r);
+      const m = await markup();
+      const out = r.data.filter((p: any) => p.operator_id != null && num(p.price) > 0 && num(p.stock) > 0).map((p: any) => ({ id: String(p.operator_id), name: "", price: sell(num(p.price), m), stock: num(p.stock), operator: /^any$/i.test(String(p.name ?? "")) ? "Semua operator" : String(p.name ?? "") })).sort((a: any, b: any) => a.price - b.price).slice(0, 60);
+      return reply(req, 200, { data: out });
     }
     if (action === "products") {
       const cid = num(body.country_id), pid = num(body.platform_id); if (!(cid > 0) || !(pid > 0)) return fail(req, 400, "BAD_REQUEST", "Pilih negara dan aplikasi.");
@@ -68,10 +84,12 @@ Deno.serve(async (req: Request) => {
       return reply(req, 200, { data: out });
     }
     if (action === "order") {
-      const cid = num(body.country_id), pid = num(body.platform_id), prod = num(body.product_id);
-      if (!(cid > 0) || !(pid > 0) || !(prod > 0)) return fail(req, 400, "BAD_REQUEST", "Pilih negara, aplikasi, dan produk.");
-      const list = await prov("GET", "/services", { country_id: cid, platform_id: pid }, sv);
-      const item = Array.isArray(list?.data) ? list.data.find((p: any) => num(p.id) === prod) : null;
+      const f3 = isF3(sv);
+      const cid = num(body.country_id), pid = f3 ? NaN : num(body.platform_id), prod = f3 ? NaN : num(body.product_id);
+      const svcCode = f3 ? String(body.platform_id ?? "") : "", opId = f3 ? String(body.product_id ?? "") : "";
+      if (f3 ? (!(cid > 0) || !CODE.test(svcCode) || !/^[A-Za-z0-9_:.-]{1,80}$/.test(opId)) : (!(cid > 0) || !(pid > 0) || !(prod > 0))) return fail(req, 400, "BAD_REQUEST", "Pilih negara, aplikasi, dan produk.");
+      const list = f3 ? await prov("GET", "/operators", { service: svcCode, country_id: cid }, sv) : await prov("GET", "/services", { country_id: cid, platform_id: pid }, sv);
+      const item = Array.isArray(list?.data) ? list.data.find((p: any) => f3 ? String(p.operator_id) === opId : num(p.id) === prod) : null;
       if (!item || !(num(item.price) > 0) || !(num(item.stock) > 0)) return fail(req, 409, "OUT_OF_STOCK", "Stok produk ini sedang habis. Pilih produk lain.");
       const m = await markup(); const price = sell(num(item.price), m);
       const svc = String(body.service_name ?? item.name ?? "").slice(0, 120), country = String(body.country_name ?? "").slice(0, 80);
@@ -85,7 +103,7 @@ Deno.serve(async (req: Request) => {
       // catat server pada pesanan SEBELUM memesan ke penyedia, supaya cek/batal/selesai selalu ke server yang sama
       const sv2 = await admin.from("nokos_orders").update({ server: sv }).eq("id", oid);
       if (sv2.error) { await admin.rpc("nokos_apply", { p_id: oid, p_status: "failed" }); return fail(req, 409, "ORDER_FAILED", "Layanan sibuk. Saldo tidak terpotong. Coba lagi.", { balance_restored: true }); }
-      const o = await prov("POST", "/order", { country_id: cid, platform_id: pid, product_id: prod, service_name: svc, country_name: country }, sv);
+      const o = await prov("POST", "/order", f3 ? { service: svcCode, country_id: cid, operator_id: opId, service_name: svc, country_name: country } : { country_id: cid, platform_id: pid, product_id: prod, service_name: svc, country_name: country }, sv);
       if (!o?.success || !o.order_id || !o.phone) { await admin.rpc("nokos_apply", { p_id: oid, p_status: "failed" }); return fail(req, 409, "ORDER_FAILED", "Stok sedang habis atau layanan sibuk. Saldo tidak terpotong. Coba produk lain.", { balance_restored: true }); }
       const cost = num(o.price); await admin.rpc("nokos_attach", { p_id: oid, p_provider_order: String(o.order_id), p_phone: String(o.phone), p_cost: Number.isFinite(cost) ? cost : num(item.price) });
       return reply(req, 200, { ok: true, id: oid, phone: String(o.phone), price, balance: bd.balance });
