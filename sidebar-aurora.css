@@ -1,0 +1,99 @@
+/* BoostAja.ID - Sidebar kaca (lapisan terakhir): glassmorphism gelap, aksen hijau ambient, kontrol mengambang, laci di HP.
+   Hanya tampilan; isi menu, izin akses, dan data-nav tidak disentuh. Mode Lite tetap datar (tanpa blur/animasi). */
+
+:root { --sa-g: 70, 196, 135; --sa-ease: cubic-bezier(.22, 1, .36, 1); }
+
+/* ---------- Permukaan kaca ---------- */
+html:not(.lite) body .sidebar {
+  background:
+    radial-gradient(120% 55% at 0% 0%, rgba(var(--sa-g), .22), transparent 62%),
+    radial-gradient(90% 45% at 100% 100%, rgba(var(--sa-g), .12), transparent 66%),
+    linear-gradient(165deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .015) 42%),
+    rgba(12, 20, 16, .58) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.45) !important; backdrop-filter: blur(22px) saturate(1.45) !important;
+  border: 1px solid rgba(255, 255, 255, .09) !important;
+  box-shadow: 0 28px 60px -26px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 40px -22px rgba(var(--sa-g), .5) !important;
+}
+:root[data-theme="light"]:not(.lite) body:not(.side-rail) .sidebar {
+  background:
+    radial-gradient(120% 55% at 0% 0%, rgba(var(--sa-g), .22), transparent 62%),
+    radial-gradient(90% 45% at 100% 100%, rgba(10, 122, 69, .12), transparent 66%),
+    linear-gradient(165deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .15) 45%),
+    rgba(232, 242, 234, .62) !important;
+  border-color: rgba(10, 60, 36, .14) !important;
+  box-shadow: 0 24px 50px -28px rgba(10, 60, 36, .45), inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 0 36px -24px rgba(10, 122, 69, .5) !important;
+}
+
+/* ---------- Item menu: hover, fokus, status aktif ---------- */
+html:not(.lite) .sidebar .nav-link { transition: background-color .22s var(--sa-ease), color .2s ease, box-shadow .25s ease, translate .22s var(--sa-ease); }
+html:not(.lite) .sidebar .nav-link:hover:not(.is-active):not([aria-current]) { background: rgba(var(--sa-g), .10); }
+.sidebar .nav-link:focus-visible, .sidebar .sg-collapse:focus-visible, .sidebar .sg-night:focus-visible, .sidebar input:focus-visible {
+  outline: 2px solid rgb(var(--sa-g)); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(var(--sa-g), .18);
+}
+html:not(.lite) body:not(.side-rail) .sidebar .nav-link.is-active,
+html:not(.lite) body:not(.side-rail) .sidebar .nav-link[aria-current="page"] {
+  background-image: linear-gradient(90deg, rgba(var(--sa-g), .24), rgba(var(--sa-g), .06)) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--sa-g), .28), 0 8px 22px -12px rgba(var(--sa-g), .7);
+}
+html:not(.lite) body:not(.side-rail) .sidebar .nav-link.is-active::before,
+html:not(.lite) body:not(.side-rail) .sidebar .nav-link[aria-current="page"]::before { background: rgb(var(--sa-g)); box-shadow: 0 0 12px rgba(var(--sa-g), .8); }
+html:not(.lite) body.side-rail .sidebar .sg-pill { box-shadow: 0 0 0 1px rgba(255, 255, 255, .35) inset, 0 8px 20px -6px rgba(var(--sa-g), .65), 0 0 18px rgba(var(--sa-g), .35); }
+
+/* ---------- Desktop ---------- */
+@media (min-width: 960px) {
+  html:not(.lite) body:not(.side-rail) .sidebar { animation: saIn .5s var(--sa-ease) both; }
+  html:not(.lite) body:not(.side-rail) .sidebar .nav-link { animation: saLink .45s var(--sa-ease) both; animation-delay: calc(var(--sa-i, 0) * 22ms + 60ms); }
+  html:not(.lite) body.side-rail .sidebar { background: radial-gradient(130% 40% at 50% 0%, rgba(var(--sa-g), .26), transparent 70%), linear-gradient(170deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 45%), rgba(14, 22, 18, .62) !important; }
+  .sidebar .sg-collapse { display: none; }   /* digantikan tombol mengambang .sa-fab */
+}
+@keyframes saIn { from { opacity: 0; transform: translateX(-18px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes saLink { from { opacity: 0; translate: -8px 0; } to { opacity: 1; translate: 0 0; } }
+
+/* ---------- Kontrol mengambang (desktop) ---------- */
+.sa-fab {
+  position: fixed; z-index: 80; left: 0; top: 0; display: none; place-items: center; width: 34px; height: 34px; padding: 0; cursor: pointer;
+  color: #E7FFF2; background: rgba(14, 24, 19, .62); border: 1px solid rgba(255, 255, 255, .16); border-radius: 50%;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7), 0 0 0 1px rgba(var(--sa-g), .18), inset 0 1px 0 rgba(255, 255, 255, .18);
+  transition: left .35s var(--sa-ease), top .35s var(--sa-ease), background-color .2s, box-shadow .25s, scale .18s ease, opacity .2s;
+}
+.sa-fab .icon { width: 16px; height: 16px; transition: transform .35s var(--sa-ease); }
+.sa-fab:hover { background: rgba(var(--sa-g), .28); box-shadow: 0 10px 26px -8px rgba(var(--sa-g), .6), 0 0 0 1px rgba(var(--sa-g), .4), inset 0 1px 0 rgba(255, 255, 255, .24); }
+.sa-fab:active { scale: .92; }
+.sa-fab:focus-visible { outline: 2px solid rgb(var(--sa-g)); outline-offset: 3px; }
+.sa-fab[aria-expanded="false"] .icon { transform: rotate(180deg); }
+.sa-fab[hidden] { display: none !important; }
+@media (min-width: 960px) { body[data-layout="app"] .sa-fab { display: grid; } }
+html.lite .sa-fab { -webkit-backdrop-filter: none; backdrop-filter: none; background: #1B2A22; transition: none; }
+
+/* ---------- Laci di HP ---------- */
+@media (max-width: 959.98px) {
+  html:not(.lite) body .sidebar {
+    width: min(320px, 88vw);
+    background:
+      radial-gradient(110% 40% at 0% 0%, rgba(var(--sa-g), .22), transparent 65%),
+      linear-gradient(165deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .01) 45%),
+      rgba(10, 17, 14, .86) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.3) !important; backdrop-filter: blur(18px) saturate(1.3) !important;
+  }
+  :root[data-theme="light"]:not(.lite) body .sidebar { background: radial-gradient(110% 40% at 0% 0%, rgba(var(--sa-g), .2), transparent 65%), rgba(238, 245, 236, .9) !important; }
+  .sidebar {
+    top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left));
+    padding-bottom: 18px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    transition: transform .42s var(--sa-ease), opacity .3s ease; opacity: 0;
+  }
+  .sidebar.is-open, body.sidebar-open .sidebar { opacity: 1; }
+  .sidebar .nav-link { min-height: 46px; }                    /* area sentuh nyaman */
+  .sidebar .sidebar__close { width: 44px; height: 44px; }
+  body.sidebar-open { overflow: hidden; }
+  .sidebar-backdrop { background: rgba(3, 9, 6, .52); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: saFade .3s ease both; }
+  html.lite .sidebar-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
+}
+@keyframes saFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Gerak dikurangi ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html body .sidebar, html body .sidebar .nav-link, .sa-fab, .sa-fab .icon, .sidebar-backdrop { animation: none !important; transition: none !important; }
+  .sidebar .nav-link:hover { translate: none !important; }
+}
+html.lite .sidebar, html.lite .sidebar .nav-link { animation: none !important; }
