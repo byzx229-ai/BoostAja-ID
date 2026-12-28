@@ -1311,6 +1311,8 @@
   var nkPoll = null, nkSeq = 0;
   function nkStop() { if (nkPoll) { clearInterval(nkPoll); nkPoll = null; } nkSeq++; }
   var nkServer = 's2';
+  var NK_SRV = { s2: 'sms', s5: 'wa', s6: 'wa', s7: 'f3', s8: 'f3', s10: 'f3', s11: 'f3' };
+  function nkFlow() { return NK_SRV[nkServer] || 'sms'; }
   function nkCall(body) { if (body && body.server == null) body.server = nkServer; return B().nokosCall(body); }
   var NK_ST = { creating: ['Membuat...', 'info'], pending: ['Menunggu kode', 'warn'], received: ['Kode masuk', 'ok'], finished: ['Selesai', 'ok'], cancelled: ['Dibatalkan', 'err'], expired: ['Kedaluwarsa', 'err'], failed: ['Gagal', 'err'] };
   function copyText(t, label) {
@@ -1347,10 +1349,10 @@
     var countries = [];
     var s1 = nkStep(1, 'Pilih aplikasi'), s2 = nkStep(2, 'Pilih negara'), s3 = nkStep(3, 'Pilih operator'), s4 = nkStep(4, 'Pilih harga / stok');
     var srvRow = h('div', 'nk-chips'); nkServer = 's2';
-    var s0 = nkStep(0, 'Pilih server'); s0.firstChild.textContent = 'Server'; add(s0, srvRow, h('p', 'muted nk-hint', 'Setiap server punya stok dan harga sendiri. Jika stok kosong, coba server lain.'));
+    var s0 = nkStep(0, 'Pilih server'); s0.firstChild.textContent = 'Server'; add(s0, srvRow, h('p', 'muted nk-hint', 'Setiap server punya stok dan harga sendiri. Jika stok kosong, coba server lain. S5 dan S6 mengirim kode OTP lewat WhatsApp (bukan untuk membeli nomor WhatsApp).'));
     function drawServers() {
       clr(srvRow);
-      ['s2', 's7'].forEach(function (k) {
+      Object.keys(NK_SRV).forEach(function (k) {
         add(srvRow, nkChip(k.toUpperCase(), nkServer === k, function () {
           if (nkServer === k) return; nkServer = k;
           cur.app = null; cur.appName = ''; cur.country = null; cur.countryName = ''; cur.op = 0; cur.prod = null; go.disabled = true; go.textContent = 'Pesan Nomor';
@@ -1368,14 +1370,14 @@
     add(wrap, s0, s1, s2, s3, s4, h('h4', 'nk-h', 'Pesanan nomor saya'), orders);
     s3.hidden = true; s4.hidden = true;
 
-    function refreshSteps() { s3.hidden = !(cur.app && cur.country); s4.hidden = s3.hidden; }
+    function refreshSteps() { var wa = nkFlow() === 'wa'; s2.hidden = wa; s3.hidden = wa || !(cur.app && cur.country); s4.hidden = wa ? !cur.app : s3.hidden; }
     function loadApps() {
       busy(apps, 'Memuat aplikasi...');
       nkCall({ action: 'apps', search: qa.value.trim() }).then(function (r) {
         clr(apps); var list = (r && r.data) || [];
         if (!list.length) { add(apps, h('p', 'muted', 'Aplikasi tidak ditemukan.')); return; }
         list.slice(0, 36).forEach(function (a) {
-          add(apps, nkChip(a.name, cur.app === a.id, function () { cur.app = a.id; cur.appName = a.name; cur.op = 0; cur.prod = null; [].forEach.call(apps.children, function (x) { x.classList.remove('is-active'); }); this.classList.add('is-active'); refreshSteps(); if (nkServer === 's7') { cur.country = null; cur.countryName = ''; clr(prods); clr(ops); loadCountries(); } else loadOps(); }));
+          add(apps, nkChip(a.price ? a.name + ' · ' + rp(a.price) : a.name, cur.app === a.id, function () { cur.app = a.id; cur.appName = a.name; cur.op = 0; cur.prod = null; [].forEach.call(apps.children, function (x) { x.classList.remove('is-active'); }); this.classList.add('is-active'); refreshSteps(); if (nkFlow() === 'f3') { cur.country = null; cur.countryName = ''; clr(prods); clr(ops); loadCountries(); } else if (nkFlow() === 'wa') loadProds(); else loadOps(); }));
         });
       }).catch(function (e) { clr(apps); err(e, 'Gagal memuat aplikasi'); });
     }
@@ -1417,9 +1419,9 @@
     }
     go.addEventListener('click', function () {
       var p = cur.prod; if (!p) return;
-      if (!window.confirm('Beli nomor ' + cur.appName + ' (' + cur.countryName + ') seharga ' + rp(p.price) + '? Saldo dipotong sekarang. Jika tidak ada kode dalam 20 menit, saldo kembali.')) return;
+      if (!window.confirm('Beli nomor ' + cur.appName + (cur.countryName && nkFlow() !== 'wa' ? ' (' + cur.countryName + ')' : '') + ' seharga ' + rp(p.price) + '? Saldo dipotong sekarang. Jika tidak ada kode dalam 20 menit, saldo kembali.')) return;
       go.disabled = true;
-      nkCall({ action: 'order', country_id: cur.country, platform_id: cur.app, product_id: p.id, service_name: cur.appName, country_name: cur.countryName }).then(function (r) {
+      nkCall({ action: 'order', country_id: cur.country, platform_id: cur.app, product_id: p.id, carrier: (nkServer === 's11' && cur.op) ? cur.op : undefined, service_name: cur.appName, country_name: nkFlow() === 'wa' ? '' : cur.countryName }).then(function (r) {
         ok('Nomor didapat', r.phone); loadOrders(); if (UI().refreshBalance) UI().refreshBalance();
       }).catch(function (e) { err(e, 'Pesanan gagal'); loadProds(); }).then(function () { go.disabled = !cur.prod; });
     });
@@ -1427,13 +1429,14 @@
     qa.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(loadApps, 400); });
     qc.addEventListener('input', function () { clearTimeout(qt2); qt2 = setTimeout(drawCountries, 150); });
     function loadCountries() {
-      if (nkServer === 's7' && !cur.app) { countries = []; clr(cts); add(cts, h('p', 'muted', 'Pilih aplikasi dulu, lalu negara yang tersedia akan muncul.')); return; }
+      if (nkFlow() === 'wa') { countries = []; clr(cts); return; }
+      if (nkFlow() === 'f3' && !cur.app) { countries = []; clr(cts); add(cts, h('p', 'muted', 'Pilih aplikasi dulu, lalu negara yang tersedia akan muncul.')); return; }
       busy(cts, 'Memuat negara...');
-      nkCall({ action: 'countries', service: nkServer === 's7' ? cur.app : undefined }).then(function (r) {
+      nkCall({ action: 'countries', service: nkFlow() === 'f3' ? cur.app : undefined }).then(function (r) {
         countries = ((r && r.data) || []).slice().sort(function (a, b) { var ai = /^indonesia$/i.test(a.name) ? 0 : 1, bi = /^indonesia$/i.test(b.name) ? 0 : 1; return ai - bi || a.name.localeCompare(b.name); });
         var idn = countries[0]; if (idn && /^indonesia$/i.test(idn.name)) { cur.country = idn.id; cur.countryName = idn.name; }
         drawCountries();
-        if (nkServer === 's7' && cur.app && cur.country) loadOps();
+        if (nkFlow() === 'f3' && cur.app && cur.country) loadOps();
       }).catch(function (e) { clr(cts); err(e, 'Gagal memuat negara'); });
     }
     drawServers(); loadCountries();
