@@ -30,14 +30,24 @@ async function prov(method: "GET" | "POST", path: string, params?: Record<string
     if (method === "GET") { const q = new URLSearchParams(); for (const [k, v] of Object.entries(params ?? {})) if (v != null && v !== "") q.set(k, String(v)); const qs = q.toString(); if (qs) url += "?" + qs; }
     else { (init.headers as Record<string, string>)["Content-Type"] = "application/json"; init.body = JSON.stringify(params ?? {}); }
     const res = await fetch(url, init); const txt = await res.text();
-    try { return JSON.parse(txt); } catch { return { success: false, _http: res.status }; }
-  } catch { return { success: false, _net: true }; } finally { clearTimeout(t); }
+    let j: any; try { j = JSON.parse(txt); } catch { return { success: false, _http: res.status, _p: path, _m: txt.replace(/\s+/g, " ").slice(0, 60) }; }
+    if (j && typeof j === "object" && !Array.isArray(j)) { j._p = path; j._http = res.status; } return j;
+  } catch { return { success: false, _net: true, _p: path }; } finally { clearTimeout(t); }
 }
 const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
 async function markup(): Promise<number> { const r = await admin.from("nokos_config").select("markup_percent").eq("id", true).maybeSingle(); return Number(r.data?.markup_percent ?? 30); }
 const sell = (cost: number, m: number) => Math.ceil(cost * (1 + m / 100));
 const SAFE = "Layanan nomor sedang tidak tersedia. Coba lagi beberapa saat lagi.";
-function why(r: any): string { if (!r) return "kosong"; if (r._net) return "jaringan"; if (r._http) return "http_" + r._http; if (r.success === false) return "ditolak_penyedia"; return "format"; }
+function why(r: any): string {
+  if (!r) return "kosong";
+  const p = r._p ? " di " + r._p : "";
+  if (r._net) return "jaringan/timeout" + p;
+  const msg = String(r.message ?? r.error ?? r._m ?? "").replace(/[A-Za-z0-9_\-]{24,}/g, "***").replace(/\s+/g, " ").slice(0, 80);
+  const m = msg ? ' "' + msg + '"' : "";
+  if (r.success === false) return "ditolak_penyedia http_" + (r._http ?? "?") + p + m;
+  if (r._http && r._http >= 400) return "http_" + r._http + p + m;
+  return "format_tidak_dikenal" + p + m;
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
