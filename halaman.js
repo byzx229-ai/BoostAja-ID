@@ -1313,6 +1313,13 @@
   var nkServer = 's2';
   var NK_SRV = { s2: 'sms', s5: 'wa', s6: 'wa', s7: 'f3', s8: 'f3', s10: 'f3', s11: 'f3' };
   function nkFlow() { return NK_SRV[nkServer] || 'sms'; }
+  function nkOutTitle() { return 'Stok nomor kosong (server ' + String(nkServer).toUpperCase() + ')'; }
+  function nkOutBox(e, tip) {
+    var d = empty(nkOutTitle(), tip || 'Server ini sedang kosong atau error. Coba negara, operator, atau aplikasi lain, atau pindah ke server lain.');
+    var m = e && e.message ? String(e.message) : ''; var i = m.indexOf('[diagnosa Owner');
+    if (i >= 0) add(d, h('p', 'muted nk-hint', m.slice(i)));
+    return d;
+  }
   function nkCall(body) { if (body && body.server == null) body.server = nkServer; return B().nokosCall(body); }
   var NK_ST = { creating: ['Membuat...', 'info'], pending: ['Menunggu kode', 'warn'], received: ['Kode masuk', 'ok'], finished: ['Selesai', 'ok'], cancelled: ['Dibatalkan', 'err'], expired: ['Kedaluwarsa', 'err'], failed: ['Gagal', 'err'] };
   function copyText(t, label) {
@@ -1375,11 +1382,11 @@
       busy(apps, 'Memuat aplikasi...');
       nkCall({ action: 'apps', search: qa.value.trim() }).then(function (r) {
         clr(apps); var list = (r && r.data) || [];
-        if (!list.length) { add(apps, h('p', 'muted', 'Aplikasi tidak ditemukan.')); return; }
+        if (!list.length) { add(apps, qa.value.trim() ? h('p', 'muted', 'Aplikasi tidak ditemukan.') : nkOutBox(null)); return; }
         list.slice(0, 36).forEach(function (a) {
           add(apps, nkChip(a.price ? a.name + ' · ' + rp(a.price) : a.name, cur.app === a.id, function () { cur.app = a.id; cur.appName = a.name; cur.op = 0; cur.prod = null; [].forEach.call(apps.children, function (x) { x.classList.remove('is-active'); }); this.classList.add('is-active'); refreshSteps(); if (nkFlow() === 'f3') { cur.country = null; cur.countryName = ''; clr(prods); clr(ops); loadCountries(); } else if (nkFlow() === 'wa') loadProds(); else loadOps(); }));
         });
-      }).catch(function (e) { clr(apps); err(e, 'Gagal memuat aplikasi'); });
+      }).catch(function (e) { clr(apps); add(apps, nkOutBox(e)); });
     }
     function drawCountries() {
       clr(cts); var f = qc.value.trim().toLowerCase();
@@ -1407,7 +1414,7 @@
       busy(prods, 'Memuat harga...'); cur.prod = null; go.disabled = true;
       nkCall({ action: 'products', country_id: cur.country, platform_id: cur.app, operator_id: cur.op || undefined }).then(function (r) {
         clr(prods); var list = (r && r.data) || [];
-        if (!list.length) { add(prods, empty('Stok kosong', 'Belum ada nomor tersedia untuk pilihan ini. Coba operator, negara, atau aplikasi lain.')); return; }
+        if (!list.length) { add(prods, empty(nkOutTitle(), 'Belum ada nomor tersedia untuk pilihan ini. Coba operator, negara, atau aplikasi lain, atau pindah ke server lain.')); return; }
         list.forEach(function (p) {
           var row = h('button', 'nk-prod'); row.type = 'button';
           var info = h('div', 'nk-prod__i'); add(info, h('strong', null, p.name || cur.appName), h('span', 'muted', (p.operator || 'Semua operator')));
@@ -1415,7 +1422,7 @@
           row.addEventListener('click', function () { cur.prod = p; [].forEach.call(prods.children, function (x) { x.classList.remove('is-active'); }); row.classList.add('is-active'); go.disabled = false; go.textContent = 'Pesan Nomor · ' + rp(p.price); });
           add(prods, row);
         });
-      }).catch(function (e) { clr(prods); err(e, 'Gagal memuat harga'); });
+      }).catch(function (e) { clr(prods); add(prods, nkOutBox(e)); });
     }
     go.addEventListener('click', function () {
       var p = cur.prod; if (!p) return;
@@ -1423,7 +1430,7 @@
       go.disabled = true;
       nkCall({ action: 'order', country_id: cur.country, platform_id: cur.app, product_id: p.id, carrier: (nkServer === 's11' && cur.op) ? cur.op : undefined, service_name: cur.appName, country_name: nkFlow() === 'wa' ? '' : cur.countryName }).then(function (r) {
         ok('Nomor didapat', r.phone); loadOrders(); if (UI().refreshBalance) UI().refreshBalance();
-      }).catch(function (e) { err(e, 'Pesanan gagal'); loadProds(); }).then(function () { go.disabled = !cur.prod; });
+      }).catch(function (e) { err(e, /OUT_OF_STOCK|ORDER_FAILED/.test(String((e && e.code) || '') + String((e && e.message) || '')) ? nkOutTitle() : 'Pesanan gagal'); loadProds(); }).then(function () { go.disabled = !cur.prod; });
     });
     var qt = null, qt2 = null;
     qa.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(loadApps, 400); });
@@ -1437,7 +1444,7 @@
         var idn = countries[0]; if (idn && /^indonesia$/i.test(idn.name)) { cur.country = idn.id; cur.countryName = idn.name; }
         drawCountries();
         if (nkFlow() === 'f3' && cur.app && cur.country) loadOps();
-      }).catch(function (e) { clr(cts); err(e, 'Gagal memuat negara'); });
+      }).catch(function (e) { clr(cts); add(cts, nkOutBox(e)); });
     }
     drawServers(); loadCountries();
     loadApps();
