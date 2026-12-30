@@ -59,7 +59,8 @@ Deno.serve(async (req: Request) => {
     let body: any = {}; try { body = await req.json(); } catch { /* kosong */ }
     const action = String(body?.action ?? ""); const sv = srvOf(body?.server);
     const isOwner = (await admin.from("profiles").select("role").eq("id", uid).maybeSingle()).data?.role === "owner";
-    const up = (r: any) => fail(req, 502, "UPSTREAM", isOwner ? SAFE + " [diagnosa Owner: " + why(r) + "]" : SAFE);
+    // stok habis dari penyedia bukan galat: kirim daftar kosong supaya aplikasi menampilkan "Stok kosong, coba pilihan lain"
+    const up = (r: any) => (r && r.success === false && /stok|habis|kosong|out of stock/i.test(String(r.message ?? r.error ?? ""))) ? reply(req, 200, { data: [], note: "STOK_KOSONG" }) : fail(req, 502, "UPSTREAM", isOwner ? SAFE + " [diagnosa Owner: " + why(r) + "]" : SAFE);
     const cfg = await admin.from("nokos_config").select("enabled").eq("id", true).maybeSingle();
     if (!cfg.data?.enabled) return fail(req, 503, "NOKOS_DISABLED", "Fitur Beli Nomor belum diaktifkan.");
     if (!KEY) return fail(req, 503, "NOT_CONFIGURED", isOwner ? SAFE + " [diagnosa Owner: NOKOS_API_KEY belum dipasang di Secrets]" : SAFE);
