@@ -1,0 +1,2 @@
+-- Arsip migrasi public_system_status (sudah diterapkan di Supabase). Lihat migrasi untuk isi fungsi lengkap.
+-- Fungsi publik tanpa data pribadi: status, jumlah pesanan 24 jam, persen berhasil, pesanan macet, status QRIS dan nokos.

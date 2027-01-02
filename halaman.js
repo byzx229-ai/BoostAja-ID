@@ -183,6 +183,28 @@
   }
   function renderPrivacy(v) { renderProse(v, PRIVACY, true); }
   function renderDisclaimer(v) { renderProse(v, DISCLAIMER, true); }
+  function renderSistem(v) {
+    busy(v.body);
+    B().siteRpc('public_system_status', {}).then(function (r) {
+      clr(v.body);
+      var ok = r.status === 'normal';
+      var top = h('div', 'card hl-card');
+      add(top, add(h('div', 'hl-row__top'), h('strong', null, ok ? 'Semua berjalan normal' : 'Sedang ada gangguan'), badge(ok ? 'Normal' : 'Terganggu', ok ? 'ok' : 'warn')));
+      add(top, h('p', 'muted', ok ? 'Pesanan diproses seperti biasa.' : 'Sebagian pesanan mungkin tertunda. Tim sedang memeriksa. Saldo pesanan yang gagal dikembalikan otomatis.'));
+      add(v.body, top);
+      var g = h('div', 'hl-cards');
+      function item(title, text, kind) { var d = h('div', 'card hl-card'); add(d, add(h('div', 'hl-row__top'), h('strong', null, title), badge(text, kind))); return d; }
+      add(g, item('Deposit QRIS', r.deposit_qris_aktif ? 'Aktif' : 'Nonaktif', r.deposit_qris_aktif ? 'ok' : 'warn'));
+      add(g, item('Beli Nomor (nokos)', r.nokos_aktif ? 'Aktif' : 'Nonaktif', r.nokos_aktif ? 'ok' : 'warn'));
+      var fin = Number(r.finished_24h) || 0;
+      var sr = h('div', 'card hl-card');
+      add(sr, h('strong', null, 'Pesanan 24 jam terakhir'));
+      add(sr, h('p', 'muted', (Number(r.orders_24h) || 0) + ' pesanan masuk. ' + (fin ? 'Dari ' + fin + ' yang sudah selesai diproses, ' + r.success_pct + '% berhasil.' : 'Belum ada yang selesai diproses, jadi persentase belum bisa dihitung.')));
+      add(g, sr);
+      add(v.body, g);
+      add(v.body, h('p', 'muted', 'Diperbarui ' + new Date(r.updated_at).toLocaleString('id-ID') + '. Punya kendala? Buat tiket di menu Tiket Bantuan atau lihat halaman Kontak Kami.'));
+    }).catch(function (e) { clr(v.body); err(e, 'Status sistem gagal dimuat'); });
+  }
   function renderFaq(v) {
     clr(v.body);
     FAQ.forEach(function (q) {
@@ -1680,6 +1702,7 @@
   var PAGES = {
     contact: { t: 'Kontak Kami', s: 'Pilih jalur bantuan yang paling nyaman.', r: renderContact },
     terms: { t: 'Ketentuan Layanan', s: 'Aturan penggunaan BoostAja.ID.', r: renderTerms },
+    sistem: { t: 'Status Sistem', s: 'Kondisi layanan BoostAja.ID saat ini.', r: renderSistem, refresh: true },
     privacy: { t: 'Kebijakan Privasi', s: 'Cara kami mengelola data pribadimu.', r: renderPrivacy },
     disclaimer: { t: 'Disclaimer Risiko', s: 'Hal yang perlu kamu pahami sebelum memesan.', r: renderDisclaimer },
     docs: { t: 'Dokumentasi API', s: 'Pesan layanan dari program kamu sendiri lewat API.', r: renderDocs },
