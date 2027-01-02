@@ -33,3 +33,11 @@ select count(*) as pesanan,
              / nullif(count(*) filter (where status in ('completed','failed','cancelled','partial')), 0)) as persen_berhasil,
        coalesce(sum(refunded_amount), 0) as total_refund
 from public.orders where created_at > now() - interval '7 days';
+
+-- 6) Pesanan belum diteruskan ke penyedia > 1 jam (biasanya saldo penyedia habis): isi saldo penyedia, pesanan dicoba lagi otomatis
+select left(id::text, 8) as kode, status, created_at, left(coalesce(provider_error, ''), 90) as catatan
+from public.orders where status in ('pending','processing') and provider_order_id is null and created_at < now() - interval '1 hour'
+order by created_at;
+
+-- 7) Kapan sinkron status penyedia terakhir jalan (sinkron dipicu saat panel/halaman pesanan dibuka, belum terjadwal)
+select max(provider_synced_at) as sinkron_terakhir, now() - max(provider_synced_at) as umur from public.orders;

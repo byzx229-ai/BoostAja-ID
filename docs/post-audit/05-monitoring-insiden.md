@@ -2,7 +2,7 @@
 
 ## 5.1 Status page
 LIVE di situs: menu **Status Sistem** (`#sistem`). Datanya dari database, bukan tulisan manual:
-- Normal/Terganggu: Terganggu bila pesanan macet > 24 jam ada lebih dari 5, atau (minimal 10 pesanan selesai dalam 24 jam) dan berhasil < 80%.
+- Normal/Terganggu: Terganggu bila ada 3 pesanan atau lebih yang belum berhasil diteruskan ke penyedia lebih dari 1 jam, atau (minimal 10 pesanan selesai dalam 24 jam) dan berhasil < 80%. Pesanan yang memang lama dikerjakan penyedia tidak dihitung.
 - Status deposit QRIS dan Beli Nomor (aktif/nonaktif), jumlah pesanan 24 jam, persentase berhasil.
 Belum ada: subdomain `status.boostaja.my.id`, uptime monitoring dari luar, dan peringatan otomatis. Opsi gratis untuk uptime: layanan pemantau yang bisa ping `https://boostaja.my.id` tiap 5 menit dan kirim notifikasi ke Telegram/email. Daftarkan sendiri, jangan bagikan akses ke orang lain.
 

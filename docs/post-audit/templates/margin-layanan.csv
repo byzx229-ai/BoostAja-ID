@@ -1,0 +1,2 @@
+Layanan,Harga modal per 1.000 (Rp),Harga jual per 1.000 (Rp),Margin (Rp),Margin (%),Catatan
+Contoh: isi dari panel penyedia dan katalog,0,0,=C2-B2,=IF(C2=0,0,(C2-B2)/C2),Tinjau jika < 15%

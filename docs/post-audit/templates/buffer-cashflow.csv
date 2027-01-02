@@ -1,0 +1,7 @@
+Komponen,Per bulan (Rp),Keterangan
+Biaya tetap (domain, langganan),0,
+Kebutuhan saldo penyedia rata-rata,0,Dari pemakaian 3 bulan terakhir
+Total per bulan,=B2+B3,
+Target buffer 3 bulan,=B4*3,
+Buffer saat ini,0,Saldo rekening usaha di luar saldo pelanggan
+Kekurangan/kelebihan,=B6-B5,
