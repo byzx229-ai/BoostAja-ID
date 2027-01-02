@@ -222,6 +222,7 @@
     PAYOUT_FINAL: 'Permintaan ini sudah diproses.',
     TICKET_FULL: 'Percakapan tiket sudah penuh. Buat tiket baru.',
     WA_AMOUNT_INVALID: 'Nominal deposit harus angka bulat 1.000 sampai 5.000.000.',
+    RATE_LIMITED: 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.',
     WA_DEPOSIT_LIMIT: 'Kamu masih punya 3 deposit yang menunggu konfirmasi. Selesaikan atau batalkan dulu salah satunya.',
     WA_DEPOSIT_NOT_FOUND: 'Kode deposit tidak ditemukan.',
     WA_DEPOSIT_LOCKED: 'Deposit ini sudah diproses admin dan tidak bisa diubah lagi.', QRIS_MANUAL_OFF: 'Deposit QRIS sedang tidak aktif. Gunakan jalur chat admin.', QRIS_SETTING_INVALID: 'Path gambar atau nama merchant tidak valid.', QRIS_PROOF_REQUIRED: 'Unggah bukti transfer (gambar) dulu.', QRIS_IMAGE_REQUIRED: 'Isi path gambar QRIS sebelum mengaktifkan.',

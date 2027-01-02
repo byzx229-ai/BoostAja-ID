@@ -13,3 +13,6 @@ revoke execute on function public.level_on_order() from public, anon, authentica
 drop policy if exists blog_posts_public on public.blog_posts;
 create policy blog_posts_public_read on public.blog_posts for select to anon, authenticated using (is_published);
 create policy blog_posts_admin_read on public.blog_posts for select to authenticated using ((select public.is_admin()));
+
+-- B1: rate limit di database (tabel rate_limits + app_rate_limit), dipakai create_order (30/menit/user)
+-- dan create_qris_deposit (10/jam/user). Detail lengkap ada di migrasi rate_limit_helper_orders_deposits.
