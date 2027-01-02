@@ -7,7 +7,7 @@
 - **Mgg 3:** kumpulkan testimoni nyata dari pelanggan yang setuju (tanpa dikarang). Buat halaman Tentang Kami dan kontak lengkap.
 - **Mgg 4:** uji pulihkan backup; ukur waktu pesanan diteruskan ke penyedia selama 2 minggu untuk SLA; dasar laporan keuangan bulan pertama.
 ## Hari 31–60: Growth (hanya bila gate Bagian 12 terpenuhi)
-- **Mgg 5–6:** 10 halaman SEO statis + sitemap + robots. Google Business Profile.
+- **Mgg 5–6:** lengkapi halaman SEO statis yang belum ada (nokos sudah dibuat) dan perbarui sitemap. Google Business Profile.
 - **Mgg 7–8:** 8 artikel blog (2/minggu). Halaman referral.
 ## Hari 61–90: Scale
 - **Mgg 9–10:** affiliate, komunitas Telegram, tier reseller.

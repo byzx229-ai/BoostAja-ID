@@ -4,8 +4,8 @@
 
 **Aturan isi (semua bagian):** tidak boleh klaim "termurah", "garansi permanen", jumlah pelanggan, testimoni, atau angka yang belum terbukti. Testimoni hanya dari pelanggan nyata dan dengan izin. Nama dan logo platform hanya sebagai teks.
 
-## Batas teknis SEO yang harus diketahui
-Situs ini SPA dengan alamat `#...`. Mesin pencari mengindeks SPA dengan buruk. Meta title/description per halaman di bawah baru efektif bila tiap halaman target dibuat sebagai **file HTML statis** (mis. `/suntik-instagram/index.html`) dengan isi sendiri dan tombol "Daftar" ke aplikasi. Ini pekerjaan berikutnya (butuh 10 file); rencana ini adalah spesifikasinya. Sitemap dan robots.txt dibuat setelah halaman ada.
+## Kondisi SEO saat ini (koreksi)
+Repo sudah punya halaman SEO statis (mis. `/smm-panel/`, `/suntik-sosmed/`, `/beli-followers/`, `/jasa-followers-instagram/`, dan lainnya) beserta `sitemap.xml` dan `robots.txt`. Catatan sebelumnya bahwa halaman statis belum ada **salah**. Tabel di bawah adalah daftar kata kunci untuk memeriksa dan melengkapi halaman yang ada, bukan untuk membuat dari nol. Halaman nokos: `/beli-nokos/` (dibuat 2 Januari 2027). Alamat `/nokos/` dipakai oleh aplikasi dan jangan dijadikan halaman statis.
 
 ## 4.1 Sepuluh halaman target (meta title ≤ 60 karakter, description ≤ 155)
 | # | URL | Kata kunci | Title | Description | H1 |
@@ -16,7 +16,7 @@ Situs ini SPA dengan alamat `#...`. Mesin pencari mengindeks SPA dengan buruk. M
 | 4 | `/suntik-youtube/` | tambah subscribers youtube | Tambah Subscribers YouTube - BoostAja.ID | Subscribers, views, dan likes YouTube dengan harga per 1.000 yang jelas. | Tambah Subscribers YouTube |
 | 5 | `/suntik-facebook/` | jasa followers facebook | Jasa Followers Facebook - BoostAja.ID | Followers dan likes Facebook. Cek syarat refill sebelum memesan. | Jasa Followers Facebook |
 | 6 | `/smm-panel/` | smm panel murah, smm panel indonesia | SMM Panel Indonesia - BoostAja.ID | Panel layanan sosial media: katalog, harga per 1.000, API untuk reseller. | SMM Panel Indonesia |
-| 7 | `/nokos/` | nokos whatsapp, beli nomor otp | Nokos WhatsApp dan Aplikasi Lain - BoostAja.ID | Nomor verifikasi sementara untuk menerima kode OTP. Saldo kembali bila kode tidak masuk. | Nokos untuk Verifikasi OTP |
+| 7 | `/beli-nokos/` (sudah dibuat) | nokos whatsapp, beli nomor otp | Nokos WhatsApp dan Aplikasi Lain - BoostAja.ID | Nomor verifikasi sementara untuk menerima kode OTP. Saldo kembali bila kode tidak masuk. | Nokos untuk Verifikasi OTP |
 | 8 | `/reseller/` | reseller smm panel | Jadi Reseller SMM Panel - BoostAja.ID | Pakai API BoostAja.ID untuk menjual layanan di panelmu sendiri. | Program Reseller |
 | 9 | `/cara-pesan/` | cara beli followers | Cara Pesan Suntik Sosmed - BoostAja.ID | Panduan daftar, isi saldo QRIS, dan memesan dalam 3 langkah. | Cara Pesan dalam 3 Langkah |
 | 10 | `/faq/` | apa itu suntik sosmed, followers turun | Pertanyaan Umum Suntik Sosmed - BoostAja.ID | Jawaban soal refill, partial, refund, dan risiko layanan. | Pertanyaan Umum |
