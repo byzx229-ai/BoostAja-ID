@@ -1,0 +1,7 @@
+{
+  "name": "boostaja-id-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/e2e/" },
+  "devDependencies": { "playwright": "^1.48.0" }
+}

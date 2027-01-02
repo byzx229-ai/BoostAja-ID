@@ -1,0 +1,32 @@
+name: Tes E2E BoostAja
+# Dijalankan manual dari HP: GitHub > Actions > "Tes E2E BoostAja" > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      allow_spend:
+        description: "Jalankan tes race order (membuat pesanan sungguhan, potong saldo akun tes)? 1 = ya"
+        default: "0"
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          SITE_URL: https://boostaja.my.id
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          TEST_CUSTOMER_EMAIL: ${{ secrets.TEST_CUSTOMER_EMAIL }}
+          TEST_CUSTOMER_PASSWORD: ${{ secrets.TEST_CUSTOMER_PASSWORD }}
+          TEST_STAFF_EMAIL: ${{ secrets.TEST_STAFF_EMAIL }}
+          TEST_STAFF_PASSWORD: ${{ secrets.TEST_STAFF_PASSWORD }}
+          TEST_OWNER_EMAIL: ${{ secrets.TEST_OWNER_EMAIL }}
+          TEST_OWNER_PASSWORD: ${{ secrets.TEST_OWNER_PASSWORD }}
+          TEST_ALLOW_SPEND: ${{ github.event.inputs.allow_spend }}
+          TEST_SERVICE_ID: ${{ secrets.TEST_SERVICE_ID }}
+          TEST_TARGET_URL: ${{ secrets.TEST_TARGET_URL }}
+          TEST_QTY: ${{ secrets.TEST_QTY }}
