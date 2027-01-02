@@ -53,6 +53,8 @@
     'admin-activity': { title: 'Aktivitas', access: 'auth', admin: true },
     contact: { title: 'Kontak Kami', access: 'mixed' },
     terms: { title: 'Ketentuan Layanan', access: 'mixed' },
+    privacy: { title: 'Kebijakan Privasi', access: 'mixed' },
+    disclaimer: { title: 'Disclaimer Risiko', access: 'mixed' },
     faq: { title: 'Pertanyaan Umum', access: 'mixed' },
     docs: { title: 'Dokumentasi API', access: 'mixed' },
     status: { title: 'Status Pesanan', access: 'mixed' },
@@ -4441,7 +4443,7 @@
     'admin-activity': () => Admin.enterActivity()
   };
   // Halaman tambahan dikerjakan modul halaman.js
-  ['contact', 'terms', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'admin-notify', 'admin-message', 'explorer', 'admin-onboarding', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'deposit-qris', 'admin-qris-deposits', 'nokos', 'admin-nokos', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
+  ['contact', 'terms', 'privacy', 'disclaimer', 'faq', 'playground', 'docs', 'status', 'blog', 'updates', 'monitoring', 'tickets', 'voucher', 'referral', 'level', 'analytics', 'achievements', 'admin-achievements', 'admin-notify', 'admin-message', 'explorer', 'admin-onboarding', 'receipts', 'receipt', 'admin-receipts', 'deposit-wa', 'admin-wa-deposits', 'deposit-qris', 'admin-qris-deposits', 'nokos', 'admin-nokos', 'admin-payouts', 'admin-tickets', 'admin-vouchers', 'admin-blog', 'admin-ai', 'admin-site'].forEach((n) => {
     Hooks[n] = () => { if (window.BoostAjaPages) window.BoostAjaPages.enter(n); };
   });
   window.BoostAjaUI = {

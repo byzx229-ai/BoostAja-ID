@@ -120,6 +120,28 @@
     ['Perubahan ketentuan', 'Ketentuan dan harga dapat berubah sewaktu-waktu. Perubahan harga layanan tampil di halaman Pembaruan.']
   ];
 
+
+  var PRIVACY = [
+    ['Siapa kami', 'BoostAja.ID adalah layanan online yang dikelola secara perorangan. Pertanyaan tentang data pribadi bisa dikirim lewat halaman Kontak Kami atau Tiket Bantuan.'],
+    ['Data yang kami kumpulkan', 'Data akun (email, nama, username, dan nomor telepon bila kamu isi). Jika masuk dengan Google, kami menerima email dan nama dari akun Google-mu; kami tidak melihat password Google. Data pesanan (layanan, link atau username target, jumlah). Data saldo (riwayat deposit, pemakaian, dan pengembalian dana) serta bukti pembayaran bila kamu unggah. Isi tiket dan pesan bantuan. Data teknis dasar (jenis perangkat dan browser) untuk keamanan dan mencegah penyalahgunaan.'],
+    ['Untuk apa data dipakai', 'Menjalankan akun dan pesananmu, memproses deposit dan pengembalian dana, membalas bantuan, mencegah penipuan dan penyalahgunaan, serta memenuhi kewajiban hukum.'],
+    ['Persetujuan', 'Dengan mendaftar dan mencentang persetujuan pada formulir pendaftaran, kamu menyetujui pemrosesan data sesuai kebijakan ini. Kamu bisa menarik persetujuan kapan saja dengan menghubungi kami; akun dan layanan yang bergantung pada data tersebut tidak bisa dilanjutkan setelah itu.'],
+    ['Dengan siapa data dibagikan', 'Kami tidak menjual data pribadimu. Data dibagikan terbatas kepada: (1) penyedia layanan pihak ketiga yang mengerjakan pesananmu, hanya data yang diperlukan seperti link atau username target dan jumlah pesanan; (2) penyedia infrastruktur untuk penyimpanan data dan login; (3) pihak berwenang bila diwajibkan oleh hukum.'],
+    ['Berapa lama data disimpan', 'Data akun disimpan selama akunmu aktif. Catatan transaksi disimpan hingga 2 tahun setelah akun dihapus untuk penyelesaian sengketa dan pembukuan, lalu dihapus atau dianonimkan.'],
+    ['Keamanan', 'Akses ke data dibatasi per akun dan per peran di sisi server. Password dikelola sistem autentikasi dan tidak kami simpan sebagai teks biasa. Tidak ada sistem yang bebas risiko sepenuhnya, jadi jaga kerahasiaan password dan jangan bagikan kode OTP kepada siapa pun.'],
+    ['Hakmu atas data', 'Kamu berhak meminta akses, perbaikan, penghapusan, pembatasan, atau menolak pemrosesan data pribadimu, sesuai UU Perlindungan Data Pribadi. Ajukan lewat Tiket Bantuan atau Kontak Kami. Kami berusaha menjawab dalam 14 hari. Penghapusan tidak berlaku untuk data yang wajib kami simpan menurut hukum atau untuk menyelesaikan sengketa yang sedang berjalan.'],
+    ['Usia pengguna', 'Layanan ditujukan untuk pengguna berusia 17 tahun ke atas.'],
+    ['Perubahan kebijakan', 'Kebijakan ini dapat diperbarui. Versi terbaru selalu ada di halaman ini. Berlaku sejak 2 Januari 2027.']
+  ];
+  var DISCLAIMER = [
+    ['Tidak ada jaminan hasil permanen', 'Angka followers, likes, views, atau subscribers bisa turun setelah pesanan selesai. Hanya layanan yang mencantumkan garansi yang bisa diisi ulang (refill), selama masa garansi dan sesuai Ketentuan Refill. Layanan berlabel No Refill tidak bergaransi.'],
+    ['Risiko terhadap akun', 'Platform seperti Instagram, TikTok, Facebook, dan YouTube dapat mengubah aturan kapan saja. Penggunaan layanan peningkatan metrik dapat berisiko terhadap akunmu, termasuk pembatasan atau penangguhan oleh platform. Risiko ini ditanggung pengguna.'],
+    ['Tidak berafiliasi dengan platform', 'BoostAja.ID tidak berafiliasi dengan, disponsori, atau didukung oleh platform media sosial mana pun. Semua nama platform adalah milik pemiliknya masing-masing.'],
+    ['Tanggung jawab target', 'Pastikan link atau username benar dan akun tidak diprivat selama pesanan berjalan. Kesalahan target tidak dapat dikembalikan bila pesanan sudah diproses. Dilarang memesan untuk konten yang melanggar hukum.'],
+    ['Layanan nokos (nomor verifikasi)', 'Nomor bersifat sementara untuk menerima kode verifikasi (OTP) satu kali dan tidak bisa dipakai ulang setelah masa berlaku habis. Ketersediaan nomor tergantung stok penyedia dan bisa kosong sewaktu-waktu. Jika kode tidak masuk dalam batas waktu, saldo dikembalikan sesuai ketentuan di halaman Beli Nomor. Dilarang memakai nomor untuk penipuan, penyalahgunaan akun orang lain, atau kegiatan yang melanggar hukum; kamu bertanggung jawab atas pemakaiannya.'],
+    ['Batas tanggung jawab', 'Tanggung jawab kami terbatas pada nilai pesanan yang bermasalah, dan diselesaikan lewat pengembalian saldo atau refill sesuai ketentuan. Kami tidak bertanggung jawab atas kerugian tidak langsung, termasuk hilangnya peluang atau pendapatan.']
+  ];
+
   /* ---------------- HALAMAN PUBLIK ---------------- */
   function renderContact(v) {
     busy(v.body);
@@ -152,6 +174,15 @@
     TERMS.forEach(function (t, i) { add(c, h('h4', null, (i + 1) + '. ' + t[0]), h('p', null, t[1])); });
     add(v.body, c);
   }
+  function renderProse(v, list, note) {
+    clr(v.body);
+    var c = h('div', 'card hl-prose');
+    list.forEach(function (t, i) { add(c, h('h4', null, (i + 1) + '. ' + t[0]), h('p', null, t[1])); });
+    if (note) { var a = h('a', 'btn btn--ghost btn--sm', 'Hubungi kami'); a.href = '#contact'; add(c, a); }
+    add(v.body, c);
+  }
+  function renderPrivacy(v) { renderProse(v, PRIVACY, true); }
+  function renderDisclaimer(v) { renderProse(v, DISCLAIMER, true); }
   function renderFaq(v) {
     clr(v.body);
     FAQ.forEach(function (q) {
@@ -1649,6 +1680,8 @@
   var PAGES = {
     contact: { t: 'Kontak Kami', s: 'Pilih jalur bantuan yang paling nyaman.', r: renderContact },
     terms: { t: 'Ketentuan Layanan', s: 'Aturan penggunaan BoostAja.ID.', r: renderTerms },
+    privacy: { t: 'Kebijakan Privasi', s: 'Cara kami mengelola data pribadimu.', r: renderPrivacy },
+    disclaimer: { t: 'Disclaimer Risiko', s: 'Hal yang perlu kamu pahami sebelum memesan.', r: renderDisclaimer },
     docs: { t: 'Dokumentasi API', s: 'Pesan layanan dari program kamu sendiri lewat API.', r: renderDocs },
     referral: { t: 'Referal', s: 'Ajak teman, dapatkan komisi 1% dari pesanan mereka yang selesai.', r: renderReferral },
     playground: { t: 'Digital Service Playground', s: 'Alat digital gratis tanpa login.', r: function (v) { window.BoostAjaPlayground.page(v); }, refresh: false },
